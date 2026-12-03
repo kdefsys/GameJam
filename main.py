@@ -18,38 +18,28 @@ JADE = (83, 151, 119)
 
 STAGES = (
     {
-        "name": "Mercado de los faroles",
-        "subtitle": "Los guías conocen cada rincón... demasiado bien.",
+        "name": "Bosque de bambú",
+        "subtitle": "Cruza el bosque: el reino está al final del sendero.",
         "kind": "macaque",
-        "enemy_name": "Macaque",
+        "enemy_name": "Macaque del bosque",
         "enemy_pos": (590, 350),
         "hazards": (
             {"rect": (310, 285, 142, 128), "period": 3.2, "active": 1.15, "offset": 0.3, "guide": 0},
             {"rect": (648, 165, 118, 112), "period": 4.1, "active": 1.1, "offset": 2.0, "guide": 1},
         ),
+        "exit_label": "AL REINO",
     },
     {
-        "name": "Paso del bosque de bambú",
-        "subtitle": "El camino se mueve. Observa los pinchos antes de cruzar.",
+        "name": "Calles del mercado",
+        "subtitle": "Cruza el mercado y entra al palacio. Los guías siguen cerca.",
         "kind": "guardian",
-        "enemy_name": "Guardian de piedra",
+        "enemy_name": "León guardián de piedra",
         "enemy_pos": (600, 360),
         "hazards": (
             {"rect": (380, 185, 112, 145), "period": 3.5, "active": 1.2, "offset": 1.2, "guide": 1},
             {"rect": (605, 385, 148, 122), "period": 4.4, "active": 1.3, "offset": 0.5, "guide": 2},
         ),
-    },
-    {
-        "name": "Templo de la última campana",
-        "subtitle": "Una puerta, un mecanismo y tres sonrisas falsas.",
-        "kind": "fox",
-        "enemy_name": "Zorro espiritual",
-        "enemy_pos": (720, 340),
-        "hazards": (
-            {"rect": (302, 388, 150, 128), "period": 3.4, "active": 1.15, "offset": 1.6, "guide": 0},
-            {"rect": (528, 195, 138, 126), "period": 4.0, "active": 1.25, "offset": 0.2, "guide": 2},
-            {"rect": (748, 392, 110, 125), "period": 3.8, "active": 1.1, "offset": 2.2, "guide": 1},
-        ),
+        "exit_label": "PALACIO",
     },
 )
 
@@ -328,12 +318,11 @@ class Game:
 
     def draw_background(self):
         palettes = (
-            ((227, 196, 146), (183, 112, 71), (113, 69, 54)),
             ((165, 190, 135), (101, 135, 91), (59, 91, 71)),
+            ((227, 196, 146), (183, 112, 71), (113, 69, 54)),
             ((210, 192, 154), (164, 130, 91), (102, 83, 70)),
-            ((203, 181, 139), (145, 105, 75), (74, 58, 54)),
         )
-        palette = palettes[min(self.stage_index, 3)]
+        palette = palettes[min(self.stage_index, 2)]
         sky, floor, dark = palette
         self.screen.fill(sky)
         pygame.draw.rect(self.screen, floor, (0, HUD_H, SCREEN_W, SCREEN_H - HUD_H))
@@ -346,11 +335,11 @@ class Game:
             pygame.draw.line(self.screen, (255, 239, 205), (14, y), (SCREEN_W - 14, y), 1)
 
         if self.stage_index == 0:
-            self.draw_market()
-        elif self.stage_index == 1:
             self.draw_bamboo()
+        elif self.stage_index == 1:
+            self.draw_market()
         else:
-            self.draw_temple()
+            self.draw_palace()
         self.draw_hud()
 
     def draw_market(self):
@@ -368,7 +357,12 @@ class Game:
                 pygame.draw.line(self.screen, (198, 215, 147), (x - 4, y), (x + 17, y + 2), 3)
                 pygame.draw.line(self.screen, (57, 91, 62), (x + 4, y + 4), (x - 22, y - 11), 3)
 
-    def draw_temple(self):
+    def draw_palace(self):
+        pygame.draw.rect(self.screen, (143, 63, 48), (390, HUD_H + 8, 220, 82))
+        pygame.draw.rect(self.screen, (75, 43, 38), (465, HUD_H + 34, 70, 56))
+        roof = [(365, HUD_H + 28), (390, HUD_H + 2), (500, HUD_H + 15), (610, HUD_H + 2), (635, HUD_H + 28)]
+        pygame.draw.polygon(self.screen, VERMILION, roof)
+        pygame.draw.line(self.screen, GOLD, (385, HUD_H + 29), (615, HUD_H + 29), 4)
         for x in (90, 910):
             pygame.draw.rect(self.screen, (153, 74, 55), (x - 12, HUD_H + 18, 24, 84))
             pygame.draw.polygon(self.screen, GOLD, [(x - 34, HUD_H + 26), (x - 23, HUD_H + 7), (x, HUD_H + 15), (x + 23, HUD_H + 7), (x + 34, HUD_H + 26)])
@@ -385,7 +379,7 @@ class Game:
         if self.stage_index < len(STAGES):
             title = "NIVEL {} - {}".format(self.stage_index + 1, STAGES[self.stage_index]["name"])
         else:
-            title = "JEFE FINAL - Los tres brujos"
+            title = "JEFE FINAL - Palacio de los brujos"
         self.blit_text(title, 22, 10, GOLD, self.font)
         self.blit_text("Vidas:", 22, 49, PAPER, self.small_font)
         for i in range(5):
@@ -424,7 +418,7 @@ class Game:
             pygame.draw.rect(self.screen, color, self.exit_rect, border_radius=20)
             pygame.draw.rect(self.screen, INK, self.exit_rect.inflate(-16, -16), border_radius=16)
             pygame.draw.circle(self.screen, (246, 220, 156), (self.exit_rect.centerx, self.exit_rect.centery), 7)
-            label = "SALIDA" if self.enemy is None else "CERRADA"
+            label = STAGES[self.stage_index]["exit_label"] if self.enemy is None else "CERRADA"
             self.blit_text(label, self.exit_rect.left - 4, self.exit_rect.bottom + 5, PAPER, self.small_font)
 
     def draw_boss_stage(self):
@@ -525,6 +519,7 @@ class Game:
         self.screen.blit(title, title.get_rect(center=(SCREEN_W // 2, 112)))
         lines = (
             "Mei ha desaparecido en un reino inspirado en China.",
+            "Cruza el bosque de bambú y el mercado para llegar al palacio.",
             "Tres guías ofrecen ayudarte a cruzar sus trampas.",
             "Pero... puedes confiar en ellos?",
             "",

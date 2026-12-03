@@ -2,12 +2,13 @@
 
 Videojuego de acción 2D creado con Pygame. El jugador llega a un reino de
 fantasía inspirado en China para rescatar a Mei. Tres guías prometen ayudarlo,
-pero conocen las trampas demasiado bien. El recorrido pasa por un mercado de
-faroles, un bosque de bambú y un templo de montaña antes del enfrentamiento
-final: los tres guías se transforman en un tigre.
+pero conocen las trampas demasiado bien. El recorrido tiene dos niveles: el
+bosque de bambú, que conduce al reino, y las calles de un mercado, que terminan
+en la entrada del palacio. Allí ocurre el enfrentamiento final: los tres guías
+se transforman en un tigre.
 
 Los escenarios usan una paleta de tinta, jade, rojo bermellón y dorado, con
-faroles, tejados curvos, bambú, templos y leones guardianes. Los gráficos se
+faroles, tejados curvos, bambú, un palacio y leones guardianes. Los gráficos se
 dibujan con formas de Pygame; no hacen falta archivos de arte adicionales.
 
 ## Ejecutar
@@ -30,5 +31,5 @@ python main.py
 - **Victoria:** derrota al tigre y rescata a Mei.
 - **Derrota:** perder las cinco vidas o agotar el límite de cinco minutos.
 
-El menú muestra los controles antes de empezar. Durante los tres niveles,
+El menú muestra los controles antes de empezar. Durante los dos niveles,
 observa los pinchos y presta atención a los comentarios de los guías.
