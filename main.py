@@ -189,13 +189,21 @@ class Game:
                 self.state = "menu"
             return
         if key in (pygame.K_w, pygame.K_UP):
-            if self.on_ground:
+            if self.on_ground or self.player_supported():
                 self.velocity.y = JUMP_SPEED
                 self.on_ground = False
         elif key == pygame.K_SPACE:
             self.attack()
         elif key == pygame.K_e and self.boss is not None and self.reveal_timer <= 0:
             self.activate_nearby_trap()
+
+    def player_supported(self):
+        return any(
+            self.player.bottom == platform.top
+            and self.player.right > platform.left
+            and self.player.left < platform.right
+            for platform in self.platforms
+        )
 
     def attack(self):
         if self.attack_cooldown > 0:
@@ -386,6 +394,8 @@ class Game:
     def draw(self):
         self.draw_background()
         self.draw_world()
+        if self.state == "playing":
+            self.draw_player()
         self.draw_hud()
         if self.state == "menu":
             self.draw_menu()
@@ -407,6 +417,13 @@ class Game:
         self.screen.fill(sky)
         pygame.draw.rect(self.screen, distant, (0, HUD_H, SCREEN_W, SCREEN_H - HUD_H))
         camera = self.camera_x
+
+        for i in range(-1, 7):
+            cloud_x = round(i * 215 - camera * 0.12)
+            cloud_y = 120 + (i % 3) * 32
+            cloud_color = (225, 228, 198) if self.stage["theme"] == "bamboo" else (227, 185, 143)
+            pygame.draw.ellipse(self.screen, cloud_color, (cloud_x, cloud_y, 76, 19))
+            pygame.draw.ellipse(self.screen, cloud_color, (cloud_x + 20, cloud_y - 9, 47, 28))
 
         for i in range(-1, 8):
             world_x = i * 230
@@ -430,6 +447,7 @@ class Game:
                 self.draw_bamboo_clump(x + 75, 455, (49, 103, 68), 1.0)
             elif self.stage["theme"] == "market":
                 self.draw_lantern(x + 145, 246, 0.82)
+                self.draw_market_stall(x + 45, 545, 0.82)
             else:
                 pygame.draw.rect(self.screen, (125, 74, 59), (x + 85, 180, 34, 300))
                 pygame.draw.polygon(
@@ -461,6 +479,25 @@ class Game:
         for window_x in range(x + 24, x + width - 14, 53):
             pygame.draw.rect(self.screen, (56, 49, 48), (window_x, y + 48, 28, 54))
 
+    def draw_market_stall(self, x, bottom, scale):
+        width = round(128 * scale)
+        height = round(48 * scale)
+        top = bottom - height
+        pygame.draw.rect(self.screen, (91, 56, 43), (x + 8, top + 18, width - 16, height - 12))
+        pygame.draw.rect(self.screen, (211, 166, 100), (x, top + 14, width, 10))
+        segment_width = max(8, width // 6)
+        for i in range(6):
+            color = RED if i % 2 == 0 else (238, 213, 164)
+            segment_x = x + i * segment_width
+            pygame.draw.polygon(
+                self.screen,
+                color,
+                [(segment_x, top + 15), (segment_x + segment_width // 2, top), (segment_x + segment_width, top + 15)],
+            )
+        pygame.draw.rect(self.screen, (236, 199, 157), (x + 18, top + 30, width - 36, 5))
+        for support_x in (x + 11, x + width - 17):
+            pygame.draw.rect(self.screen, (74, 49, 39), (support_x, top + 20, 6, height - 20))
+
     def draw_palace_silhouette(self, x, color, scale):
         base_y = round(452 * scale)
         building_y = round(245 * scale)
@@ -479,6 +516,9 @@ class Game:
             (65, 50, 49),
             (x + round(113 * scale), door_y, round(48 * scale), base_y - door_y),
         )
+        pygame.draw.line(self.screen, GOLD, (x + round(57 * scale), round(305 * scale)), (x + round(213 * scale), round(305 * scale)), 2)
+        for window_x in (x + round(75 * scale), x + round(185 * scale)):
+            pygame.draw.rect(self.screen, (215, 164, 83), (window_x, round(330 * scale), round(14 * scale), round(27 * scale)))
 
     def draw_lantern(self, x, y, scale=1.0):
         width = max(8, round(20 * scale))
@@ -550,8 +590,12 @@ class Game:
     def draw_ledge(self, rect):
         pygame.draw.rect(self.screen, (83, 61, 48), rect)
         pygame.draw.rect(self.screen, GOLD, (rect.left, rect.top, rect.width, 5))
+        pygame.draw.line(self.screen, (190, 141, 87), (rect.left + 5, rect.top + 10), (rect.right - 5, rect.top + 10), 3)
         for x in range(rect.left + 8, rect.right, 28):
             pygame.draw.line(self.screen, (48, 43, 40), (x, rect.top + 7), (x, rect.bottom), 2)
+        for support_x in (rect.left + 15, rect.right - 21):
+            pygame.draw.rect(self.screen, (89, 61, 43), (support_x, rect.bottom, 8, 42))
+            pygame.draw.line(self.screen, GOLD, (support_x - 8, rect.bottom + 27), (support_x + 16, rect.bottom + 8), 3)
 
     def draw_spikes(self, rect, active):
         color = RED if active else (117, 100, 79)
@@ -575,15 +619,22 @@ class Game:
         x = round(self.player.x - self.camera_x)
         y = self.player.y
         step = int(self.stage_time * 12) % 2 if abs(self.velocity.x) > 0 else 0
-        pygame.draw.rect(self.screen, INK, (x + 5, y + 1, 21, 14))
-        pygame.draw.rect(self.screen, (239, 201, 157), (x + 9, y + 5, 15, 14))
-        pygame.draw.rect(self.screen, (30, 29, 34), (x + 7, y + 1, 20, 6))
-        pygame.draw.rect(self.screen, (54, 116, 148), (x + 4, y + 18, 24, 19))
-        pygame.draw.rect(self.screen, (239, 201, 157), (x + 1, y + 21, 5, 13))
-        pygame.draw.rect(self.screen, (239, 201, 157), (x + 26, y + 21, 5, 13))
-        pygame.draw.rect(self.screen, INK, (x + 6, y + 36, 8, 10 - step * 3))
-        pygame.draw.rect(self.screen, INK, (x + 19, y + 36, 8, 7 + step * 3))
-        pygame.draw.rect(self.screen, GOLD, (x + 7, y + 17, 18, 3))
+        pygame.draw.rect(self.screen, INK, (x + 4, y + 1, 23, 16))
+        pygame.draw.rect(self.screen, (239, 201, 157), (x + 8, y + 5, 16, 14))
+        pygame.draw.rect(self.screen, (30, 29, 34), (x + 5, y + 1, 22, 7))
+        pygame.draw.rect(self.screen, RED, (x + 5, y + 8, 23, 3))
+        eye_x = x + 20 if self.facing > 0 else x + 10
+        pygame.draw.rect(self.screen, INK, (eye_x, y + 11, 3, 3))
+        pygame.draw.rect(self.screen, INK, (x + 2, y + 18, 27, 21))
+        pygame.draw.rect(self.screen, (54, 116, 148), (x + 4, y + 19, 23, 18))
+        pygame.draw.polygon(self.screen, (236, 220, 184), [(x + 15, y + 20), (x + 19, y + 20), (x + 13, y + 31)])
+        pygame.draw.rect(self.screen, (239, 201, 157), (x, y + 22, 6, 12))
+        pygame.draw.rect(self.screen, (239, 201, 157), (x + 27, y + 22, 5, 12))
+        pygame.draw.rect(self.screen, INK, (x + 5, y + 36, 10, 10 - step * 3))
+        pygame.draw.rect(self.screen, INK, (x + 18, y + 36, 10, 7 + step * 3))
+        pygame.draw.rect(self.screen, (107, 67, 45), (x + 4, y + 43 - step * 3, 12, 3))
+        pygame.draw.rect(self.screen, (107, 67, 45), (x + 17, y + 40 + step * 3, 12, 3))
+        pygame.draw.rect(self.screen, GOLD, (x + 6, y + 17, 19, 3))
         if self.attack_flash > 0:
             sword_x = x + 32 if self.facing > 0 else x - 24
             pygame.draw.rect(self.screen, (224, 225, 208), (sword_x, y + 22, 25, 4))
