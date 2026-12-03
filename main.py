@@ -4,47 +4,78 @@ import sys
 import pygame
 
 
-SCREEN_W = 1000
+SCREEN_W = 1100
 SCREEN_H = 650
-HUD_H = 94
+HUD_H = 78
 FPS = 60
 TIME_LIMIT = 5 * 60
+GROUND_Y = 560
+GRAVITY = 1450
+RUN_SPEED = 285
+JUMP_SPEED = -560
 
-INK = (35, 38, 42)
-PAPER = (242, 226, 190)
-GOLD = (238, 183, 77)
-VERMILION = (190, 60, 48)
-JADE = (83, 151, 119)
+INK = (31, 31, 35)
+PAPER = (244, 225, 184)
+GOLD = (238, 181, 74)
+RED = (190, 53, 47)
+JADE = (70, 145, 110)
+GUIDE_COLORS = ((69, 116, 167), (174, 76, 62), (125, 87, 157))
 
-STAGES = (
+LEVELS = (
     {
         "name": "Bosque de bambú",
-        "subtitle": "Cruza el bosque: el reino está al final del sendero.",
-        "kind": "macaque",
-        "enemy_name": "Macaque del bosque",
-        "enemy_pos": (590, 350),
-        "hazards": (
-            {"rect": (310, 285, 142, 128), "period": 3.2, "active": 1.15, "offset": 0.3, "guide": 0},
-            {"rect": (648, 165, 118, 112), "period": 4.1, "active": 1.1, "offset": 2.0, "guide": 1},
-        ),
+        "subtitle": "Salta los pinchos y cruza el bosque hasta llegar al reino.",
+        "width": 3300,
+        "theme": "bamboo",
         "exit_label": "AL REINO",
+        "grounds": ((0, 800), (920, 1640), (1760, 2440), (2540, 3300)),
+        "platforms": (
+            (280, 465, 150), (560, 405, 145), (1050, 470, 180),
+            (1390, 410, 165), (1900, 465, 170), (2220, 410, 170),
+            (2760, 465, 160),
+        ),
+        "hazards": (
+            {"x": 630, "width": 100, "period": 3.2, "active": 1.15, "offset": 0.4, "guide": 0},
+            {"x": 1250, "width": 115, "period": 3.8, "active": 1.2, "offset": 1.3, "guide": 1},
+            {"x": 2080, "width": 110, "period": 3.5, "active": 1.1, "offset": 0.8, "guide": 2},
+        ),
+        "guides": (500, 1510, 2510),
+        "enemy": {"kind": "macaque", "name": "Macaque del bosque", "x": 2820},
     },
     {
         "name": "Calles del mercado",
         "subtitle": "Cruza el mercado y entra al palacio. Los guías siguen cerca.",
-        "kind": "guardian",
-        "enemy_name": "León guardián de piedra",
-        "enemy_pos": (600, 360),
-        "hazards": (
-            {"rect": (380, 185, 112, 145), "period": 3.5, "active": 1.2, "offset": 1.2, "guide": 1},
-            {"rect": (605, 385, 148, 122), "period": 4.4, "active": 1.3, "offset": 0.5, "guide": 2},
+        "width": 3650,
+        "theme": "market",
+        "exit_label": "AL PALACIO",
+        "grounds": ((0, 850), (970, 1770), (1880, 2750), (2860, 3650)),
+        "platforms": (
+            (320, 455, 180), (650, 395, 160), (1080, 460, 175),
+            (1450, 400, 180), (1980, 455, 160), (2310, 395, 175),
+            (2940, 460, 160), (3220, 410, 180),
         ),
-        "exit_label": "PALACIO",
+        "hazards": (
+            {"x": 690, "width": 105, "period": 3.5, "active": 1.2, "offset": 1.0, "guide": 1},
+            {"x": 1550, "width": 115, "period": 4.0, "active": 1.15, "offset": 0.2, "guide": 2},
+            {"x": 2380, "width": 110, "period": 3.6, "active": 1.1, "offset": 1.7, "guide": 0},
+        ),
+        "guides": (600, 1830, 2820),
+        "enemy": {"kind": "guardian", "name": "León guardián de piedra", "x": 3140},
+    },
+    {
+        "name": "Palacio de los tres brujos",
+        "subtitle": "En el palacio descubres quiénes son tus guías.",
+        "width": 2800,
+        "theme": "palace",
+        "grounds": ((0, 2800),),
+        "platforms": (
+            (390, 455, 180), (770, 395, 170), (1220, 455, 180),
+            (1640, 395, 180), (2110, 455, 180),
+        ),
+        "guides": (1030, 1070, 1110),
+        "boss_traps": (760, 1390, 2050),
     },
 )
-
-GUIDE_COLORS = ((75, 120, 173), (173, 79, 68), (118, 91, 158))
-GUIDE_NAMES = ("Guia azul", "Guia rojo", "Guia violeta")
 
 
 def clamp(value, lower, upper):
@@ -63,7 +94,6 @@ class Game:
         self.state = "menu"
         self.message = ""
         self.message_timer = 0.0
-        self.total_time = 0.0
         self.reset_game()
         self.state = "menu"
 
@@ -71,71 +101,78 @@ class Game:
         self.total_time = 0.0
         self.health = 5
         self.stage_index = 0
-        self.player = pygame.Rect(62, 341, 30, 36)
-        self.facing = pygame.Vector2(1, 0)
+        self.player = pygame.Rect(72, GROUND_Y - 46, 30, 46)
+        self.velocity = pygame.Vector2(0, 0)
+        self.facing = 1
+        self.on_ground = True
         self.invulnerable = 0.0
         self.attack_cooldown = 0.0
         self.attack_flash = 0.0
-        self.message = ""
-        self.message_timer = 0.0
-        self.boss = None
+        self.show_message("", 0)
         self.start_stage(0)
         self.state = "playing"
 
     def start_stage(self, index):
         self.stage_index = index
+        self.stage = LEVELS[index]
         self.stage_time = 0.0
-        self.reveal_timer = 0.0
-        self.player.topleft = (62, 341)
-        self.guides = [
-            pygame.Rect(224, 222, 30, 38),
-            pygame.Rect(493, 500, 30, 38),
-            pygame.Rect(792, 224, 30, 38),
-        ]
-        self.hazards = []
-        self.enemy = None
-        self.exit_rect = pygame.Rect(910, 315, 58, 112)
+        self.camera_x = 0.0
+        self.checkpoint_x = 72
+        self.player.topleft = (72, GROUND_Y - self.player.height)
+        self.velocity.update(0, 0)
+        self.on_ground = True
+        self.platforms = [pygame.Rect(x, GROUND_Y, end - x, 120) for x, end in self.stage["grounds"]]
+        self.platforms.extend(
+            pygame.Rect(x, y, width, 20)
+            for x, y, width in self.stage["platforms"]
+        )
+        self.guides = self.stage["guides"]
+        self.regular_hazards = []
+        self.boss_traps = []
         self.boss = None
+        self.enemy = None
+        self.exit_x = self.stage["width"] - 110
+        self.reveal_timer = 0.0
 
-        if index < len(STAGES):
-            stage = STAGES[index]
+        if index < 2:
+            enemy = self.stage["enemy"]
             self.enemy = {
-                "kind": stage["kind"],
-                "name": stage["enemy_name"],
-                "rect": pygame.Rect(stage["enemy_pos"][0], stage["enemy_pos"][1], 42, 42),
-                "health": 2 if stage["kind"] != "macaque" else 1,
-                "speed": 82 if stage["kind"] == "guardian" else 103,
-                "contact_cooldown": 0.0,
+                "kind": enemy["kind"],
+                "name": enemy["name"],
+                "rect": pygame.Rect(enemy["x"], GROUND_Y - 44, 42, 44),
+                "health": 2,
+                "speed": 108 if enemy["kind"] == "macaque" else 83,
+                "cooldown": 0.0,
             }
-            for hazard in stage["hazards"]:
-                self.hazards.append(
+            for hazard in self.stage["hazards"]:
+                self.regular_hazards.append(
                     {
                         **hazard,
-                        "rect": pygame.Rect(hazard["rect"]),
+                        "rect": pygame.Rect(hazard["x"], GROUND_Y - 38, hazard["width"], 38),
                         "was_active": False,
                     }
                 )
-            self.show_message(stage["subtitle"], 3.4)
+            self.show_message(self.stage["subtitle"], 3.4)
         else:
-            self.exit_rect = None
             self.boss = {
-                "rect": pygame.Rect(472, 322, 74, 62),
+                "rect": pygame.Rect(1150, GROUND_Y - 68, 76, 68),
                 "health": 3,
-                "speed": 105,
-                "contact_cooldown": 0.0,
+                "speed": 170,
+                "cooldown": 0.0,
                 "stun": 0.0,
             }
-            self.guides = [
-                pygame.Rect(442, 332, 30, 38),
-                pygame.Rect(497, 305, 30, 38),
-                pygame.Rect(552, 332, 30, 38),
-            ]
+            for x in self.stage["boss_traps"]:
+                self.boss_traps.append(
+                    {
+                        "x": x,
+                        "rect": pygame.Rect(x - 58, GROUND_Y - 38, 116, 38),
+                        "lever": pygame.Vector2(x - 92, GROUND_Y - 54),
+                        "active": 0.0,
+                        "cooldown": 0.0,
+                        "used": False,
+                    }
+                )
             self.reveal_timer = 2.8
-            self.traps = [
-                {"pos": (305, 232), "active": 0.0, "cooldown": 0.0, "used": False},
-                {"pos": (500, 500), "active": 0.0, "cooldown": 0.0, "used": False},
-                {"pos": (738, 230), "active": 0.0, "cooldown": 0.0, "used": False},
-            ]
             self.show_message("Los tres guías revelan su forma: ¡un tigre!", 2.8)
 
     def show_message(self, text, duration=2.2):
@@ -151,54 +188,58 @@ class Game:
             if key in (pygame.K_RETURN, pygame.K_SPACE):
                 self.state = "menu"
             return
-        if key == pygame.K_SPACE:
+        if key in (pygame.K_w, pygame.K_UP):
+            if self.on_ground:
+                self.velocity.y = JUMP_SPEED
+                self.on_ground = False
+        elif key == pygame.K_SPACE:
             self.attack()
-        elif key == pygame.K_e and self.boss is not None:
+        elif key == pygame.K_e and self.boss is not None and self.reveal_timer <= 0:
             self.activate_nearby_trap()
 
     def attack(self):
         if self.attack_cooldown > 0:
             return
-        self.attack_cooldown = 0.36
-        self.attack_flash = 0.18
-        if self.enemy is not None:
-            target = self.enemy["rect"]
-            attack_rect = pygame.Rect(self.player)
-            attack_rect.inflate_ip(74, 42)
-            if self.facing.x > 0:
-                attack_rect.left = self.player.centerx
-            elif self.facing.x < 0:
-                attack_rect.right = self.player.centerx
-            elif self.facing.y > 0:
-                attack_rect.top = self.player.centery
+        self.attack_cooldown = 0.38
+        self.attack_flash = 0.22
+        target = self.boss["rect"] if self.boss is not None else (
+            self.enemy["rect"] if self.enemy is not None else None
+        )
+        if target is None:
+            return
+        attack_rect = pygame.Rect(self.player)
+        attack_rect.width = 70
+        attack_rect.height = 48
+        attack_rect.centery = self.player.centery
+        if self.facing > 0:
+            attack_rect.left = self.player.right - 4
+        else:
+            attack_rect.right = self.player.left + 4
+        if not attack_rect.colliderect(target):
+            return
+        if self.boss is not None:
+            self.boss["stun"] = 0.5
+            self.show_message("El tigre retrocede. Solo las trampas pueden herirlo.", 1.8)
+        else:
+            self.enemy["health"] -= 1
+            if self.enemy["health"] <= 0:
+                name = self.enemy["name"]
+                self.enemy = None
+                self.show_message(name + " derrotado. ¡La salida está abierta!")
             else:
-                attack_rect.bottom = self.player.centery
-            if attack_rect.colliderect(target):
-                self.enemy["health"] -= 1
-                if self.enemy["health"] <= 0:
-                    name = self.enemy["name"]
-                    self.enemy = None
-                    self.show_message(name + " derrotado. Busca la salida dorada.")
-                else:
-                    self.show_message("Buen golpe. Acercate y vuelve a atacar.", 1.5)
-        elif self.boss is not None:
-            attack_rect = pygame.Rect(self.player)
-            attack_rect.inflate_ip(86, 54)
-            if attack_rect.colliderect(self.boss["rect"]):
-                self.boss["stun"] = 0.55
-                self.show_message("El tigre se tambalea, pero solo las trampas lo hieren.", 2.0)
+                self.show_message("Buen golpe. Ataca otra vez.", 1.4)
 
     def activate_nearby_trap(self):
-        for trap in self.traps:
+        for trap in self.boss_traps:
             if trap["cooldown"] > 0:
                 continue
-            if pygame.Vector2(self.player.center).distance_to(pygame.Vector2(trap["pos"])) <= 72:
-                trap["active"] = 1.35
-                trap["cooldown"] = 3.1
+            if pygame.Vector2(self.player.center).distance_to(trap["lever"]) <= 78:
+                trap["active"] = 2.6
+                trap["cooldown"] = 3.8
                 trap["used"] = False
-                self.show_message("Trampa activada. Atrae al tigre hacia los pinchos.", 2.0)
+                self.show_message("¡Trampa activada! Atrae al tigre hacia los pinchos.", 2.0)
                 return
-        self.show_message("Acercate a una palanca dorada para activar una trampa.", 1.7)
+        self.show_message("Acércate a una palanca dorada y pulsa E.", 1.7)
 
     def update(self, dt, keys):
         if self.state != "playing":
@@ -211,89 +252,122 @@ class Game:
         self.attack_flash = max(0.0, self.attack_flash - dt)
         if self.total_time >= TIME_LIMIT:
             self.state = "defeat"
-            self.show_message("Se agoto el tiempo. Intentalo otra vez.", 8.0)
+            self.show_message("Se acabó el tiempo. Inténtalo otra vez.", 8.0)
             return
 
-        move = pygame.Vector2(
-            int(keys[pygame.K_RIGHT] or keys[pygame.K_d]) - int(keys[pygame.K_LEFT] or keys[pygame.K_a]),
-            int(keys[pygame.K_DOWN] or keys[pygame.K_s]) - int(keys[pygame.K_UP] or keys[pygame.K_w]),
+        self.move_player(dt, keys)
+        self.camera_x = clamp(
+            self.player.centerx - SCREEN_W * 0.4,
+            0,
+            self.stage["width"] - SCREEN_W,
         )
-        if move.length_squared() > 0:
-            move = move.normalize()
-            self.facing = move
-            self.player.x += round(move.x * 220 * dt)
-            self.player.y += round(move.y * 220 * dt)
-        self.player.left = clamp(self.player.left, 24, SCREEN_W - self.player.width - 22)
-        self.player.top = clamp(self.player.top, HUD_H + 12, SCREEN_H - self.player.height - 18)
-
-        if self.stage_index < len(STAGES):
+        if self.stage_index < 2:
             self.update_regular_stage(dt)
         else:
             self.update_boss_stage(dt)
+        if self.message_timer > 0:
+            self.message_timer = max(0.0, self.message_timer - dt)
+
+    def move_player(self, dt, keys):
+        move_x = int(keys[pygame.K_RIGHT] or keys[pygame.K_d]) - int(
+            keys[pygame.K_LEFT] or keys[pygame.K_a]
+        )
+        self.velocity.x = move_x * RUN_SPEED
+        if move_x:
+            self.facing = 1 if move_x > 0 else -1
+
+        self.player.x += round(self.velocity.x * dt)
+        for platform in self.platforms:
+            if self.player.colliderect(platform):
+                if move_x > 0:
+                    self.player.right = platform.left
+                elif move_x < 0:
+                    self.player.left = platform.right
+
+        self.velocity.y = min(self.velocity.y + GRAVITY * dt, 850)
+        self.player.y += round(self.velocity.y * dt)
+        self.on_ground = False
+        for platform in self.platforms:
+            if self.player.colliderect(platform):
+                if self.velocity.y > 0:
+                    self.player.bottom = platform.top
+                    self.velocity.y = 0
+                    self.on_ground = True
+                elif self.velocity.y < 0:
+                    self.player.top = platform.bottom
+                    self.velocity.y = 0
+
+        self.player.left = max(0, self.player.left)
+        if self.player.top > SCREEN_H + 80:
+            self.damage_player()
+            self.player.topleft = (self.checkpoint_x, GROUND_Y - self.player.height)
+            self.velocity.update(0, 0)
+            self.on_ground = True
+
+        if self.player.x > self.stage["width"] * 0.52:
+            self.checkpoint_x = max(self.checkpoint_x, self.player.x - 100)
 
     def update_regular_stage(self, dt):
-        for hazard in self.hazards:
+        for hazard in self.regular_hazards:
             phase = (self.stage_time + hazard["offset"]) % hazard["period"]
             active = phase < hazard["active"]
             if active and not hazard["was_active"]:
-                guide_name = GUIDE_NAMES[hazard["guide"]]
-                self.show_message(guide_name + ": \"Uy, se activo la trampa...\"", 1.8)
+                name = ("Guía azul", "Guía rojo", "Guía violeta")[hazard["guide"]]
+                self.show_message(name + ': "Uy, se activó la trampa..."', 1.5)
             hazard["was_active"] = active
             if active and self.player.colliderect(hazard["rect"]):
                 self.damage_player()
 
         if self.enemy is not None:
             enemy = self.enemy
-            enemy["contact_cooldown"] = max(0.0, enemy["contact_cooldown"] - dt)
-            direction = pygame.Vector2(self.player.center) - pygame.Vector2(enemy["rect"].center)
-            if direction.length_squared() > 1:
-                direction = direction.normalize()
-                enemy["rect"].x += round(direction.x * enemy["speed"] * dt)
-                enemy["rect"].y += round(direction.y * enemy["speed"] * dt)
-            enemy["rect"].clamp_ip(pygame.Rect(24, HUD_H + 10, SCREEN_W - 48, SCREEN_H - HUD_H - 28))
-            if self.player.colliderect(enemy["rect"]) and enemy["contact_cooldown"] <= 0:
-                enemy["contact_cooldown"] = 1.1
+            enemy["cooldown"] = max(0.0, enemy["cooldown"] - dt)
+            distance = self.player.centerx - enemy["rect"].centerx
+            if abs(distance) < 510:
+                enemy["rect"].x += round(math.copysign(enemy["speed"] * dt, distance))
+                enemy["rect"].x = clamp(
+                    enemy["rect"].x,
+                    0,
+                    self.stage["width"] - enemy["rect"].width,
+                )
+            if self.player.colliderect(enemy["rect"]) and enemy["cooldown"] <= 0:
+                enemy["cooldown"] = 1.0
                 self.damage_player()
 
-        if self.enemy is None and self.player.colliderect(self.exit_rect):
+        if self.enemy is None and self.player.right >= self.exit_x:
             self.start_stage(self.stage_index + 1)
 
     def update_boss_stage(self, dt):
         if self.reveal_timer > 0:
             self.reveal_timer = max(0.0, self.reveal_timer - dt)
             if self.reveal_timer == 0:
-                self.show_message("Atrae al tigre a una trampa y pulsa E.", 3.0)
+                self.show_message("Atrae al tigre a los pinchos y pulsa E junto a una palanca.", 3.0)
             return
+
         boss = self.boss
-        boss["contact_cooldown"] = max(0.0, boss["contact_cooldown"] - dt)
+        boss["cooldown"] = max(0.0, boss["cooldown"] - dt)
         boss["stun"] = max(0.0, boss["stun"] - dt)
-        for trap in self.traps:
+        for trap in self.boss_traps:
             trap["cooldown"] = max(0.0, trap["cooldown"] - dt)
             trap["active"] = max(0.0, trap["active"] - dt)
 
-        if boss["stun"] <= 0:
-            direction = pygame.Vector2(self.player.center) - pygame.Vector2(boss["rect"].center)
-            if direction.length_squared() > 1:
-                direction = direction.normalize()
-                boss["rect"].x += round(direction.x * boss["speed"] * dt)
-                boss["rect"].y += round(direction.y * boss["speed"] * dt)
-        boss["rect"].clamp_ip(pygame.Rect(28, HUD_H + 12, SCREEN_W - 56, SCREEN_H - HUD_H - 28))
+        distance = self.player.centerx - boss["rect"].centerx
+        if boss["stun"] <= 0 and abs(distance) < 700:
+            boss["rect"].x += round(math.copysign(boss["speed"] * dt, distance))
+            boss["rect"].x = clamp(boss["rect"].x, 0, self.stage["width"] - boss["rect"].width)
 
-        for trap in self.traps:
-            trap_rect = pygame.Rect(0, 0, 102, 82)
-            trap_rect.center = trap["pos"]
-            if trap["active"] > 0 and not trap["used"] and boss["rect"].colliderect(trap_rect):
+        for trap in self.boss_traps:
+            if trap["active"] > 0 and not trap["used"] and boss["rect"].colliderect(trap["rect"]):
                 trap["used"] = True
                 boss["health"] -= 1
-                boss["stun"] = 0.65
-                self.show_message("Los pinchos alcanzan al tigre. Le quedan {} vida(s).".format(boss["health"]), 2.2)
+                boss["stun"] = 0.7
+                self.show_message("¡Los pinchos alcanzan al tigre! Le quedan {} vidas.".format(boss["health"]), 2.0)
                 if boss["health"] <= 0:
                     self.state = "victory"
-                    self.show_message("Mei está a salvo. Los tres brujos quedan derrotados.", 8.0)
+                    self.show_message("Mei está a salvo. Los tres brujos vuelven a su forma humana.", 8.0)
                     return
 
-        if self.player.colliderect(boss["rect"]) and boss["contact_cooldown"] <= 0:
-            boss["contact_cooldown"] = 1.2
+        if self.player.colliderect(boss["rect"]) and boss["cooldown"] <= 0:
+            boss["cooldown"] = 1.1
             self.damage_player()
 
     def damage_player(self):
@@ -301,265 +375,324 @@ class Game:
             return
         self.health -= 1
         self.invulnerable = 1.0
-        self.show_message("Cuidado: perdiste una vida.", 1.3)
+        self.velocity.y = JUMP_SPEED * 0.45
+        self.velocity.x = -self.facing * 155
+        self.on_ground = False
+        self.show_message("Cuidado: perdiste una vida.", 1.2)
         if self.health <= 0:
             self.state = "defeat"
-            self.show_message("Te alcanzaron. Pulsa ENTER para volver al menu.", 8.0)
+            self.show_message("Te alcanzaron. Pulsa ENTER para volver al menú.", 8.0)
 
     def draw(self):
         self.draw_background()
+        self.draw_world()
+        self.draw_hud()
         if self.state == "menu":
             self.draw_menu()
-        elif self.state == "playing":
-            self.draw_game()
-        else:
-            self.draw_end_screen()
+        elif self.state == "victory":
+            self.draw_end_screen(True)
+        elif self.state == "defeat":
+            self.draw_end_screen(False)
+        elif self.message_timer > 0 and self.message:
+            self.draw_message(self.message)
         pygame.display.flip()
 
     def draw_background(self):
-        palettes = (
-            ((165, 190, 135), (101, 135, 91), (59, 91, 71)),
-            ((227, 196, 146), (183, 112, 71), (113, 69, 54)),
-            ((210, 192, 154), (164, 130, 91), (102, 83, 70)),
-        )
-        palette = palettes[min(self.stage_index, 2)]
-        sky, floor, dark = palette
+        themes = {
+            "bamboo": ((137, 186, 157), (209, 218, 164), (58, 103, 72)),
+            "market": ((196, 123, 86), (239, 191, 131), (111, 58, 47)),
+            "palace": ((101, 111, 147), (213, 179, 126), (68, 47, 56)),
+        }
+        sky, distant, dark = themes[self.stage["theme"]]
         self.screen.fill(sky)
-        pygame.draw.rect(self.screen, floor, (0, HUD_H, SCREEN_W, SCREEN_H - HUD_H))
-        pygame.draw.rect(self.screen, dark, (0, HUD_H, SCREEN_W, 10))
-        pygame.draw.rect(self.screen, dark, (0, SCREEN_H - 12, SCREEN_W, 12))
+        pygame.draw.rect(self.screen, distant, (0, HUD_H, SCREEN_W, SCREEN_H - HUD_H))
+        camera = self.camera_x
 
-        for x in range(18, SCREEN_W, 90):
-            pygame.draw.line(self.screen, (255, 239, 205), (x, HUD_H + 10), (x, SCREEN_H - 14), 1)
-        for y in range(HUD_H + 46, SCREEN_H, 74):
-            pygame.draw.line(self.screen, (255, 239, 205), (14, y), (SCREEN_W - 14, y), 1)
+        for i in range(-1, 8):
+            world_x = i * 230
+            x = round(world_x - camera * 0.22)
+            if self.stage["theme"] == "bamboo":
+                pygame.draw.polygon(
+                    self.screen,
+                    (102, 149, 115),
+                    [(x - 130, 365), (x + 80, 175), (x + 290, 365)],
+                )
+                self.draw_bamboo_clump(x + 95, 335, dark, 0.55)
+            elif self.stage["theme"] == "market":
+                self.draw_building(x, 245, dark, 0.72)
+            else:
+                self.draw_palace_silhouette(x, dark, 0.72)
 
-        if self.stage_index == 0:
-            self.draw_bamboo()
-        elif self.stage_index == 1:
-            self.draw_market()
-        else:
-            self.draw_palace()
-        self.draw_hud()
+        for i in range(-1, 7):
+            world_x = i * 290
+            x = round(world_x - camera * 0.42)
+            if self.stage["theme"] == "bamboo":
+                self.draw_bamboo_clump(x + 75, 455, (49, 103, 68), 1.0)
+            elif self.stage["theme"] == "market":
+                self.draw_lantern(x + 145, 246, 0.82)
+            else:
+                pygame.draw.rect(self.screen, (125, 74, 59), (x + 85, 180, 34, 300))
+                pygame.draw.polygon(
+                    self.screen,
+                    (160, 57, 48),
+                    [(x + 48, 190), (x + 75, 153), (x + 103, 168), (x + 131, 153), (x + 158, 190)],
+                )
 
-    def draw_market(self):
-        for x in (80, 890):
-            roof = [(x - 52, HUD_H + 37), (x - 40, HUD_H + 12), (x, HUD_H + 25), (x + 40, HUD_H + 12), (x + 53, HUD_H + 37)]
-            pygame.draw.polygon(self.screen, VERMILION, roof)
-            pygame.draw.line(self.screen, GOLD, (x - 43, HUD_H + 36), (x + 43, HUD_H + 36), 4)
-        for x in range(150, SCREEN_W, 230):
-            self.draw_lantern(x, HUD_H + 59)
+    def draw_bamboo_clump(self, x, bottom, color, scale):
+        for offset, height in ((0, 175), (32, 215), (66, 165)):
+            stalk_x = round(x + offset * scale)
+            top = round(bottom - height * scale)
+            width = max(4, round(9 * scale))
+            pygame.draw.rect(self.screen, color, (stalk_x, top, width, bottom - top))
+            for y in range(top + 30, bottom - 10, max(24, round(48 * scale))):
+                pygame.draw.line(self.screen, (202, 205, 133), (stalk_x - 4, y), (stalk_x + width + 5, y), 2)
+                pygame.draw.line(self.screen, color, (stalk_x + 2, y + 3), (stalk_x - 20, y - 10), 3)
+                pygame.draw.line(self.screen, color, (stalk_x + width - 2, y + 1), (stalk_x + 23, y - 14), 3)
 
-    def draw_bamboo(self):
-        for x in (48, 112, 882, 946):
-            pygame.draw.line(self.screen, (57, 91, 62), (x, HUD_H + 18), (x + 12, SCREEN_H - 20), 8)
-            for y in range(HUD_H + 65, SCREEN_H - 25, 82):
-                pygame.draw.line(self.screen, (198, 215, 147), (x - 4, y), (x + 17, y + 2), 3)
-                pygame.draw.line(self.screen, (57, 91, 62), (x + 4, y + 4), (x - 22, y - 11), 3)
+    def draw_building(self, x, y, color, scale):
+        width = round(220 * scale)
+        height = round(225 * scale)
+        pygame.draw.rect(self.screen, color, (x, y, width, height))
+        pygame.draw.polygon(
+            self.screen,
+            (126, 54, 48),
+            [(x - 18, y + 12), (x + width // 3, y - 25), (x + width * 2 // 3, y - 25), (x + width + 18, y + 12)],
+        )
+        for window_x in range(x + 24, x + width - 14, 53):
+            pygame.draw.rect(self.screen, (56, 49, 48), (window_x, y + 48, 28, 54))
 
-    def draw_palace(self):
-        pygame.draw.rect(self.screen, (143, 63, 48), (390, HUD_H + 8, 220, 82))
-        pygame.draw.rect(self.screen, (75, 43, 38), (465, HUD_H + 34, 70, 56))
-        roof = [(365, HUD_H + 28), (390, HUD_H + 2), (500, HUD_H + 15), (610, HUD_H + 2), (635, HUD_H + 28)]
-        pygame.draw.polygon(self.screen, VERMILION, roof)
-        pygame.draw.line(self.screen, GOLD, (385, HUD_H + 29), (615, HUD_H + 29), 4)
-        for x in (90, 910):
-            pygame.draw.rect(self.screen, (153, 74, 55), (x - 12, HUD_H + 18, 24, 84))
-            pygame.draw.polygon(self.screen, GOLD, [(x - 34, HUD_H + 26), (x - 23, HUD_H + 7), (x, HUD_H + 15), (x + 23, HUD_H + 7), (x + 34, HUD_H + 26)])
-        for x in range(190, SCREEN_W, 250):
-            pygame.draw.circle(self.screen, (229, 207, 165), (x, SCREEN_H - 45), 25, 2)
+    def draw_palace_silhouette(self, x, color, scale):
+        base_y = round(452 * scale)
+        building_y = round(245 * scale)
+        pygame.draw.rect(self.screen, color, (x + round(45 * scale), building_y, round(180 * scale), base_y - building_y))
+        roof = [
+            (x + round(20 * scale), round(260 * scale)),
+            (x + round(54 * scale), round(220 * scale)),
+            (x + round(130 * scale), round(238 * scale)),
+            (x + round(214 * scale), round(220 * scale)),
+            (x + round(250 * scale), round(260 * scale)),
+        ]
+        pygame.draw.polygon(self.screen, (117, 52, 48), roof)
+        door_y = round(330 * scale)
+        pygame.draw.rect(
+            self.screen,
+            (65, 50, 49),
+            (x + round(113 * scale), door_y, round(48 * scale), base_y - door_y),
+        )
 
-    def draw_lantern(self, x, y):
-        pygame.draw.line(self.screen, INK, (x, y - 20), (x, y - 10), 2)
-        pygame.draw.ellipse(self.screen, (188, 55, 44), (x - 11, y - 10, 22, 27))
-        pygame.draw.line(self.screen, GOLD, (x - 8, y + 17), (x + 8, y + 17), 2)
+    def draw_lantern(self, x, y, scale=1.0):
+        width = max(8, round(20 * scale))
+        height = max(13, round(30 * scale))
+        pygame.draw.line(self.screen, INK, (x, y - height), (x, y - height // 2), 2)
+        pygame.draw.ellipse(self.screen, (195, 53, 46), (x - width // 2, y - height // 2, width, height))
+        pygame.draw.line(self.screen, GOLD, (x - width // 2, y + height // 2), (x + width // 2, y + height // 2), 2)
 
-    def draw_hud(self):
-        pygame.draw.rect(self.screen, INK, (0, 0, SCREEN_W, HUD_H))
-        if self.stage_index < len(STAGES):
-            title = "NIVEL {} - {}".format(self.stage_index + 1, STAGES[self.stage_index]["name"])
-        else:
-            title = "JEFE FINAL - Palacio de los brujos"
-        self.blit_text(title, 22, 10, GOLD, self.font)
-        self.blit_text("Vidas:", 22, 49, PAPER, self.small_font)
-        for i in range(5):
-            color = VERMILION if i < self.health else (88, 83, 79)
-            pygame.draw.circle(self.screen, color, (86 + i * 22, 60), 8)
-            pygame.draw.circle(self.screen, GOLD, (86 + i * 22, 60), 8, 1)
-        remaining = max(0, TIME_LIMIT - int(self.total_time))
-        self.blit_text("Tiempo {:02d}:{:02d}".format(remaining // 60, remaining % 60), 810, 12, PAPER, self.font)
-        if self.boss is not None:
-            self.blit_text("Tigre:", 810, 50, PAPER, self.small_font)
-            for i in range(3):
-                color = VERMILION if i < self.boss["health"] else (88, 83, 79)
-                pygame.draw.rect(self.screen, color, (860 + i * 30, 52, 23, 16), border_radius=4)
-        else:
-            objective = "Derrota a la criatura y llega a la puerta dorada."
-            self.blit_text(objective, 230, 53, (218, 210, 187), self.small_font)
+    def draw_world(self):
+        camera = round(self.camera_x)
+        for platform in self.platforms:
+            screen_rect = platform.move(-camera, 0)
+            if screen_rect.right < 0 or screen_rect.left > SCREEN_W:
+                continue
+            if platform.top >= GROUND_Y:
+                self.draw_ground(screen_rect)
+            else:
+                self.draw_ledge(screen_rect)
 
-    def draw_game(self):
-        if self.stage_index < len(STAGES):
-            self.draw_regular_stage()
-        else:
-            self.draw_boss_stage()
-        self.draw_player()
-        if self.message_timer > 0 and self.message:
-            self.draw_message(self.message)
+        for hazard in self.regular_hazards:
+            if hazard["rect"].right - camera >= 0 and hazard["rect"].left - camera <= SCREEN_W:
+                self.draw_spikes(hazard["rect"].move(-camera, 0), hazard["was_active"])
 
-    def draw_regular_stage(self):
-        for hazard in self.hazards:
-            self.draw_spikes(hazard["rect"], hazard["was_active"])
-        for index, guide in enumerate(self.guides):
-            self.draw_person(guide, GUIDE_COLORS[index], hood=True)
+        if self.boss is None:
+            for index, x in enumerate(self.guides):
+                screen_x = round(x - camera)
+                if -50 < screen_x < SCREEN_W + 50:
+                    self.draw_guide(screen_x, GROUND_Y - 46, GUIDE_COLORS[index])
+
         if self.enemy is not None:
-            self.draw_creature(self.enemy)
-        if self.exit_rect is not None:
-            color = GOLD if self.enemy is None else (106, 96, 78)
-            pygame.draw.rect(self.screen, color, self.exit_rect, border_radius=20)
-            pygame.draw.rect(self.screen, INK, self.exit_rect.inflate(-16, -16), border_radius=16)
-            pygame.draw.circle(self.screen, (246, 220, 156), (self.exit_rect.centerx, self.exit_rect.centery), 7)
-            label = STAGES[self.stage_index]["exit_label"] if self.enemy is None else "CERRADA"
-            self.blit_text(label, self.exit_rect.left - 4, self.exit_rect.bottom + 5, PAPER, self.small_font)
+            self.draw_enemy(self.enemy, camera)
+        if self.boss is not None:
+            if self.reveal_timer > 0:
+                for i, guide_x in enumerate(self.guides):
+                    self.draw_guide(round(guide_x - camera), GROUND_Y - 46, GUIDE_COLORS[i])
+                center_x = round(self.boss["rect"].centerx - camera)
+                radius = round(25 + (2.8 - self.reveal_timer) * 22)
+                pygame.draw.circle(self.screen, GOLD, (center_x, GROUND_Y - 58), radius, 4)
+                self.blit_text("¡Los tres se convierten en un tigre!", center_x - 170, GROUND_Y - 150, INK, self.font)
+            else:
+                self.draw_boss(self.boss, camera)
+                for trap in self.boss_traps:
+                    self.draw_boss_trap(trap, camera)
+        elif self.stage_index < 2:
+            gate_x = round(self.exit_x - camera)
+            gate_color = GOLD if self.enemy is None else (103, 89, 74)
+            pygame.draw.rect(self.screen, gate_color, (gate_x, GROUND_Y - 112, 62, 112), border_radius=18)
+            pygame.draw.rect(self.screen, INK, (gate_x + 12, GROUND_Y - 98, 38, 98), border_radius=15)
+            if self.enemy is None:
+                self.blit_text(self.stage["exit_label"], gate_x - 25, GROUND_Y - 140, PAPER, self.small_font)
+            else:
+                self.blit_text("CERRADA", gate_x - 17, GROUND_Y - 140, PAPER, self.small_font)
 
-    def draw_boss_stage(self):
-        if self.reveal_timer > 0:
-            progress = 2.8 - self.reveal_timer
-            for index, guide in enumerate(self.guides):
-                self.draw_person(guide, GUIDE_COLORS[index], hood=True)
-            radius = round(24 + progress * 24)
-            pygame.draw.circle(self.screen, GOLD, (512, 350), radius, 4)
-            pygame.draw.circle(self.screen, (255, 239, 195), (512, 350), max(8, radius // 2), 2)
-            self.blit_text("¡Los tres se convierten en un tigre!", 356, 430, INK, self.font)
-            return
-        for trap in self.traps:
-            area = pygame.Rect(0, 0, 102, 82)
-            area.center = trap["pos"]
-            self.draw_spikes(area, trap["active"] > 0)
-            pygame.draw.circle(self.screen, GOLD, trap["pos"], 13)
-            pygame.draw.circle(self.screen, INK, trap["pos"], 13, 2)
-            label = "E" if trap["cooldown"] <= 0 else str(int(trap["cooldown"]) + 1)
-            text = self.small_font.render(label, True, INK)
-            self.screen.blit(text, text.get_rect(center=trap["pos"]))
-        self.draw_tiger(self.boss["rect"])
-        self.blit_text("Acerca al tigre a los pinchos para herirlo.", 290, SCREEN_H - 38, INK, self.small_font)
+    def draw_ground(self, rect):
+        materials = {
+            "bamboo": ((91, 77, 54), (117, 135, 77)),
+            "market": ((133, 87, 64), (188, 130, 79)),
+            "palace": ((111, 83, 68), (190, 151, 87)),
+        }
+        base, top = materials[self.stage["theme"]]
+        pygame.draw.rect(self.screen, base, rect)
+        pygame.draw.rect(self.screen, top, (rect.left, rect.top, rect.width, 12))
+        first_tile = rect.left - (rect.left % 32)
+        for x in range(first_tile, rect.right, 32):
+            pygame.draw.line(self.screen, (49, 47, 42), (x, rect.top + 13), (x, rect.bottom), 2)
+        for y in range(rect.top + 34, rect.bottom, 34):
+            pygame.draw.line(self.screen, (71, 62, 51), (rect.left, y), (rect.right, y), 1)
+
+    def draw_ledge(self, rect):
+        pygame.draw.rect(self.screen, (83, 61, 48), rect)
+        pygame.draw.rect(self.screen, GOLD, (rect.left, rect.top, rect.width, 5))
+        for x in range(rect.left + 8, rect.right, 28):
+            pygame.draw.line(self.screen, (48, 43, 40), (x, rect.top + 7), (x, rect.bottom), 2)
 
     def draw_spikes(self, rect, active):
-        base = (179, 55, 46) if active else (117, 101, 77)
-        pygame.draw.rect(self.screen, base, rect, border_radius=7)
-        pygame.draw.rect(self.screen, GOLD if active else (202, 177, 129), rect, 2, border_radius=7)
-        count = max(2, rect.width // 22)
+        color = RED if active else (117, 100, 79)
+        pygame.draw.rect(self.screen, color, rect)
+        count = max(2, rect.width // 19)
         for i in range(count):
-            x = rect.left + 10 + i * max(1, (rect.width - 20) // count)
-            tip_y = rect.centery
-            points = [(x - 7, tip_y + 15), (x, tip_y - 15), (x + 7, tip_y + 15)]
-            pygame.draw.polygon(self.screen, (247, 224, 181) if active else (177, 164, 139), points)
+            x = rect.left + 4 + i * max(1, (rect.width - 8) // count)
+            points = [(x, rect.bottom), (x + 9, rect.top + 2), (x + 18, rect.bottom)]
+            pygame.draw.polygon(self.screen, (248, 220, 170) if active else (181, 166, 140), points)
+
+    def draw_guide(self, x, y, color):
+        pygame.draw.rect(self.screen, color, (x + 5, y + 17, 22, 24))
+        pygame.draw.rect(self.screen, (236, 199, 157), (x + 9, y + 3, 15, 15))
+        pygame.draw.rect(self.screen, INK, (x + 7, y, 19, 7))
+        pygame.draw.rect(self.screen, (236, 199, 157), (x + 7, y + 40, 7, 6))
+        pygame.draw.rect(self.screen, (236, 199, 157), (x + 20, y + 40, 7, 6))
 
     def draw_player(self):
         if self.invulnerable > 0 and int(self.invulnerable * 12) % 2:
             return
-        self.draw_person(self.player, JADE, hood=False)
+        x = round(self.player.x - self.camera_x)
+        y = self.player.y
+        step = int(self.stage_time * 12) % 2 if abs(self.velocity.x) > 0 else 0
+        pygame.draw.rect(self.screen, INK, (x + 5, y + 1, 21, 14))
+        pygame.draw.rect(self.screen, (239, 201, 157), (x + 9, y + 5, 15, 14))
+        pygame.draw.rect(self.screen, (30, 29, 34), (x + 7, y + 1, 20, 6))
+        pygame.draw.rect(self.screen, (54, 116, 148), (x + 4, y + 18, 24, 19))
+        pygame.draw.rect(self.screen, (239, 201, 157), (x + 1, y + 21, 5, 13))
+        pygame.draw.rect(self.screen, (239, 201, 157), (x + 26, y + 21, 5, 13))
+        pygame.draw.rect(self.screen, INK, (x + 6, y + 36, 8, 10 - step * 3))
+        pygame.draw.rect(self.screen, INK, (x + 19, y + 36, 8, 7 + step * 3))
+        pygame.draw.rect(self.screen, GOLD, (x + 7, y + 17, 18, 3))
         if self.attack_flash > 0:
-            center = pygame.Vector2(self.player.center) + self.facing * 38
-            pygame.draw.circle(self.screen, GOLD, (round(center.x), round(center.y)), 28, 4)
+            sword_x = x + 32 if self.facing > 0 else x - 24
+            pygame.draw.rect(self.screen, (224, 225, 208), (sword_x, y + 22, 25, 4))
+            pygame.draw.rect(self.screen, GOLD, (sword_x + (19 if self.facing > 0 else 0), y + 18, 4, 12))
 
-    def draw_person(self, rect, color, hood=False):
-        pygame.draw.ellipse(self.screen, (77, 65, 53), (rect.left + 2, rect.bottom - 8, rect.width - 4, 12))
-        pygame.draw.polygon(
-            self.screen,
-            color,
-            [(rect.centerx, rect.top + 13), (rect.left + 2, rect.bottom - 4), (rect.right - 2, rect.bottom - 4)],
-        )
-        pygame.draw.circle(self.screen, (238, 202, 157), (rect.centerx, rect.top + 9), 9)
-        if hood:
-            pygame.draw.arc(self.screen, INK, (rect.centerx - 11, rect.top, 22, 18), math.pi, 2 * math.pi, 3)
-        else:
-            pygame.draw.line(self.screen, (246, 231, 205), (rect.left + 7, rect.centery + 3), (rect.right - 7, rect.centery + 3), 2)
-
-    def draw_injured_person(self, center, color):
-        x, y = center
-        pygame.draw.ellipse(self.screen, (77, 65, 53), (x - 26, y + 9, 52, 12))
-        pygame.draw.ellipse(self.screen, color, (x - 17, y - 5, 37, 19))
-        pygame.draw.circle(self.screen, (238, 202, 157), (x - 19, y + 1), 9)
-
-    def draw_creature(self, enemy):
-        rect = enemy["rect"]
+    def draw_enemy(self, enemy, camera):
+        rect = enemy["rect"].move(-round(camera), 0)
         if enemy["kind"] == "macaque":
-            pygame.draw.circle(self.screen, (113, 72, 49), rect.center, 21)
-            pygame.draw.circle(self.screen, (197, 138, 101), (rect.centerx, rect.centery + 4), 12)
-            pygame.draw.circle(self.screen, (250, 229, 192), (rect.centerx - 5, rect.centery - 2), 2)
-            pygame.draw.circle(self.screen, (250, 229, 192), (rect.centerx + 5, rect.centery - 2), 2)
-        elif enemy["kind"] == "guardian":
-            pygame.draw.ellipse(self.screen, (134, 139, 122), rect)
-            pygame.draw.circle(self.screen, GOLD, (rect.centerx - 7, rect.centery - 3), 3)
-            pygame.draw.circle(self.screen, GOLD, (rect.centerx + 7, rect.centery - 3), 3)
-            pygame.draw.arc(self.screen, INK, (rect.left + 9, rect.top + 9, 24, 24), 0, math.pi, 2)
+            pygame.draw.rect(self.screen, (115, 77, 53), (rect.x + 5, rect.y + 12, 32, 27))
+            pygame.draw.rect(self.screen, (178, 126, 91), (rect.x + 11, rect.y + 5, 22, 19))
+            pygame.draw.rect(self.screen, INK, (rect.x + 13, rect.y + 11, 4, 4))
+            pygame.draw.rect(self.screen, INK, (rect.x + 27, rect.y + 11, 4, 4))
+            pygame.draw.rect(self.screen, (115, 77, 53), (rect.x + 29, rect.y + 32, 12, 5))
         else:
-            pygame.draw.ellipse(self.screen, (185, 105, 54), rect)
-            pygame.draw.circle(self.screen, (244, 215, 154), (rect.centerx, rect.centery + 5), 10)
-            pygame.draw.polygon(self.screen, (185, 105, 54), [(rect.left + 4, rect.top + 13), (rect.left + 10, rect.top - 3), (rect.left + 17, rect.top + 10)])
-            pygame.draw.polygon(self.screen, (185, 105, 54), [(rect.right - 4, rect.top + 13), (rect.right - 10, rect.top - 3), (rect.right - 17, rect.top + 10)])
+            pygame.draw.rect(self.screen, (132, 139, 125), (rect.x + 2, rect.y + 13, 39, 28))
+            pygame.draw.rect(self.screen, (162, 166, 145), (rect.x + 7, rect.y + 3, 29, 25))
+            pygame.draw.polygon(self.screen, (162, 166, 145), [(rect.x + 8, rect.y + 5), (rect.x + 10, rect.y - 5), (rect.x + 18, rect.y + 5)])
+            pygame.draw.rect(self.screen, GOLD, (rect.x + 12, rect.y + 12, 4, 4))
+            pygame.draw.rect(self.screen, GOLD, (rect.x + 27, rect.y + 12, 4, 4))
         for i in range(enemy["health"]):
-            pygame.draw.circle(self.screen, VERMILION, (rect.centerx - 7 + i * 14, rect.top - 8), 4)
+            pygame.draw.rect(self.screen, RED, (rect.centerx - 8 + i * 11, rect.top - 9, 7, 5))
 
-    def draw_tiger(self, rect):
-        pygame.draw.ellipse(self.screen, (226, 151, 65), rect)
-        pygame.draw.circle(self.screen, (242, 219, 180), (rect.centerx, rect.centery + 12), 19)
-        pygame.draw.polygon(self.screen, (226, 151, 65), [(rect.left + 9, rect.top + 18), (rect.left + 13, rect.top - 5), (rect.left + 27, rect.top + 10)])
-        pygame.draw.polygon(self.screen, (226, 151, 65), [(rect.right - 9, rect.top + 18), (rect.right - 13, rect.top - 5), (rect.right - 27, rect.top + 10)])
-        for offset in (-19, 0, 19):
-            pygame.draw.line(self.screen, INK, (rect.centerx + offset, rect.top + 17), (rect.centerx + offset // 2, rect.centery + 2), 5)
-        pygame.draw.circle(self.screen, INK, (rect.centerx - 8, rect.centery + 3), 3)
-        pygame.draw.circle(self.screen, INK, (rect.centerx + 8, rect.centery + 3), 3)
+    def draw_boss(self, boss, camera):
+        rect = boss["rect"].move(-round(camera), 0)
+        pygame.draw.rect(self.screen, (226, 151, 65), (rect.x + 4, rect.y + 13, 67, 47))
+        pygame.draw.rect(self.screen, (244, 219, 180), (rect.x + 21, rect.y + 34, 38, 25))
+        pygame.draw.polygon(self.screen, (226, 151, 65), [(rect.x + 8, rect.y + 19), (rect.x + 11, rect.y - 4), (rect.x + 27, rect.y + 14)])
+        pygame.draw.polygon(self.screen, (226, 151, 65), [(rect.x + 48, rect.y + 14), (rect.x + 63, rect.y - 4), (rect.x + 68, rect.y + 20)])
+        for offset in (17, 34, 51):
+            pygame.draw.line(self.screen, INK, (rect.x + offset, rect.y + 16), (rect.x + offset - 5, rect.y + 36), 5)
+        pygame.draw.rect(self.screen, INK, (rect.x + 25, rect.y + 28, 5, 4))
+        pygame.draw.rect(self.screen, INK, (rect.x + 48, rect.y + 28, 5, 4))
+
+    def draw_boss_trap(self, trap, camera):
+        rect = trap["rect"].move(-round(camera), 0)
+        self.draw_spikes(rect, trap["active"] > 0)
+        lever_x = round(trap["lever"].x - camera)
+        lever_y = round(trap["lever"].y)
+        pygame.draw.rect(self.screen, GOLD, (lever_x - 8, lever_y - 9, 16, 18))
+        pygame.draw.rect(self.screen, INK, (lever_x - 3, lever_y - 5, 6, 10))
+        label = "E" if trap["cooldown"] <= 0 else str(int(trap["cooldown"]) + 1)
+        self.blit_text(label, lever_x - 5, lever_y - 30, PAPER, self.small_font)
+
+    def draw_hud(self):
+        pygame.draw.rect(self.screen, INK, (0, 0, SCREEN_W, HUD_H))
+        if self.stage_index < 2:
+            title = "NIVEL {} - {}".format(self.stage_index + 1, self.stage["name"])
+        else:
+            title = "NIVEL FINAL - Palacio de los brujos"
+        self.blit_text(title, 18, 9, GOLD, self.font)
+        for i in range(5):
+            color = RED if i < self.health else (82, 77, 73)
+            pygame.draw.rect(self.screen, color, (20 + i * 23, 45, 17, 14), border_radius=4)
+        remaining = max(0, TIME_LIMIT - int(self.total_time))
+        self.blit_text("Tiempo {:02d}:{:02d}".format(remaining // 60, remaining % 60), 870, 10, PAPER, self.font)
+        if self.boss is not None:
+            self.blit_text("Tigre:", 870, 43, PAPER, self.small_font)
+            for i in range(3):
+                color = RED if i < self.boss["health"] else (82, 77, 73)
+                pygame.draw.rect(self.screen, color, (920 + i * 33, 45, 25, 15), border_radius=4)
+        elif self.enemy is not None:
+            self.blit_text("Derrota a la criatura para abrir el camino.", 330, 48, PAPER, self.small_font)
+        else:
+            self.blit_text("¡Camino abierto! Avanza hacia la derecha.", 330, 48, PAPER, self.small_font)
 
     def draw_menu(self):
         overlay = pygame.Surface((SCREEN_W, SCREEN_H), pygame.SRCALPHA)
-        overlay.fill((24, 29, 34, 210))
+        overlay.fill((24, 27, 33, 208))
         self.screen.blit(overlay, (0, 0))
         title = self.title_font.render("Tres personas hacen un tigre", True, GOLD)
         self.screen.blit(title, title.get_rect(center=(SCREEN_W // 2, 112)))
         lines = (
-            "Mei ha desaparecido en un reino inspirado en China.",
-            "Cruza el bosque de bambú y el mercado para llegar al palacio.",
-            "Tres guías ofrecen ayudarte a cruzar sus trampas.",
-            "Pero... puedes confiar en ellos?",
-            "",
-            "Mover: WASD o flechas     Golpear: ESPACIO",
-            "En el jefe final: acércate a una palanca y pulsa E.",
-            "Derrota a las criaturas, sobrevive y escapa del tigre.",
+            "Atraviesa el bosque de bambú, cruza el mercado y llega al palacio.",
+            "Tres guías prometen ayudarte, pero conocen demasiado bien las trampas.",
+            "Mover: A/D o flechas     Saltar: W o flecha arriba     Atacar: ESPACIO",
+            "En el nivel final, usa E junto a las palancas para activar las trampas.",
             "",
             "Pulsa ENTER o ESPACIO para comenzar",
         )
         for i, line in enumerate(lines):
             color = GOLD if i == len(lines) - 1 else PAPER
             text = self.font.render(line, True, color)
-            self.screen.blit(text, text.get_rect(center=(SCREEN_W // 2, 202 + i * 39)))
+            self.screen.blit(text, text.get_rect(center=(SCREEN_W // 2, 244 + i * 48)))
 
-    def draw_end_screen(self):
+    def draw_end_screen(self, victory):
         overlay = pygame.Surface((SCREEN_W, SCREEN_H), pygame.SRCALPHA)
-        overlay.fill((24, 29, 34, 222))
+        overlay.fill((24, 27, 33, 220))
         self.screen.blit(overlay, (0, 0))
-        if self.state == "victory":
-            title = "Mei está a salvo"
-            detail = "Los tres brujos, heridos, vuelven a su forma humana."
-            color = GOLD
-            for i, x in enumerate((SCREEN_W // 2 - 70, SCREEN_W // 2, SCREEN_W // 2 + 70)):
-                self.draw_injured_person((x, 366), GUIDE_COLORS[i])
-            self.draw_person(pygame.Rect(SCREEN_W // 2 + 122, 343, 30, 40), (214, 91, 117), hood=False)
+        if victory:
+            title = "¡Mei está a salvo!"
+            detail = "Los tres brujos vuelven a su forma humana, derrotados."
+            for i, x in enumerate((SCREEN_W // 2 - 88, SCREEN_W // 2 - 2, SCREEN_W // 2 + 84)):
+                pygame.draw.ellipse(self.screen, GUIDE_COLORS[i], (x - 20, 378, 42, 17))
+                pygame.draw.circle(self.screen, (237, 199, 157), (x - 18, 378), 9)
+            self.draw_guide(SCREEN_W // 2 + 125, 350, (211, 88, 119))
         else:
             title = "Fin del camino"
-            detail = "No te rindas: aprende el ritmo de las trampas e inténtalo de nuevo."
-            color = (226, 123, 94)
-        text = self.title_font.render(title, True, color)
+            detail = "Aprende el ritmo de los saltos y las trampas, e inténtalo otra vez."
+        text = self.title_font.render(title, True, GOLD if victory else (227, 119, 90))
         self.screen.blit(text, text.get_rect(center=(SCREEN_W // 2, 210)))
         text = self.font.render(detail, True, PAPER)
-        self.screen.blit(text, text.get_rect(center=(SCREEN_W // 2, 285)))
-        text = self.font.render("Pulsa ENTER o ESPACIO para volver al menu", True, GOLD)
-        self.screen.blit(text, text.get_rect(center=(SCREEN_W // 2, 500)))
+        self.screen.blit(text, text.get_rect(center=(SCREEN_W // 2, 292)))
+        text = self.font.render("Pulsa ENTER o ESPACIO para volver al menú", True, GOLD)
+        self.screen.blit(text, text.get_rect(center=(SCREEN_W // 2, 520)))
 
     def draw_message(self, text):
-        box = pygame.Rect(100, SCREEN_H - 80, SCREEN_W - 200, 42)
-        pygame.draw.rect(self.screen, INK, box, border_radius=8)
-        pygame.draw.rect(self.screen, GOLD, box, 2, border_radius=8)
+        box = pygame.Rect(115, SCREEN_H - 58, SCREEN_W - 230, 40)
+        pygame.draw.rect(self.screen, INK, box, border_radius=7)
+        pygame.draw.rect(self.screen, GOLD, box, 2, border_radius=7)
         rendered = self.small_font.render(text, True, PAPER)
         self.screen.blit(rendered, rendered.get_rect(center=box.center))
 
