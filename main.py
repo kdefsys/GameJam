@@ -19,7 +19,7 @@ JADE = (83, 151, 119)
 STAGES = (
     {
         "name": "Mercado de los faroles",
-        "subtitle": "Los guias conocen cada rincon... demasiado bien.",
+        "subtitle": "Los guías conocen cada rincón... demasiado bien.",
         "kind": "macaque",
         "enemy_name": "Macaque",
         "enemy_pos": (590, 350),
@@ -29,7 +29,7 @@ STAGES = (
         ),
     },
     {
-        "name": "Paso del bosque de bambu",
+        "name": "Paso del bosque de bambú",
         "subtitle": "El camino se mueve. Observa los pinchos antes de cruzar.",
         "kind": "guardian",
         "enemy_name": "Guardian de piedra",
@@ -40,7 +40,7 @@ STAGES = (
         ),
     },
     {
-        "name": "Templo de la ultima campana",
+        "name": "Templo de la última campana",
         "subtitle": "Una puerta, un mecanismo y tres sonrisas falsas.",
         "kind": "fox",
         "enemy_name": "Zorro espiritual",
@@ -146,7 +146,7 @@ class Game:
                 {"pos": (500, 500), "active": 0.0, "cooldown": 0.0, "used": False},
                 {"pos": (738, 230), "active": 0.0, "cooldown": 0.0, "used": False},
             ]
-            self.show_message("Los tres guias revelan su forma: ¡un tigre!", 2.8)
+            self.show_message("Los tres guías revelan su forma: ¡un tigre!", 2.8)
 
     def show_message(self, text, duration=2.2):
         self.message = text
@@ -299,7 +299,7 @@ class Game:
                 self.show_message("Los pinchos alcanzan al tigre. Le quedan {} vida(s).".format(boss["health"]), 2.2)
                 if boss["health"] <= 0:
                     self.state = "victory"
-                    self.show_message("Mei esta a salvo. Los tres brujos quedan derrotados.", 8.0)
+                    self.show_message("Mei está a salvo. Los tres brujos quedan derrotados.", 8.0)
                     return
 
         if self.player.colliderect(boss["rect"]) and boss["contact_cooldown"] <= 0:
@@ -525,11 +525,11 @@ class Game:
         self.screen.blit(title, title.get_rect(center=(SCREEN_W // 2, 112)))
         lines = (
             "Mei ha desaparecido en un reino inspirado en China.",
-            "Tres guias ofrecen ayudarte a cruzar sus trampas.",
+            "Tres guías ofrecen ayudarte a cruzar sus trampas.",
             "Pero... puedes confiar en ellos?",
             "",
             "Mover: WASD o flechas     Golpear: ESPACIO",
-            "En el jefe final: acercate a una palanca y pulsa E.",
+            "En el jefe final: acércate a una palanca y pulsa E.",
             "Derrota a las criaturas, sobrevive y escapa del tigre.",
             "",
             "Pulsa ENTER o ESPACIO para comenzar",
@@ -544,7 +544,7 @@ class Game:
         overlay.fill((24, 29, 34, 222))
         self.screen.blit(overlay, (0, 0))
         if self.state == "victory":
-            title = "Mei esta a salvo"
+            title = "Mei está a salvo"
             detail = "Los tres brujos, heridos, vuelven a su forma humana."
             color = GOLD
             for i, x in enumerate((SCREEN_W // 2 - 70, SCREEN_W // 2, SCREEN_W // 2 + 70)):
@@ -552,7 +552,7 @@ class Game:
             self.draw_person(pygame.Rect(SCREEN_W // 2 + 122, 343, 30, 40), (214, 91, 117), hood=False)
         else:
             title = "Fin del camino"
-            detail = "No te rindas: aprende el ritmo de las trampas e intentalo de nuevo."
+            detail = "No te rindas: aprende el ritmo de las trampas e inténtalo de nuevo."
             color = (226, 123, 94)
         text = self.title_font.render(title, True, color)
         self.screen.blit(text, text.get_rect(center=(SCREEN_W // 2, 210)))
