@@ -1,0 +1,15 @@
+Mode: built-in image_gen edit
+Original preserved; corrected revision.
+
+Use case: precise-object-edit.
+Edit target: supplied spirit-tiger-boss-sheet.png. Improve and correct this SAME boss design sheet, preserving the white-furred ink spirit tiger with black stripes, crimson/gold chi markings and crimson-gold chest crystal.
+Composition invariant: exactly TWO full-body views of the SAME tiger, both side profiles facing RIGHT, left a powerful standing roar, right a low crouching preparation to pounce. Same anatomical scale and identical head design, stripe map, crystal design and body proportions between poses. Separate them with generous empty space on a solid dark gray background. Leave generous outer margins. Nothing cropped, including tails, ears, whiskers, claws and smoke.
+Specific corrections:
+- Make both views unmistakably a TIGER, with anatomically coherent feline spine, chest, muscular shoulders, hindquarters, hocks and paws. Reduce the exaggerated lion-like mane into short tiger cheek ruffs and a modest spiritual neck ruff.
+- Exactly FOUR LEGS per tiger, two forelegs attached at the shoulders and two hindlegs attached at the hips. Offset the far-side legs visibly to read each limb, without duplicated paws or fused limbs. Each paw has coherent toes and claws. No human hands or extra appendages. Exactly ONE tail per tiger, rooted at the rump and curling behind, with a clear continuous silhouette.
+- Right crouching pose must truly compress the hindquarters, brace forepaws and lower the belly, not simply squash the standing pose. Keep head/body scale consistent and feet on the same invisible baseline.
+- Remove tangled fur ribbons and excess overlapping smoke that obscure anatomy. Keep sparse crisp ink wisps near the feet and tail, clearly separate from solid limbs.
+- The faceted red-gold weak-point crystal is a SMALL readable gem on the visible anterolateral chest, below and behind the neck, firmly embedded, not a huge floating plate. Same location and relative size in both poses; preserve pure right-facing head orientation rather than twisting toward viewer.
+- Cleanly separate dark stripes, white fur and limited red-gold energy accents. Reduce ornamental glow coverage so the vulnerable chest gem and eye remain the focal points.
+Style: authentic 16-bit arcade PIXEL ART inspired by Metal Slug boss sprites, deliberate regular square pixel clusters, strong silhouette, hard stepped edges, limited palette, clean 3-4-tone shading per material. No painterly microtexture, anti-aliasing, blur, smooth gradients or soft luminous haze. Magic wisps and energy highlights must also have hard pixel edges.
+Background: one perfectly SOLID flat dark gray #303030, no gradient, scenery, shadows, floor line, text, labels, watermark, border, armor or rider. Wide landscape character design sheet.

@@ -1,0 +1,15 @@
+Built-in image_gen; reference: imperial-soldiers-sheet.png.
+
+Use case: stylized-concept.
+Asset type: archer.png, a 2D pixel art imperial archer enemy animation atlas.
+Reference role: ONLY the MIDDLE character, the dark green hooded archer, is the identity and costume reference. Do not include the spearman or heavy guard. Ancient Chinese imperial archer with dark green hood, brown leather vest and bracers, green tunic, tan trousers, dark boots, quiver with arrows on back, WOODEN RECURVE BOW with a clearly visible string.
+STRICT GRID: EXACTLY EIGHT COLUMNS and FIVE ROWS, 40 equal SQUARE cells, overall sheet aspect ratio 8:5. Zero gutters or border, evenly spaced regular grid, no drawn grid lines. Each occupied cell holds ONE full-body archer facing RIGHT. Same scale, body proportions and local root registration, with identical in-cell ground baseline in every row. All bow tips, hands, arrows and equipment fit fully inside their cell, no cropping or overlap.
+OCCUPANCY AND ANIMATION:
+ROW 1 IDLE: columns 1-6 contain SIX subtle breathing idle frames holding the lowered bow. Columns 7,8 are EMPTY MAGENTA.
+ROW 2 RUN: ALL EIGHT columns contain an eight-frame march/run cycle with alternating legs, contact/compression/passing/flight. Keep the bow held securely and quiver consistent.
+ROW 3 ATTACK: ALL EIGHT columns contain progressive archery attack: 1 reach for arrow, 2 nock arrow, 3 raise bow and start draw, 4 full draw with string pulled back to cheek and bow visibly bent as a clear wind-up TELEGRAPH, 5 hold aim to the RIGHT, 6 RELEASE arrow horizontally RIGHT with bowstring snapping forward, 7 follow-through with drawing hand pulled back, 8 lower bow into recovery. Correct consistent archery anatomy: bow held toward the right in the forward hand, rear hand draws string toward face; arrow follows the horizontal bow aim. No melee strike, no magic. Keep released arrow inside the cell.
+ROW 4 HURT: ONLY columns 1,2 contain two progressively stronger backwards recoil hurt poses. Columns 3,4,5,6,7,8 are EMPTY MAGENTA.
+ROW 5 DEFEAT: columns 1-6 contain progressive non-graphic collapse: knees buckle, stoop, drop onto a knee, tip over, fall low, lie on ground with bow nearby. Columns 7,8 EMPTY MAGENTA. No blood.
+Exactly 30 occupied cells and 10 empty cells. Row counts are 6,8,8,2,6. DO NOT fill empty cells. Character remains right-facing throughout; crouching and collapsing naturally lower the head.
+Style: authentic Metal Slug arcade-inspired crisp 16-bit pixel art, deliberate visible square pixel clusters, hard stepped outlines, limited coordinated dark green/leather brown/tan palette, flat 2D side-scroller sprites. No anti-aliasing, blur, soft painting, 3D, gradients or smooth glow.
+Background: perfectly uniform SOLID #FF00FF MAGENTA across all gaps and empty cells. No floor lines, shadows, scenery, labels, text, frame numbers, border or watermark. EXACTLY 8 columns by 5 rows.

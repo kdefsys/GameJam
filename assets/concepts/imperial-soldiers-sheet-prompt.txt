@@ -1,0 +1,11 @@
+Built-in image_gen tool; enemy character design sheet.
+
+Use case: stylized-concept.
+Asset type: 16-bit pixel art enemy character reference sheet for an ancient Chinese 2D side-scroller.
+Primary request: Ancient Chinese imperial soldiers in Metal Slug arcade sprite style. Exactly three distinct full-body soldiers standing side by side, ALL in a clear side profile facing RIGHT. Left to right:
+1) Agile Spearman: lean athletic silhouette, light bronze armor, holding a long spear with a RED TASSEL just below its metal spearhead.
+2) Imperial Archer: medium slender silhouette, dark green hood, brown leather vest, holding a traditional recurve bow with a visible bowstring.
+3) Heavy Shield Guard: broad bulky silhouette, heavy iron and crimson lamellar armor, carrying a LARGE RECTANGULAR TOWER SHIELD on his right-facing front side. Keep his helmeted head and legs readable beside the shield.
+Composition: clean landscape sheet, each soldier fully visible with weapons fully inside the image, feet aligned on a common baseline, generous empty space between silhouettes, no overlap. Consistent human scale; the heavy guard is clearly wider. Flat solid uniform magenta background EXACTLY #FF00FF, with no gradients, floor, shadows or scenery.
+Style: authentic crisp 16-bit pixel art, visible square pixels, clean stepped edges, compact deliberate pixel clusters, distinct silhouettes and limited retro color palette, expressive arcade sprite proportions, flat 2D side-scroller game art.
+Constraints: all three face RIGHT rather than toward the viewer; clear bronze versus dark-green versus iron-and-crimson visual contrast. No blur, no anti-aliasing, no soft edges, no painterly brushwork, no 3D, no extra characters, no labels or text, no watermark. Magenta belongs exclusively to the background, never to equipment or bodies.

@@ -1,0 +1,2 @@
+# Ejecutar con el Python del sistema; el juego solo requiere requirements.txt.
+Pillow>=10

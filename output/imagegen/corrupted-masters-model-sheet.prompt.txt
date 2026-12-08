@@ -1,0 +1,10 @@
+Mode: built-in image_gen
+Transparent background: false
+
+Use case: stylized-concept
+Asset type: 16-bit pixel art boss character model sheet.
+Create a single wide model sheet showing exactly three full-body ancient Chinese martial arts masters side by side, all facing RIGHT, with generous separation and all weapons fully visible on a solid flat neutral gray background. Same ground baseline, consistent sprite scale, distinct silhouettes. Metal Slug arcade style: dramatic expressive hand-placed pixel clusters, crisp hard pixel edges, limited-color sprite shading, no anti-aliasing or smooth gradients.
+Left, Mei: slender agile adult female assassin, dark corrupted ink-and-crimson robes, dual-wielding two curved daggers, flowing purple-black ribbons. Low poised agile combat stance facing right.
+Center, Shen: tall tactical scholar-archer, ancient Chinese scholar robes in dark corrupted ink-and-crimson, holding an ornate iron war fan in one hand and a spirit bow in the other, both weapons clearly recognizable. Upright measured tactical stance facing right.
+Right, Bao: massive muscular tank warrior, broad heavy silhouette, dark corrupted ink-and-crimson robes, heavy bronze shoulder plates and spiked gauntlets. Grounded powerful stance facing right.
+Dramatic directional lighting rendered entirely in stepped pixel-art shading. Strong readable silhouettes, detailed faces and gear appropriate for 16-bit arcade boss sprites. Complete heads, feet, weapons and ribbons inside frame. No additional characters, no scenery, no text, no labels, no border, no watermark. Solid neutral gray background throughout.

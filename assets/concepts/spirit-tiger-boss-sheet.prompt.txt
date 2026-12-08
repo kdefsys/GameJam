@@ -1,0 +1,10 @@
+Mode: built-in image_gen
+Transparent background: false
+
+Use case: stylized-concept
+Asset type: 16-bit pixel art boss monster design sheet for a 2D arcade game.
+Primary request: A colossal mythical Chinese Spirit Tiger formed of dark ink, white fur, and glowing crimson-gold chi energy markings on its chest and stripes. Massive muscular feline body, fierce glowing eyes, ethereal smoke wisps around paws and tail. Metal Slug boss sprite aesthetic, bold pixel shading, crisp hard edges.
+Composition: A wide sheet containing exactly TWO complete full-body sprites of the SAME tiger boss, separated with ample dark-gray negative space, same scale and consistent anatomy and markings. LEFT sprite: side profile facing RIGHT, standing in a powerful roaring pose, mouth open with visible fangs. RIGHT sprite: side profile facing RIGHT in a low crouching pounce preparation pose, compressed powerful hind legs, forepaws braced, tail curving behind. Each entire silhouette, tail, smoke wisps, paws and ears fits comfortably within the frame. No overlap between the two sprites.
+Design: Colossal muscular white-furred tiger with deep inky black stripes and dark ink masses merging into ethereal smoke, glowing crimson and gold chi markings integrated into its stripes and chest. Fierce glowing eyes. A distinct faceted crimson-gold weak-spot crystal embedded at the front of its chest, clearly readable in BOTH side-profile poses; position the crystal on the visible chest plane without turning the tiger to face the camera. Keep quadruped feline anatomy, no armor or rider.
+Style: Authentic detailed 16-bit arcade pixel art, Metal Slug boss sprite aesthetic, bold limited-palette stepped pixel shading, strong outlines, coherent visible square pixel clusters, dramatic highlights rendered in hard pixels. Chi glow and wispy smoke must also be pixelated with crisp stepped silhouettes. No anti-aliasing, no smooth gradients, no blur, no painterly brushwork, no 3D rendering.
+Background: Solid flat dark neutral gray throughout. No scenery, no floor line, no labels or text, no border, no watermark.
