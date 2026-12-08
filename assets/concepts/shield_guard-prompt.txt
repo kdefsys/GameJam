@@ -1,0 +1,15 @@
+Built-in image_gen; reference: imperial-soldiers-sheet.png.
+
+Use case: stylized-concept.
+Asset type: shield_guard.png, a 2D pixel art heavy imperial guard enemy animation atlas.
+Reference role: ONLY the RIGHTMOST bulky iron-and-crimson armored tower-shield guard is the identity/costume reference. Do not include the spearman or archer. Heavy ancient Chinese imperial guard, broad stocky silhouette, bulky iron and crimson lamellar armor, helmet with crimson plume, large rectangular IRON TOWER SHIELD with riveted iron rim and crimson panel, plus a SHORT MACE with a compact heavy iron head and short wooden grip. Shield in forward arm, mace in rear weapon hand; both must be visible and identifiable.
+STRICT GRID: exactly EIGHT COLUMNS by FIVE ROWS, 40 equal SQUARE cells, overall sheet aspect ratio 8:5. Uniform cell pitch with no gutters, outer border or visible grid lines. One complete full-body guard per occupied cell, facing RIGHT. Identical body scale, shield size, costume, in-cell root registration and ground baseline across all rows. Fit all shield edges, plume, mace and body inside their own cell without overlap or cropping.
+OCCUPANCY:
+ROW 1 IDLE: SIX frames in columns 1-6 of subtle breathing, shield held forward upright and short mace held low behind/beside the torso. Columns 7,8 EMPTY MAGENTA.
+ROW 2 MARCH/RUN: all EIGHT columns show progressive heavy armored march/run, alternating feet through contact, compression, passing and lifted stride. Shield remains forward, mace carried securely. Weighty movement.
+ROW 3 ATTACK: all EIGHT columns show ONE coherent SHORT MACE STRIKE with clear wind-up: frame 1 defensive stance, frame 2 pull mace back, frame 3 raise mace high above rear shoulder and lean back for a readable TELEGRAPH, frame 4 start swinging forward, frame 5 deliver strong downward-forward mace blow to the RIGHT with shield braced, frame 6 low follow-through, frame 7 draw weapon back, frame 8 recover guard. Do not replace the mace with sword or spear. Show actual weapon changing pose rather than repeated idle frames.
+ROW 4 HURT: ONLY columns 1,2 show two hurt recoil poses, torso leaning backward and shield tilting while staying in his hand. Columns 3,4,5,6,7,8 EMPTY MAGENTA.
+ROW 5 DEFEAT: SIX frames in columns 1-6: knees buckle, hunched stagger, one knee down, lose balance, collapse sideways, lie on ground with shield and mace nearby. Non-graphic, no blood. Columns 7,8 EMPTY MAGENTA.
+Exactly 30 occupied cells and 10 empty cells. Row frame counts 6,8,8,2,6. Leave all specified empty cells completely magenta. Standing feet share the same in-cell baseline; falling poses lower naturally.
+Style: authentic Metal Slug arcade-inspired crisp 16-bit pixel art, visible square pixel clusters, strong readable silhouettes, hard stepped edges, limited iron-gray/crimson/leather palette, flat 2D side-scroller sprites. No anti-aliasing, blur, soft painting, gradients, 3D or photographic textures.
+Background: perfectly uniform SOLID #FF00FF MAGENTA across all gaps and empty cells. No ground lines, shadows, scenery, labels, text, frame numbers, border or watermark. EXACTLY 8 columns and 5 rows.

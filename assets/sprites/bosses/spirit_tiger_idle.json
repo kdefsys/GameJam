@@ -1,0 +1,61 @@
+{
+  "file": "spirit_tiger_idle.png",
+  "size": [
+    1536,
+    192
+  ],
+  "frames": 6,
+  "frame_size": [
+    256,
+    192
+  ],
+  "animation": "idle",
+  "fps": 8,
+  "loop": true,
+  "facing": "right",
+  "anchor": [
+    128,
+    176
+  ],
+  "ground_baseline": 176,
+  "background": "#FF00FF",
+  "processing": "Common uniform nearest-neighbor scale, no nonuniform stretching; frame bottoms aligned.",
+  "frame_bounds": [
+    [
+      18,
+      20,
+      221,
+      156
+    ],
+    [
+      18,
+      18,
+      221,
+      158
+    ],
+    [
+      18,
+      14,
+      221,
+      162
+    ],
+    [
+      18,
+      11,
+      221,
+      165
+    ],
+    [
+      18,
+      18,
+      221,
+      158
+    ],
+    [
+      18,
+      20,
+      221,
+      156
+    ]
+  ]
+}

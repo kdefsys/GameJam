@@ -1,0 +1,14 @@
+Mode: built-in image_gen edit
+Original preserved; corrected revision.
+
+Use case: precise-object-edit.
+Edit target: supplied corrupted-masters-model-sheet.png. Produce a corrected and improved v2 of this SAME three-character model sheet, preserving their identities, costume designs and weapon loadouts.
+Must preserve: exactly THREE ancient Chinese corrupted martial masters on a neutral gray backdrop, left Mei the slender agile woman with two curved daggers and purple-black ribbons, center Shen the tall scholar-archer with ornate iron WAR FAN and spirit BOW, right Bao the massive tank with bronze shoulder plates and spiked gauntlets. Shared ink-black, crimson, muted purple and bronze palette. Same character order.
+Corrections are mandatory:
+1. NOTHING CROPPED: Shen's entire bow including highest curved tip and all energy wisps must be fully visible, with a generous 8 percent clear top margin. Every dagger tip, hair ribbon, shoulder spike and boot must fit comfortably inside the canvas. Keep 6 percent outer margins on all sides.
+2. Three distinctly separated full-body silhouettes, ample clean empty gaps; no dagger or cloth touching another character. All feet on one invisible baseline. Consistent human sprite scale: Mei is crouching, Shen upright, Bao broad and heavy.
+3. All three oriented RIGHT for a lateral 2D game: head and torso read as right-facing side/near-side profile, not frontal portrait. Ensure anatomically coherent faces, hands gripping handles, elbows, knees and ankles. Mei has exactly two arms and two daggers, each dagger held in one hand.
+4. Shen's fan and bow remain separate legible objects. Fan held close to torso in one hand, bow upright in the other; correct bow curvature and continuous bowstring. No floating or fused pieces.
+5. Bao has exactly two arms with fists inside his spiked gauntlets; clearly separate hands from belt ornaments and cloth. Keep his enormous shoulders without tangled duplicate spikes.
+Style correction: recognizable clean 16-bit arcade PIXEL ART, inspired by Metal Slug boss sprites. Use visible regular square pixel clusters, hard stepped edges, restrained 3-4-tone shading per material and readable silhouettes. Simplify noisy ornamental microtexture while keeping distinctive red corruption motifs. No painterly detail, anti-aliasing, blur, soft glow, smooth gradients or 3D.
+Background: a single SOLID UNIFORM neutral gray #777777 with no gradient, shadows, floor or scenery. No labels, captions, watermark, border or extra characters. Wide landscape model sheet.

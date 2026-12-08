@@ -1,0 +1,14 @@
+Built-in image_gen; reference: yun-design-sheet.png.
+
+Use case: stylized-concept.
+Asset type: 2D pixel art jumping animation sprite sheet.
+Reference role: use the supplied Yun design sheet ONLY for character identity and costume. Preserve the young ancient Chinese warrior, conical woven bamboo hat, jade-green and dark navy tunic, crimson sash, wrapped shin guards, jade belt ornament, and traditional straight jian sword.
+Create EXACTLY FOUR full-body animation frames in one horizontal row with four evenly spaced equal-width grid cells, ONE character per cell, ALL in side profile facing RIGHT. This is a sprite animation strip, not a turnaround. Consistent character scale, head/hat size and horizontal root registration in every cell.
+Left to right:
+FRAME 1: crouched jump takeoff, knees deeply bent, torso leaning forward, preparing to spring.
+FRAME 2: upward jump rise, torso lengthening upward, one knee leading and rear leg trailing down; sash trails downward to show ascent.
+FRAME 3: mid-air apex tuck, both knees pulled up, compact airborne silhouette, sash softly floating.
+FRAME 4: downward landing pose, legs reaching downward to land with knees slightly bent and torso braced; sash trails upward to show descent.
+Keep the jian held safely back beside the body, consistent sword hand, no attack slash. Each pose must be distinct and readable in a 2D side-scroller. Show the ENTIRE hat, sash, sword and feet inside each cell with generous clearance, no cropping or overlap. Equal cell widths, no visible grid lines. Choose a shared invisible ground reference for the strip, with airborne poses naturally lifted.
+Background: perfectly flat SOLID #FF00FF magenta throughout, including all gaps. No scenery, shadows, floor line, gradients, text, labels, numbers, watermark, borders, extra frames or additional rows.
+Style: Metal Slug-inspired authentic crisp 16-bit pixel art, visible square pixels, clean stepped edges, limited retro palette, compact sprite-readable details. No anti-aliasing, blur, smooth painted edges, 3D or photographic textures. Exactly FOUR frames in a single row.
