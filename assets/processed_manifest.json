@@ -8848,11 +8848,92 @@
       ],
       "source": "backgrounds/forest/forest-background.png",
       "loop": "original + horizontal mirror"
+    },
+    "sprites/effects/rabbit_trail.png": {
+      "size": [
+        576,
+        64
+      ],
+      "cell": [
+        96,
+        64
+      ],
+      "counts": [
+        6
+      ],
+      "frame_bounds": [
+        {
+          "row": 0,
+          "column": 0,
+          "bounds": [
+            70,
+            17,
+            85,
+            45
+          ]
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "bounds": [
+            55,
+            12,
+            88,
+            54
+          ]
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "bounds": [
+            41,
+            5,
+            88,
+            59
+          ]
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "bounds": [
+            19,
+            1,
+            88,
+            63
+          ]
+        },
+        {
+          "row": 0,
+          "column": 4,
+          "bounds": [
+            22,
+            2,
+            88,
+            54
+          ]
+        },
+        {
+          "row": 0,
+          "column": 5,
+          "bounds": [
+            19,
+            9,
+            88,
+            50
+          ]
+        }
+      ],
+      "source": "combat-vfx-sheet.png",
+      "source_row": 4,
+      "anchor": [
+        88,
+        32
+      ],
+      "transform": "mint wind ribbons rotated 90 degrees; horizontal rabbit dash"
     }
   },
   "unavailable": [
     "yun.dash",
-    "fx.rabbit",
     "fx.hit",
     "projectile.wave",
     "prop.checkpoint",

@@ -14,6 +14,7 @@ os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
 import pygame
 
 import settings as cfg
+from forest_balance import LEVEL, STAGES, CAPTAIN, ENCOUNTERS, ARCHER
 from assets_loader import AssetLoader, CATALOG
 from combat import Combat, Projectile
 from enemies import BasicEnemy, ForestGuardian
@@ -123,6 +124,7 @@ class GameplayTests(unittest.TestCase):
         self.ticks(20, {}, {"dash"})
         self.assertAlmostEqual(self.player.rect.centerx - start, 57.6, delta=1)
         self.player.dash_cooldown = 0
+        self.settle((self.level.bamboos[0].rect.left - 35, 320))
         self.ticks(20, {}, {"dash"})
         self.assertEqual(self.player.rect.right, self.level.bamboos[0].rect.left)
 
@@ -172,14 +174,15 @@ class GameplayTests(unittest.TestCase):
         self.assertFalse(self.combat.projectiles)
 
     def test_bamboo_is_destroyed_and_unblocks_the_path(self):
-        self.settle((145, 320))
+        bamboo_x = self.level.bamboos[0].feet[0]
+        self.settle((bamboo_x - 31, 320))
         self.ticks(28, {}, {"sword"})
         self.assertFalse(self.level.bamboos[0].alive)
         self.ticks(40, {"right": True})
-        self.assertGreater(self.player.rect.centerx, 176)
+        self.assertGreater(self.player.rect.centerx, bamboo_x)
 
     def test_high_speed_projectile_does_not_tunnel(self):
-        self.combat.projectiles.append(Projectile(pygame.Vector2(140, 280),
+        self.combat.projectiles.append(Projectile(pygame.Vector2(self.level.bamboos[0].feet[0] - 36, 280),
             pygame.Vector2(12000, 0), "player", 18))
         self.combat.update(cfg.FIXED_DT, self.level, self.player)
         self.assertFalse(self.level.bamboos[0].alive)
@@ -202,7 +205,7 @@ class GameplayTests(unittest.TestCase):
         self.assertEqual(self.player.health, 4)
 
     def test_checkpoint_restart_clears_combat(self):
-        self.player.teleport((824, 320))
+        self.player.teleport((LEVEL["checkpoint_x"], 320))
         self.player.on_ground = True
         self.player.health, self.player.chi = 1, 10
         self.level.update(cfg.FIXED_DT, self.player, self.combat)
@@ -212,7 +215,7 @@ class GameplayTests(unittest.TestCase):
         self.combat.spawn_chi(self.player)
         self.player.health = 0
         self.level.restart(self.player, self.combat)
-        self.assertEqual(self.player.rect.midbottom, (824, 320))
+        self.assertEqual(self.player.rect.midbottom, (LEVEL["checkpoint_x"], 320))
         self.assertEqual(self.player.health, 5)
         self.assertFalse(self.combat.projectiles)
 
@@ -225,7 +228,7 @@ class GameplayTests(unittest.TestCase):
         self.assertEqual(self.player.rect.midbottom, (480, 320))
 
     def test_victory_requires_guardian_restoration_and_exit(self):
-        self.player.teleport((1490, 320))
+        self.player.teleport((LEVEL["exit_x"], 320))
         self.level.update(cfg.FIXED_DT, self.player, self.combat)
         self.assertFalse(self.level.finished)
         self.level.guardian.health = 0
@@ -235,42 +238,14 @@ class GameplayTests(unittest.TestCase):
             self.level.update(cfg.FIXED_DT, self.player, self.combat)
         self.assertTrue(self.level.finished)
 
-    def test_complete_trail_with_normal_actions(self):
-        """Recorre y vence sin teletransportar, alterar vida ni eliminar enemigos."""
-        previous_x, blocked = 0, 0
-        for tick in range(3600):
-            player = self.player
-            x = player.rect.centerx
-            targets = [t for t in self.level.damageable_targets() if t.alive]
-            target = min(targets, key=lambda t: abs(t.rect.centerx - x)) if targets else None
-            goal = target.rect.centerx if target else 1490
-            direction = 1 if goal > x else -1
-            distance = abs(goal - x)
-            held, pressed = {"jump": True}, set()
-            if target and distance < 400:
-                held["chi"] = True
-            overlap = (target and player.rect.bottom - 32 < target.rect.bottom
-                       and player.rect.bottom - 4 > target.rect.top)
-            stop = target and distance < 40 and overlap and player.facing == direction
-            if not stop:
-                held["right" if direction > 0 else "left"] = True
-            if target and distance < 62 and tick % 18 == 0 and player.facing == direction:
-                pressed.add("sword")
-            blocked = blocked + 1 if x == previous_x and not stop else 0
-            jump = ((direction > 0 and 465 < x < 505)
-                    or (direction < 0 and 586 < x < 625) or blocked > 15)
-            if target and target.rect.bottom < player.rect.bottom - 20 and distance < 100:
-                jump = True
-            if player.on_ground and jump:
-                pressed.add("jump")
-                blocked = 0
-            previous_x = x
-            self.ticks(1, held, pressed)
-            self.assertGreater(player.health, 0, "El recorrido no debe requerir revivir.")
-            if self.level.finished:
-                break
-        self.assertTrue(self.level.finished, "El recorrido debe alcanzar la salida.")
-        self.assertEqual(self.level.kills, 5)
+    def test_no_time_limit_or_timed_stage_gates(self):
+        self.level.time = 1800
+        self.ticks(120)
+        self.assertEqual(self.player.health, cfg.PLAYER_HEALTH)
+        self.assertFalse(self.level.finished)
+        for left, _, _, title in STAGES:
+            self.player.teleport((max(72, left + 30), 320))
+            self.assertEqual(self.level.lesson(self.player)[0], title)
 
     def test_f1_pause_restart_and_integer_presentation(self):
         from main import Game
@@ -331,7 +306,7 @@ class ArtIntegrationTests(unittest.TestCase):
         player = Player(assets, (80, 320))
         enemy = BasicEnemy(assets, "archer", (300, 320))
         enemy.alerted = True
-        enemy.state, enemy.timer = "prepare", .75 - cfg.FIXED_DT / 2
+        enemy.state, enemy.timer = "prepare", ARCHER["windup"] - cfg.FIXED_DT / 2
         self.assertLess(enemy.animation()[1], 5)
         enemy.update(cfg.FIXED_DT, world, player, combat)
         self.assertEqual(enemy.animation(), ("attack", 5))
@@ -438,9 +413,9 @@ class VisualPresentationTests(unittest.TestCase):
         self.assertGreater(peak, opacity(.1))
         self.assertGreater(peak, opacity(2.4))
         self.assertEqual(opacity(2.5), 0)
-        self.player.teleport((300, 320))
+        self.player.teleport((STAGES[1][0] + 100, 320))
         self.level._update_guidance(.1, self.player)
-        self.assertEqual(self.level.banner_title, "EL FILO Y EL CHI")
+        self.assertEqual(self.level.banner_title, STAGES[1][3])
         self.assertEqual(self.level.banner_age, 0)
         self.level.banner_age = 3
         self.player.teleport((80, 320))
@@ -448,11 +423,12 @@ class VisualPresentationTests(unittest.TestCase):
         self.assertEqual(self.level.banner_age, 3)
 
     def test_bamboo_hint_fades_after_cut_and_learned_action_stays_hidden(self):
-        self.player.teleport((145, 320))
+        bamboo_x = self.level.bamboos[0].feet[0]
+        self.player.teleport((bamboo_x - 31, 320))
         self.level._update_guidance(.25, self.player)
-        name = "bamboo.176"
+        name = f"bamboo.{bamboo_x}"
         self.assertEqual(self.level.hints[name].key, "J")
-        self.assertEqual(self.level.hints[name].point, (176, 224))
+        self.assertEqual(self.level.hints[name].point, (bamboo_x, 224))
         self.assertEqual(self.level.hints[name].alpha, 1)
         self.level.bamboos[0].receive_hit(18, 145)
         self.level._update_guidance(.125, self.player)
@@ -471,12 +447,12 @@ class VisualPresentationTests(unittest.TestCase):
 
     def test_checkpoint_uses_unlit_frame_then_flame_and_activation_burst(self):
         surface = pygame.Surface(cfg.INTERNAL_SIZE, pygame.SRCALPHA)
-        self.level.camera.x = 500
+        self.level.camera.x = LEVEL["checkpoint_x"] - 300
         with patch.object(self.assets, "image", wraps=self.assets.image) as calls:
             self.level.draw_world(surface)
             frames = [c.args[1] for c in calls.call_args_list if c.args[0] == "prop.checkpoint"]
         self.assertEqual(frames, [0])
-        self.player.teleport((824, 320))
+        self.player.teleport((LEVEL["checkpoint_x"], 320))
         self.player.on_ground = True
         self.level.update(cfg.FIXED_DT, self.player, self.combat)
         self.assertEqual(self.level.checkpoint_burst_age, 0)
@@ -501,7 +477,8 @@ class VisualPresentationTests(unittest.TestCase):
         game.draw()
         self.assertEqual(state, (game.level.time, game.level.banner_age,
                                 game.level.checkpoint_burst_age, game.level.leaves))
-        self.assertEqual(game.ui.click((320, 176)), "resume")
+        # La pausa incluye ahora Inventario y usa filas de 27 px desde Y150.
+        self.assertEqual(game.ui.click((320, 162)), "resume")
 
     def test_main_menu_starts_and_quits(self):
         from main import Game

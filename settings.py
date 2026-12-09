@@ -1,16 +1,20 @@
 """Contrato técnico aprobado: todas las distancias son píxeles internos."""
 from pathlib import Path
+from forest_balance import LEVEL, CAPTAIN
 
 ROOT = Path(__file__).resolve().parent
 ASSETS_DIR = ROOT / "assets"
 INTERNAL_WIDTH, INTERNAL_HEIGHT = 640, 360
 INTERNAL_SIZE = (INTERNAL_WIDTH, INTERNAL_HEIGHT)
 WINDOW_SIZE = (1280, 720)
+# Se prefieren fuentes instaladas con serif; assets/fonts permite distribuirlas.
+UI_FONT_FAMILIES = ("cambria", "georgia", "dejavuserif", "liberationserif")
+UI_TITLE_FONT_FAMILIES = ("palatinolinotype", "bookantiqua", "georgia", "dejavuserif")
 FIXED_DT = 1 / 120
 TARGET_FPS = 60
 TILE_SIZE = 16
-WORLD_WIDTH, WORLD_HEIGHT = 6912, 384
-BLOCK1_WIDTH = 1536
+WORLD_WIDTH, WORLD_HEIGHT = LEVEL["width"], 384
+BLOCK1_WIDTH = LEVEL["width"]
 GROUND_Y = 320
 CAMERA_Y = 24
 
@@ -23,8 +27,11 @@ COYOTE_TIME = 0.10
 JUMP_BUFFER = 0.12
 DASH_SPEED = 360.0
 DASH_DURATION = 0.16
-DASH_COOLDOWN = 0.65
+from progression_balance import EFFECTS
+DASH_COOLDOWN = EFFECTS["rabbit"][0]
 DASH_INVULNERABILITY = 0.10
+RABBIT_VFX_DURATION = .30
+RABBIT_VFX_BODY_OFFSET = 20
 PLAYER_FRAME = (64, 64)
 PLAYER_ANCHOR = (32, 56)
 PLAYER_BODY = (22, 22, 20, 34)
@@ -46,7 +53,7 @@ SWORD_CHI_GAIN = 3.0
 REFLECT_CHI_GAIN = 8.0
 REFLECT_DAMAGE = 30
 REFLECT_SPEED = 360.0
-GUARDIAN_HEALTH = 132
+GUARDIAN_HEALTH = CAPTAIN["health"]  # alias histórico; balance en forest_balance.py
 HITSTOP = .025
 FINISHER_HITSTOP = .060
 TALISMAN_ORDER = ("rabbit", "ox", "rooster", "dragon")

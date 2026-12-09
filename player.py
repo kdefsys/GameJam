@@ -2,10 +2,12 @@
 import pygame
 
 import settings as cfg
+from progression import Progression
 
 
 class Player:
-    def __init__(self, assets, feet=(72, cfg.GROUND_Y)):
+    def __init__(self, assets, feet=(72, cfg.GROUND_Y), progression=None):
+        self.progression = progression if progression is not None else Progression()
         self.assets = assets
         self.rect = pygame.Rect(0, 0, *cfg.PLAYER_BODY[2:])
         self.position = pygame.Vector2()
@@ -18,9 +20,12 @@ class Player:
         self.coyote = 0.0
         self.jump_buffer = 0.0
         self.jump_cut = False
+        self.jumps = 0  # Telemetría del tutorial; sólo cuenta despegues aceptados.
         self.air_dash_used = False
         self.dash_time = 0.0
         self.dash_cooldown = 0.0
+        self.dash_cooldown_duration = self.progression.dash_cooldown
+        self.dash_ready_flash = 0.0
         self.invulnerable = 0.0
         self.hurt_time = 0.0
         self.combo = -1
@@ -44,7 +49,7 @@ class Player:
         self.on_ground = False
 
     def restore(self, feet):
-        self.__init__(self.assets, feet)
+        self.__init__(self.assets, feet, self.progression)
 
     @property
     def attack_rect(self):
@@ -75,7 +80,11 @@ class Player:
             return
         self.invulnerable = max(0, self.invulnerable - dt)
         self.hurt_time = max(0, self.hurt_time - dt)
+        self.dash_ready_flash = max(0, self.dash_ready_flash - dt)
+        previous_cooldown = self.dash_cooldown
         self.dash_cooldown = max(0, self.dash_cooldown - dt)
+        if previous_cooldown > 0 and self.dash_cooldown == 0:
+            self.dash_ready_flash = .3
         self.shot_cooldown = max(0, self.shot_cooldown - dt)
         self.cast_time = max(0, self.cast_time - dt)
         self.landing_time = max(0, self.landing_time - dt)
@@ -111,7 +120,8 @@ class Player:
                 if not self.on_ground:
                     self.air_dash_used = True
                 self.dash_time = cfg.DASH_DURATION
-                self.dash_cooldown = cfg.DASH_COOLDOWN
+                self.dash_cooldown_duration = self.progression.dash_cooldown
+                self.dash_cooldown = self.dash_cooldown_duration
                 self.invulnerable = max(self.invulnerable, cfg.DASH_INVULNERABILITY)
                 self.combo = -1
                 self.assets.play("dash")
@@ -132,6 +142,7 @@ class Player:
                 self.facing = horizontal
             if self.jump_buffer > 0 and self.coyote > 0 and self.hurt_time <= 0:
                 self.velocity.y = cfg.JUMP_VELOCITY
+                self.jumps += 1
                 self.jump_buffer = self.coyote = 0
                 self.on_ground = False
                 self.jump_cut = False
@@ -153,13 +164,13 @@ class Player:
             if world.is_safe_ground(self):
                 self.safe_feet = self.rect.midbottom
         if held.get("chi") and self.combo < 0 and self.dash_time <= 0 and self.hurt_time <= 0:
-            if self.shot_cooldown <= 0 and self.chi >= cfg.CHI_COST:
-                self.chi -= cfg.CHI_COST
+            if self.shot_cooldown <= 0 and self.chi >= self.progression.chi_cost:
+                self.chi -= self.progression.chi_cost
                 self.chi_wait = cfg.CHI_REGEN_DELAY
                 self.shot_cooldown = cfg.CHI_INTERVAL
                 self.cast_time = cfg.CHI_INTERVAL
                 combat.spawn_chi(self)
-            elif self.shot_cooldown <= 0 and self.chi < cfg.CHI_COST:
+            elif self.shot_cooldown <= 0 and self.chi < self.progression.chi_cost:
                 self.empty_chi_time = .7
                 self.shot_cooldown = .35
                 self.assets.play("empty")

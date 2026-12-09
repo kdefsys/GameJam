@@ -12,6 +12,7 @@ from combat import Combat
 from levels import Level
 from player import Player
 from ui import UI
+from progression import Progression
 
 
 class Game:
@@ -21,18 +22,21 @@ class Game:
             os.environ["SDL_AUDIODRIVER"] = "dummy"
         pygame.mixer.pre_init(44100, -16, 2, 512)
         pygame.init()
-        pygame.display.set_caption("El Paso de los Cuatro Sellos · El sello del bosque")
+        pygame.display.set_caption("Yun: Los Cuatro Talismanes · Bosque de bambú")
         self.fullscreen = fullscreen
         desktop = pygame.display.get_desktop_sizes()[0]
+        factor = max(1, min(desktop[0] // cfg.INTERNAL_WIDTH,
+                            (desktop[1] - 64) // cfg.INTERNAL_HEIGHT))
+        self.windowed_size = (cfg.INTERNAL_WIDTH * factor, cfg.INTERNAL_HEIGHT * factor)
         if fullscreen:
             self.window = pygame.display.set_mode(desktop, pygame.FULLSCREEN)
         else:
-            factor = min(2, max(1, min(desktop[0] // 640, (desktop[1] - 64) // 360)))
-            self.window = pygame.display.set_mode((640 * factor, 360 * factor), pygame.RESIZABLE)
+            self.window = pygame.display.set_mode(self.windowed_size, pygame.RESIZABLE)
         self.canvas = pygame.Surface(cfg.INTERNAL_SIZE).convert()
         self.assets = AssetLoader()
-        self.player = Player(self.assets)
-        self.level = Level(self.assets)
+        self.progression = Progression()
+        self.player = Player(self.assets, progression=self.progression)
+        self.level = Level(self.assets, self.progression)
         self.combat = Combat(self.assets)
         self.ui = UI(self.assets)
         self.running = True
@@ -40,25 +44,75 @@ class Game:
         self.menu_selection = 0
         self.menu_time = 0.0
         self.paused = False
+        self.help_open = False
+        self.inventory_open = False
+        self.mouse_down = False
         self.debug = False
         self.held_keys = set()
         self.pending = set()
         self.clock = pygame.time.Clock()
         self.scale = 1
         self.offset = (0, 0)
+        self.update_viewport()
         self.assets.music("forest")
 
     def restart(self):
         self.level.restart(self.player, self.combat)
         self.paused = False
+        self.help_open = False
+        self.inventory_open = False
         self.pending.clear()
         self.held_keys.clear()
+        self.sync_menu()
+
+    def update_viewport(self):
+        """Escala entera del mundo; la UI usa píxeles nativos dentro del viewport."""
+        w, h = self.window.get_size()
+        self.scale = max(1, min(w // cfg.INTERNAL_WIDTH, h // cfg.INTERNAL_HEIGHT))
+        size = (cfg.INTERNAL_WIDTH * self.scale, cfg.INTERNAL_HEIGHT * self.scale)
+        self.offset = ((w - size[0]) // 2, (h - size[1]) // 2)
+        self.viewport = pygame.Rect(*self.offset, *size)
+        self.ui.configure(size)
+
+    def toggle_fullscreen(self):
+        if self.fullscreen:
+            self.window = pygame.display.set_mode(self.windowed_size, pygame.RESIZABLE)
+            # SDL puede aplicar primero el tamaño de salida de fullscreen (dummy
+            # incluido). Reafirmar el tamaño guardado tras abandonar ese modo.
+            if self.window.get_size() != self.windowed_size:
+                self.window = pygame.display.set_mode(self.windowed_size, pygame.RESIZABLE)
+        else:
+            self.windowed_size = self.window.get_size()
+            self.window = pygame.display.set_mode(pygame.display.get_desktop_sizes()[0], pygame.FULLSCREEN)
+        self.fullscreen = not self.fullscreen
+        self.update_viewport()
+        self.sync_menu()
+
+    def sync_menu(self):
+        if self.menu:
+            return
+        self.ui.set_menu(self.player, self.level, self.paused, self.help_open, self.fullscreen, self.inventory_open)
 
     def perform_ui(self, action):
-        if action == "quit":
+        if action and action.startswith("craft."):
+            recipe = action.split(".")[1]
+            before = self.progression.effect(recipe)
+            if self.progression.craft(recipe):
+                from progression_balance import RECIPES, ROMAN
+                self.ui.inventory_feedback = (f"{RECIPES[recipe][0]} {ROMAN[self.progression.levels[recipe]]} · "
+                                              f"{before:g} → {self.progression.effect(recipe):g}")
+                self.assets.play("pickup")
+            else:
+                self.ui.inventory_feedback = "MÁXIMO" if self.progression.levels[recipe] == 3 else "Faltan materiales"
+        elif action == "inventory":
+            self.inventory_open = True
+            self.help_open = False
+            self.ui.inventory_feedback = ""
+        elif action == "quit":
             self.running = False
         elif action == "start":
             self.menu = False
+            self.paused = False
             self.menu_selection = 0
             self.pending.clear()
             self.held_keys.clear()
@@ -66,20 +120,44 @@ class Game:
             self.restart()
         elif action == "resume":
             self.paused = False
+            self.help_open = False
+            self.inventory_open = False
+        elif action == "help":
+            self.help_open = True
+            self.inventory_open = False
+        elif action == "back":
+            self.help_open = False
+            self.inventory_open = False
+        elif action == "fullscreen":
+            self.toggle_fullscreen()
+        elif action == "skip_outro":
+            self.level.skip_intro()
+            self.paused = False
+        if action:
+            self.pending.clear()
+            self.player.jump_buffer = self.player.sword_buffer = 0.0
+            self.held_keys.difference_update({pygame.K_w, pygame.K_SPACE, pygame.K_j,
+                                             pygame.K_k, pygame.K_LSHIFT, pygame.K_RSHIFT})
+            self.sync_menu()
 
     def handle_events(self, events):
-        key_actions = {pygame.K_w: "jump", pygame.K_SPACE: "jump", pygame.K_j: "sword",
+        key_actions = {pygame.K_RETURN: "skip_intro", pygame.K_w: "jump", pygame.K_SPACE: "jump", pygame.K_j: "sword",
                        pygame.K_LSHIFT: "dash", pygame.K_RSHIFT: "dash"}
         for event in events:
             if event.type == pygame.QUIT:
                 self.running = False
             elif event.type == pygame.WINDOWFOCUSLOST:
+                self.mouse_down = False
                 self.held_keys.clear()
                 self.pending.clear()
+                self.player.jump_buffer = self.player.sword_buffer = 0.0
                 self.paused = True
+                self.sync_menu()
             elif event.type == pygame.VIDEORESIZE and not self.fullscreen:
                 size = (max(640, event.w), max(360, event.h))
                 self.window = pygame.display.set_mode(size, pygame.RESIZABLE)
+                self.windowed_size = size
+                self.update_viewport()
             elif event.type == pygame.KEYDOWN:
                 fresh = event.key not in self.held_keys
                 self.held_keys.add(event.key)
@@ -98,11 +176,27 @@ class Game:
                     self.debug = not self.debug
                 elif event.key == pygame.K_F2:
                     self.combat.shake_enabled = not self.combat.shake_enabled
+                elif event.key == pygame.K_F11:
+                    self.toggle_fullscreen()
+                elif event.key in (pygame.K_h, pygame.K_F3):
+                    self.perform_ui("back" if self.help_open else "help")
+                elif event.key == pygame.K_i and self.player.health > 0:
+                    self.perform_ui("back" if self.inventory_open else "inventory")
                 elif event.key == pygame.K_ESCAPE:
-                    self.paused = not self.paused
+                    if self.help_open or self.inventory_open:
+                        self.perform_ui("back")
+                    elif self.paused:
+                        self.perform_ui("resume")
+                    else:
+                        self.paused = True
                     self.pending.clear()
+                    self.player.jump_buffer = self.player.sword_buffer = 0.0
+                    self.sync_menu()
                 elif event.key == pygame.K_r:
                     self.restart()
+                elif self.inventory_open or self.help_open or self.paused or self.player.health <= 0 or (self.level.finished and not self.level.outro_skipped):
+                    self.sync_menu()
+                    self.perform_ui(self.ui.navigate(event.key))
                 elif not self.paused and self.player.health > 0 and not self.level.finished:
                     if event.key in key_actions:
                         # W y Espacio son una sola acción, incluso al mantener ambos.
@@ -111,10 +205,18 @@ class Game:
                             self.pending.add(key_actions[event.key])
             elif event.type == pygame.KEYUP:
                 self.held_keys.discard(event.key)
+            elif event.type == pygame.MOUSEMOTION:
+                self.ui.hover((event.pos[0] - self.offset[0], event.pos[1] - self.offset[1]))
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-                x = (event.pos[0] - self.offset[0]) // self.scale
-                y = (event.pos[1] - self.offset[1]) // self.scale
+                if self.mouse_down:
+                    continue
+                self.mouse_down = True
+                x = event.pos[0] - self.offset[0]
+                y = event.pos[1] - self.offset[1]
+                self.sync_menu()
                 self.perform_ui(self.ui.click((x, y)))
+            elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
+                self.mouse_down = False
 
     def step(self, dt=cfg.FIXED_DT):
         if self.menu:
@@ -122,7 +224,7 @@ class Game:
             self.level.time += dt
             self.pending.clear()
             return
-        if self.paused:
+        if self.paused or self.help_open or self.inventory_open:
             self.pending.clear()
             return
         if self.combat.hitstop > 0:
@@ -140,6 +242,8 @@ class Game:
                 "chi": pygame.K_k in self.held_keys}
         pressed = self.pending.copy()
         self.pending.clear()
+        if "skip_intro" in pressed:
+            self.level.skip_intro()
         self.player.update(dt, held, pressed, self.level, self.combat)
         self.level.update(dt, self.player, self.combat)
         self.combat.update(dt, self.level, self.player)
@@ -153,17 +257,15 @@ class Game:
         self.combat.draw(self.canvas, self.level.camera, self.debug)
         self.level.draw_foreground(self.canvas)
         self.level.camera.offset = (0, 0)
-        if self.menu:
-            self.ui.draw_main_menu(self.canvas, self.menu_selection, self.menu_time)
-        else:
-            self.ui.draw(self.canvas, self.player, self.level, self.paused, self.debug,
-                         self.clock.get_fps(), self.combat.shake_enabled)
-        w, h = self.window.get_size()
-        self.scale = max(1, min(w // 640, h // 360))
-        size = (640 * self.scale, 360 * self.scale)
-        self.offset = ((w - size[0]) // 2, (h - size[1]) // 2)
+        self.update_viewport()
         self.window.fill((10, 17, 23))
-        pygame.transform.scale(self.canvas, size, self.window.subsurface((*self.offset, *size)))
+        area = self.window.subsurface(self.viewport)
+        pygame.transform.scale(self.canvas, self.viewport.size, area)
+        if self.menu:
+            self.ui.draw_main_menu(area, self.menu_selection, self.menu_time)
+        else:
+            self.ui.draw(area, self.player, self.level, self.paused, self.debug,
+                         self.clock.get_fps(), self.combat.shake_enabled, self.help_open, self.fullscreen, self.inventory_open)
         pygame.display.flip()
 
     def run(self, max_frames=None, screenshot=None):
@@ -183,7 +285,7 @@ class Game:
         if screenshot:
             path = Path(screenshot).resolve()
             path.parent.mkdir(parents=True, exist_ok=True)
-            pygame.image.save(self.canvas, str(path))
+            pygame.image.save(self.window, str(path))
 
 
 def main():
@@ -191,7 +293,7 @@ def main():
     parser.add_argument("--fullscreen", action="store_true", help="Escala entera y bandas centradas.")
     parser.add_argument("--headless", action="store_true", help="SDL dummy para comprobaciones sin ventana.")
     parser.add_argument("--frames", type=int, help="Finalizar tras N frames (smoke test).")
-    parser.add_argument("--screenshot", help="Guardar el último frame interno como PNG.")
+    parser.add_argument("--screenshot", help="Guardar el último frame compuesto (mundo y UI) como PNG.")
     parser.add_argument("--list-assets", action="store_true", help="Mostrar rutas y tamaños del catálogo.")
     args = parser.parse_args()
     logging.basicConfig(level=logging.WARNING, format="%(message)s")
