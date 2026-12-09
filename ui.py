@@ -1,4 +1,6 @@
 """HUD, instrucciones contextuales, pausa y leyenda de depuración."""
+import math
+
 import pygame
 
 import settings as cfg
@@ -27,6 +29,19 @@ class UI:
         self.title = pygame.font.Font(None, 32)
         self.banner_font = pygame.font.Font(None, 24)
         self.tiny = pygame.font.Font(None, 12)
+        source = pygame.image.load(str(cfg.ROOT / "Batalla final.jpg")).convert()
+        scale = max(cfg.INTERNAL_WIDTH / source.get_width(),
+                    cfg.INTERNAL_HEIGHT / source.get_height())
+        size = (math.ceil(source.get_width() * scale),
+                math.ceil(source.get_height() * scale))
+        scaled = pygame.transform.smoothscale(source, size)
+        crop = pygame.Rect(0, 0, *cfg.INTERNAL_SIZE)
+        crop.center = scaled.get_rect().center
+        self.menu_background = scaled.subsurface(crop).copy()
+        self.menu_title_font = pygame.font.SysFont("segoeui", 32, bold=True)
+        self.menu_subtitle_font = pygame.font.SysFont("segoeui", 13)
+        self.menu_button_font = pygame.font.SysFont("segoeui", 14, bold=True)
+        self.menu_hint_font = pygame.font.SysFont("segoeui", 10)
         self.buttons = []
 
     def text(self, surface, text, point, color=None, font=None, center=False):
@@ -40,6 +55,65 @@ class UI:
         image.fill((18, 33, 39, alpha))
         surface.blit(image, rect[:2])
         pygame.draw.rect(surface, (173, 145, 87), rect, 1)
+
+    def draw_main_menu(self, surface, selection=0, age=0.0):
+        """Portada ilustrada con tipografía y controles de acabado moderno."""
+        self.buttons = []
+        surface.blit(self.menu_background, (0, 0))
+
+        panel = pygame.Surface((292, 310), pygame.SRCALPHA)
+        pygame.draw.rect(panel, (12, 26, 38, 145), panel.get_rect(), border_radius=20)
+        pygame.draw.rect(panel, (234, 194, 127, 175), panel.get_rect(), 1, border_radius=20)
+        pygame.draw.line(panel, (246, 202, 131, 200), (32, 1), (260, 1), 2)
+        surface.blit(panel, (174, 24))
+
+        def menu_text(text, point, font, color):
+            image = font.render(text, True, color)
+            shadow = font.render(text, True, (10, 18, 26))
+            rect = image.get_rect(center=point)
+            surface.blit(shadow, rect.move(0, 2))
+            surface.blit(image, rect)
+
+        menu_text("EL PASO", (320, 60), self.menu_title_font, (255, 218, 153))
+        menu_text("DE LOS CUATRO SELLOS", (320, 91),
+                  self.menu_subtitle_font, (239, 238, 224))
+
+        seal_center = (320, 128)
+        pygame.draw.circle(surface, (129, 42, 46), seal_center, 18)
+        pygame.draw.circle(surface, (241, 198, 129), seal_center, 18, 1)
+        pygame.draw.line(surface, (255, 229, 174), (320, 116), (320, 140), 2)
+        pygame.draw.line(surface, (255, 229, 174), (312, 124), (328, 124), 2)
+        pygame.draw.line(surface, (255, 229, 174), (314, 131), (326, 131), 2)
+        pygame.draw.line(surface, (255, 229, 174), (316, 137), (324, 137), 2)
+
+        actions = (("EMPEZAR EL JUEGO", "start"), ("SALIR DEL JUEGO", "quit"))
+        for index, (label, action) in enumerate(actions):
+            box = pygame.Rect(205, 166 + index * 48, 230, 38)
+            selected = index == selection
+            fill = (46, 112, 99) if selected else (30, 47, 62)
+            pygame.draw.rect(surface, fill, box, border_radius=9)
+            pygame.draw.rect(surface, (248, 208, 139) if selected else (199, 183, 151),
+                             box, 2 if selected else 1, border_radius=9)
+            if selected:
+                pygame.draw.line(surface, (255, 224, 169),
+                                 (box.left + 18, box.top + 2),
+                                 (box.right - 18, box.top + 2), 2)
+            menu_text(label, box.center, self.menu_button_font,
+                      (255, 231, 185) if selected else (237, 238, 231))
+            self.buttons.append((box, action))
+
+        menu_text("↑  ↓", (268, 273), self.menu_hint_font, (255, 218, 153))
+        menu_text("SELECCIONAR  ·  ENTER PARA CONFIRMAR",
+                  (346, 273), self.menu_hint_font, (232, 235, 228))
+
+        petals = pygame.Surface(cfg.INTERNAL_SIZE, pygame.SRCALPHA)
+        for i in range(9):
+            x = round((i * 91 + math.sin(age * .6 + i) * 15) % 640)
+            y = round((i * 53 + age * (9 + i % 4)) % 360)
+            if x < 166 or x > 474:
+                pygame.draw.ellipse(petals, (255, 220, 190, 155),
+                                    (x, y, 4, 2))
+        surface.blit(petals, (0, 0))
 
     def draw(self, surface, player, level, paused=False, debug=False, fps=0, shake_enabled=True):
         self.buttons = []

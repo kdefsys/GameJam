@@ -503,6 +503,18 @@ class VisualPresentationTests(unittest.TestCase):
                                 game.level.checkpoint_burst_age, game.level.leaves))
         self.assertEqual(game.ui.click((320, 176)), "resume")
 
+    def test_main_menu_starts_and_quits(self):
+        from main import Game
+        game = Game(headless=True, menu=True)
+        game.draw()
+        self.assertTrue(game.menu)
+        self.assertEqual(game.ui.click((320, 195)), "start")
+        self.assertEqual(game.ui.click((320, 246)), "quit")
+        game.perform_ui(game.ui.click((320, 195)))
+        self.assertFalse(game.menu)
+        game.handle_events([pygame.event.Event(pygame.KEYDOWN, key=pygame.K_ESCAPE)])
+        self.assertFalse(game.menu)
+
 
 if __name__ == "__main__":
     unittest.main()

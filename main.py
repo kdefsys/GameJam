@@ -15,7 +15,7 @@ from ui import UI
 
 
 class Game:
-    def __init__(self, *, fullscreen=False, headless=False):
+    def __init__(self, *, fullscreen=False, headless=False, menu=None):
         if headless:
             os.environ["SDL_VIDEODRIVER"] = "dummy"
             os.environ["SDL_AUDIODRIVER"] = "dummy"
@@ -36,6 +36,9 @@ class Game:
         self.combat = Combat(self.assets)
         self.ui = UI(self.assets)
         self.running = True
+        self.menu = not headless if menu is None else menu
+        self.menu_selection = 0
+        self.menu_time = 0.0
         self.paused = False
         self.debug = False
         self.held_keys = set()
@@ -54,6 +57,11 @@ class Game:
     def perform_ui(self, action):
         if action == "quit":
             self.running = False
+        elif action == "start":
+            self.menu = False
+            self.menu_selection = 0
+            self.pending.clear()
+            self.held_keys.clear()
         elif action == "restart":
             self.restart()
         elif action == "resume":
@@ -77,7 +85,16 @@ class Game:
                 self.held_keys.add(event.key)
                 if not fresh:
                     continue
-                if event.key == pygame.K_F1:
+                if self.menu:
+                    if event.key in (pygame.K_UP, pygame.K_w):
+                        self.menu_selection = (self.menu_selection - 1) % 2
+                    elif event.key in (pygame.K_DOWN, pygame.K_s):
+                        self.menu_selection = (self.menu_selection + 1) % 2
+                    elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
+                        self.perform_ui("start" if self.menu_selection == 0 else "quit")
+                    elif event.key == pygame.K_ESCAPE:
+                        self.running = False
+                elif event.key == pygame.K_F1:
                     self.debug = not self.debug
                 elif event.key == pygame.K_F2:
                     self.combat.shake_enabled = not self.combat.shake_enabled
@@ -100,6 +117,11 @@ class Game:
                 self.perform_ui(self.ui.click((x, y)))
 
     def step(self, dt=cfg.FIXED_DT):
+        if self.menu:
+            self.menu_time += dt
+            self.level.time += dt
+            self.pending.clear()
+            return
         if self.paused:
             self.pending.clear()
             return
@@ -131,8 +153,11 @@ class Game:
         self.combat.draw(self.canvas, self.level.camera, self.debug)
         self.level.draw_foreground(self.canvas)
         self.level.camera.offset = (0, 0)
-        self.ui.draw(self.canvas, self.player, self.level, self.paused, self.debug,
-                     self.clock.get_fps(), self.combat.shake_enabled)
+        if self.menu:
+            self.ui.draw_main_menu(self.canvas, self.menu_selection, self.menu_time)
+        else:
+            self.ui.draw(self.canvas, self.player, self.level, self.paused, self.debug,
+                         self.clock.get_fps(), self.combat.shake_enabled)
         w, h = self.window.get_size()
         self.scale = max(1, min(w // 640, h // 360))
         size = (640 * self.scale, 360 * self.scale)
