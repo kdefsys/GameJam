@@ -1,13 +1,18 @@
-# El Paso de los Cuatro Sellos — El sello del bosque
+# Yun: Los Cuatro Talismanes — Nivel 1: Bosque de bambú
 
-Demo de game jam en Python/Pygame: **Yun debe restaurar el sello del bosque**.
-Un recorrido corto de 1536 px enseña espada, devolución de flechas y combate con
-movimiento; termina con un guardián de dos fases y la restauración del sello.
-Duración orientativa para una primera partida: 2–4 minutos, según exploración y
-reintentos. No incluye otros niveles, maestros ni poderes de talismanes.
+Demo de game jam en Python/Pygame. Se llevaron a Lian para que entregue el talismán;
+Yun ya posee el **Conejo** y persigue a sus captores hacia el mercado. Solo el
+bosque es jugable. El capitán protege la salida; no se implementa el mercado.
 
-Se conserva el arte existente, la resolución interna **640×360**, el escalado
-entero y la separación entre sprites, cuerpos físicos y áreas de ataque.
+El nivel mide **13280 px** y tiene **33 enemigos**: quince soldados en el tramo de
+espada, diecisiete amenazas en el de arqueros y un capitán solo. El inicio es seguro.
+La meta es una partida de **unos dos minutos**, con aprendizaje progresivo y dos
+checkpoints; una ruta optimizada puede terminar antes.
+Los tramos se activan por posición: no hay cuenta atrás, derrota por tiempo,
+esperas obligatorias ni poderes nuevos. Se mantienen el arte existente, la
+resolución interna **640×360**, la física de Yun y su daño/vida originales.
+El capitán tiene vida propia calibrada para una pelea de unos 20–30 segundos.
+El informe de esta revisión está en [`docs/level1-report.md`](docs/level1-report.md).
 
 ## Ejecutar en Windows / PowerShell
 
@@ -22,8 +27,12 @@ python -m venv .venv
 Si el entorno ya está preparado, basta con el último comando. No es necesario
 activar el entorno ni cambiar la política de ejecución de PowerShell.
 
-Pantalla completa: añadir `--fullscreen`. El render interno es 640x360; la
-presentación usa escalas enteras, sin suavizado y con bandas si corresponde.
+Pantalla completa: añadir `--fullscreen`, pulsar **F11** o elegirla en Pausa.
+El mundo conserva sus 640×360 y se amplía por escalas enteras, con bandas si
+corresponde. El HUD, textos y menús se dibujan después a resolución de ventana.
+`--screenshot ruta.png` guarda el frame compuesto final, incluidas la UI y las bandas.
+La UI busca fuentes en `assets/fonts/` (`body.ttf` y `title.ttf` opcionales), después
+fuentes con serif del sistema y finalmente la fuente incluida con Pygame.
 
 ## Controles
 
@@ -31,63 +40,108 @@ presentación usa escalas enteras, sin suavizado y con bandas si corresponde.
 |---|---|
 | A / D | Moverse |
 | W / Espacio | Saltar; mantener para salto completo |
-| Shift | Dash; uno en el aire por salto |
+| Shift | Impulso del Conejo, disponible desde el inicio; uno en el aire por salto |
+| Enter | Omitir el texto inicial (4 s, permite moverse) o la viñeta final |
 | J | Espada; pulsaciones cerca del final encadenan hasta tres golpes |
 | K mantenido | Disparo de Chi |
 | F1 | Mostrar/ocultar cuerpos, lienzos, anclajes y áreas de ataque |
 | F2 | Activar/desactivar sacudida de cámara; también funciona en pausa |
-| Esc | Pausa; también hay botones con ratón |
+| Esc | Pausa; cierra primero la guía si está abierta |
+| H / F3 | Abrir/cerrar Cómo jugar, también desde Pausa; detiene la simulación |
+| Arriba / Abajo + Enter | Seleccionar/activar botones de los menús; también con ratón |
+| F11 | Alternar pantalla completa y recuperar el tamaño de ventana anterior |
 | R | Reiniciar el checkpoint con vida y Chi completos |
 
 L, Q/E y 1–4 quedan reservadas. No hacen falta para completar esta demo.
 
-## Cómo jugar y presentar la demo
+## Encuentros y ritmo del bosque
 
-1. **El filo y el Chi (inicio–X510).** Corta el bambú con J, salta la raíz y
-   combate al lancero. Pulsa J de nuevo cerca del final de cada golpe para
-   encadenar el combo. K consume Chi; cada golpe de espada que daña a un enemigo
-   recupera 3. No hace falta mantener K todo el tiempo.
-2. **Devuelve la tormenta (X510–824).** Cruza el arroyo de 64 px manteniendo el
-   salto. El arquero aislado dispara al mismo nivel que Yun. Mira hacia él y
-   pulsa J un poco antes de que la flecha alcance la espada: durante la zona
-   activa se devuelve, adquiere una estela jade, inflige 30 de daño y recupera
-   8 de Chi. Ya no puede dañar a Yun ni recompensar dos veces el mismo contacto.
-3. **El claro de la prueba (X824–final).** El farol intermedio cura y guarda el
-   estado real del encuentro. Combina movimiento, espada y Chi contra un lancero
-   y un arquero elevado. Shift esquiva; el HUD indica si vuelve a estar disponible.
-4. **Guardián del sello.** El escudo bloquea golpes frontales normales. La línea
-   roja anuncia una embestida con 0,8 s de preparación: salta o esquiva y castiga
-   su recuperación de 1,25 s, indicada por un círculo jade. El tercer golpe del
-   combo rompe su guardia durante 1,4 s. Al llegar a media vida prepara una
-   ráfaga de tres flechas: devuélvelas para atravesar el escudo y abrir otra ventana.
-5. Acércate al sello de la derecha tras vencer al guardián. Su luz, partículas y
-   sonido preceden al cierre narrativo. El guardián y la llegada al sello son
-   obligatorios; los reclutas se pueden dejar atrás.
+| Tramo | Meta | Coordenadas X | Encuentro y decisión |
+|---|---|---|---|
+| Movilidad y Conejo | 0–25 s | 0–4096 | Claro, senda densa, plataformas y cuatro huecos. El último (144 px) enseña salto + dash. Sin enemigos ni bambú que exija espada. |
+| Espada y posición | 25–60 s | 4096–8192 | Un recluta lento, pareja y cuatro tríos, uno con escudo. Bambú cortable y plataforma alternativa. |
+| Devolución y cobertura | 60–100 s | 8192–12288 | Arquero aislado, pareja mixta en altura, trío, pareja de arqueros alternados y tres tríos mixtos. Siete coberturas, tres perchas y provisiones de vida/Chi. |
+| Capitán en la salida | 100–120 s | 12288–13280 | Segundo checkpoint, arena sin escolta y salida al mercado. Dos fases con disparo único y ráfaga. |
 
-**Desvío opcional:** sobre la primera plataforma elevada, el brote de jade aumenta
-la vida máxima de 5 a 6, cura un segmento y concede 30 de Chi. Salta desde el suelo
-para recogerlo. Solo se recoge una vez por estado guardado.
+Los soldados alertan a su escuadra, anuncian y fijan la dirección de su ataque; el Conejo permite cruzar
+su frente y castigar la recuperación. Solo la escuadra más cercana (máximo tres tropas)
+presiona; hay una preparación/ataque de tropas a la vez, con un desfase
+de 0,22 s entre preparaciones; ambos conservan su aviso y dirección comprometida.
+El alcance completo se dibuja antes y durante cada corte. No se apilan ni se empujan por un borde.
+En este juego lateral, cerrar la retirada sustituye un flanqueo en profundidad.
+Los enemigos tienen límites de persecución; se pueden dejar atrás los reclutas.
 
-Para presentar: arranca sin F1, explica «la espada devuelve las flechas» y deja
-descubrir el remate contra el escudo. F2 desactiva la sacudida para quien lo prefiera.
-Esc pausa; R vuelve al checkpoint; perder el foco también pausa automáticamente.
-El guardado es en memoria, durante la sesión. R restaura los enemigos, bambú y
-recompensa tal como estaban al activar el farol, con salud y Chi de Yun completos.
-No concede bajas por cruzarlo. Para una presentación desde cero, cierra y abre el juego.
+Los arqueros buscan una banda cómoda de distancia, retroceden si Yun se acerca
+y cancelan el tensado antes de disparar a quemarropa. Su retirada respeta los bordes
+de plataforma. Un sonido ascendente, el arco animado, un rombo dorado y una guía
+de tiro anuncian la flecha. Solo empiezan a tensar cuando son visibles; un aviso
+ya iniciado se conserva si Yun sale de cámara. La puntería deja de seguir a Yun durante los últimos
+0,20 s; el proyectil conserva su trayectoria. La espada invierte también la
+pendiente de una flecha elevada, por lo que puede volver a su tirador.
 
-## Combate y feedback
+El capitán usa tres patrones. Bajo la mitad de vida entra en fase 2:
 
-Los reclutas conservan poca vida: lancero 36, arquero 24; espada 18/18/30, Chi 10.
-El guardián tiene 132 de vida y cambia de patrón, escudo y ventanas de ataque para
-crear dificultad. El Chi cuesta 6 por disparo, con regeneración pasiva de 12/s
-tras 1,2 s sin disparar, además de espada y devolución.
+1. **Rojo: embestida.** Preparación de 0,72 s, dirección comprometida, avance rápido
+   y 1,05 s de recuperación marcada en jade. Usar el Conejo crea una ocasión de espada.
+2. **Oro: guardia.** Escudo frontal durante 0,52 s, sin giro instantáneo. Rodearlo o
+   esperar su recuperación permite castigarlo. Los golpes que entran conservan su daño habitual.
+3. **Jade: disparo / ráfaga.** Preparación de 0,85 s; una flecha en fase 1, tres
+   cada 0,24 s en fase 2, cuya recuperación baja de 1,05 a 0,85 s. Una devolución
+   atraviesa el escudo, interrumpe el patrón y rompe la postura durante 1,4 s.
+   El remate de espada rompe la guardia. Durante un ataque anunciado protege su
+   cuerpo frente a espada/Chi; esquiva y castiga la recuperación o devuelve la flecha.
+   Los golpes normales
+   no reinician el reloj de recuperación: ya no se puede inmovilizar al capitán
+   indefinidamente encadenando espada. Los remates durante una apertura no la alargan.
 
-Los impactos confirmados congelan 25 ms; el remate, 60 ms. Se toma el máximo al
-golpear varios blancos, sin sumar pausas. Las pulsaciones durante hitstop se
-conservan; pausa congela también el hitstop y R lo limpia. Destellos, partículas,
-polvo de aterrizaje y tres siluetas breves de dash acompañan las acciones.
-Daño real, bloqueo e invulnerabilidad tienen señales distintas. El HUD permanece
-fijo durante la sacudida y avisa cuando no hay Chi.
+**Recompensa preexistente:** se conserva el brote opcional de la primera plataforma
+(+1 vida máxima, cura uno y +30 Chi). No se añadieron mejoras, talismanes ni sellos.
+Los faroles en X8192 y X12288 guardan posiciones, vida y estados de enemigos, bambú, recompensa,
+turno de patrones y cooldowns de escuadra. R restaura ese estado, con vida y Chi de
+Yun completos. El guardado dura la sesión; para empezar desde cero, vuelve a abrir el juego.
+
+## Variables de calibración
+
+Todo el balance de enemigos y la distribución del Nivel 1 está en
+[`forest_balance.py`](forest_balance.py). Unidades: px internos y segundos.
+La agresividad modifica pausas/recuperación; no modifica daño ni vida.
+
+| Grupo / variable | Valor | Efecto |
+|---|---|---|
+| `SOLDIER.detect / leash` | 350 / 560 | Detección y recorrido máximo desde su puesto |
+| `SOLDIER.speed / step / pause` | 96 / 0,48 / 0,12 | Avance escalonado |
+| `SOLDIER.windup / recovery` | 0,46 / 0,52 | Anticipación y ventana de castigo |
+| `SOLDIER.attack_range / retreat_slot` | 78 / 106 | Presión frontal y hueco del segundo soldado |
+| `COMMON.separation / max_attackers / squad_cooldown` | 38 / 1 / 0,20 | Separación y coordinación por escuadra |
+| `ARCHER.detect / minimum / optimal / maximum` | 440 / 170 / 255 / 460 | Alerta, retirada, distancia deseada y límite de disparo |
+| `ARCHER.retreat_speed / approach_speed / reposition` | 112 / 58 / 0,32 | Reposicionamiento antes de volver a tensar |
+| `ARCHER.windup / aim_lock / recovery` | 0,65 / 0,20 / 0,82 | Aviso, puntería fija y cadencia |
+| `COMMON.arrow_speed` | 310 | Flechas de arqueros y capitán; barrido de colisión de 4 px |
+| `CAPTAIN.windup / charge_speed / charge_duration` | 0,72 / 340 / 0,40 | Aviso y desplazamiento de la embestida |
+| `CAPTAIN.guard_duration / recovery / guard_break` | 0,52 / 1,05 / 1,40 | Guardia y ventanas de postura abierta |
+| `CAPTAIN.ranged_windup / volley_count / volley_interval` | 0,85 / 3 / 0,24 | Aviso y ritmo de ráfaga |
+| `SOLDIER / ARCHER / CAPTAIN.aggression` | 1,12 / 1,10 / 1,00 | Mayor valor: menos descanso; conservar avisos legibles |
+| `COMMON.health` y `CAPTAIN.health` | 36 lancero / 90 escudo / 24 arquero / 630 capitán | Tropas conservadas; jefe calibrado aparte |
+| `COMMON.damage` | 1 | Daño previo de todos sus ataques |
+| `LEVEL / STAGES / ENCOUNTERS / GAPS / PLATFORMS / BAMBOO_FEET` | Coordenadas declaradas | Longitud, transiciones y colocación; sin lógica de reloj |
+
+Yun sigue calibrado en `settings.py`: velocidad 160, dash 360 durante 0,16 s,
+cooldown 0,65 s, invulnerabilidad de dash 0,10 s, espada 18/18/30, Chi 10 y
+flecha devuelta 30 a velocidad 360. El Chi cuesta 6, regenera 12/s tras 1,2 s
+sin disparar, y se recuperan 3 al golpear con espada u 8 al devolver una flecha.
+No se activan los parámetros reservados para otros talismanes.
+
+Los impactos conservan hitstop de 25 ms (60 ms con remate), partículas y estelas.
+El impulso del Conejo usa una animación RGBA real de seis frames de viento mint,
+extraída de la cuarta fila de `assets/concepts/combat-vfx-sheet.png` y girada 90°
+para extenderse horizontalmente detrás de Yun. La hoja no contiene una fila propia
+de Conejo: se reutiliza su viento como efecto visual, sin activar otro poder.
+Se exporta a `sprites/effects/rabbit_trail.png` (576×64; seis celdas de 96×64),
+con pivote (88,32), espejo hacia la izquierda y disipación de 0,30 s. Sustituye las
+siluetas de carrera; no cambia distancia, cooldown ni invulnerabilidad del impulso.
+
+Se toma el máximo al golpear varios objetivos. Las pulsaciones recibidas durante
+hitstop se conservan; pausa congela toda la simulación y R limpia el feedback.
 
 ## Sustituir gráficos
 
@@ -121,7 +175,11 @@ python tools/process_assets.py --check
 .\.venv\Scripts\python.exe tools/verify_assets.py
 ```
 
-`tools/process_assets.py` exporta 32 PNG RGBA con `Image.NEAREST`. No escribe en
+Regenerar únicamente los ocho recursos nuevos del bosque:
+` .\.venv\Scripts\python.exe tools/generate_forest_assets.py `.
+Este generador no procesa ni sobrescribe recursos de otros niveles.
+
+`tools/process_assets.py` exporta 33 PNG RGBA con `Image.NEAREST`. No escribe en
 `assets/concepts/`: el manifiesto `assets/processed_manifest.json` registra sus
 SHA-256, recortes, escalas y salidas. Las revisiones de diseño y model sheets son
 referencias; se usan las secuencias animadas y la versión simple de los talismanes.
@@ -153,7 +211,7 @@ Las cajas bípedas del Tigre están centralizadas en `settings.py` y en `AssetSp
 con el mismo anclaje que el sprite. El núcleo mantiene el multiplicador reservado
 de 1,5. El atlas conserva el movimiento aéreo y la disolución; las poses de suelo
 se registran a y=176 y el último frame de muerte sostiene al anterior. El Tigre y
-los maestros permanecen fuera de esta demo; el guardián usa `enemy.shield_guard`.
+los maestros permanecen fuera de esta demo; el capitán usa `enemy.shield_guard`.
 
 La verificación genera galerías en `artifacts/assets_*.png`, una vista de las
 cajas del Tigre en ambas direcciones (`tiger_hitboxes.png`) y capturas del recorrido
@@ -161,7 +219,8 @@ con F1. El recorrido automático usa las mismas acciones y reglas del juego.
 
 Fondos por zona: `sky.png` de 640x360; `far.png`, `mid.png` y `foreground.png`
 de 1280x360. Las capas desplazables deben repetir horizontalmente sin costuras.
-El bosque usa factores 0 / 0,15 / 0,45 / 1,15. Partículas: `leaf.png` de 8x8.
+El bosque conserva el panorama (0,30) y suma niebla/luz (0,12), bambú medio (0,55)
+y primer plano (1,15), todos transparentes y con caché. Partículas: `leaf.png` de 8x8.
 Cada tileset mide 256x256, con tiles de 16 px. Las primeras celdas se reservan
 para superficie, relleno, borde izquierdo, borde derecho y plataforma.
 
@@ -169,7 +228,8 @@ Las rutas de audio están en `AUDIO_CATALOG`. Si faltan los WAV de espada, impac
 Chi, devolución, daño, bloqueo, dash, recompensa, checkpoint y restauración, el
 cargador sintetiza sonidos sencillos en memoria de forma local. Los archivos
 aportados tienen prioridad. Si no hay dispositivo de audio, el juego sigue
-funcionando. No se distribuye música nueva ni se modifican originales de arte.
+funcionando. Si no existe `forest.ogg`, se reproduce `forest_ambience.wav`, ambiente
+procedural local. No se modifican originales de arte.
 
 ## Comprobaciones
 
@@ -181,45 +241,56 @@ python tools/process_assets.py --check
 .\.venv\Scripts\python.exe tools/verify_assets.py
 ```
 
-Los tests usan SDL dummy, sin abrir una ventana. `verify_demo.py` recorre el nivel
-con entradas normales a través de `Game.step()`, incluyendo hitstop: no cambia
-salud, no teletransporta y no concede bajas. Prueba ambas fases, devuelve flechas
-en la lección y contra el guardián, alcanza el checkpoint y termina la partida.
-Guarda ocho capturas `artifacts/demo_*.png` y `artifacts/demo_verification.json`.
-`--visible` permite observar ese mismo recorrido automático en una ventana.
+Los tests usan SDL dummy, sin abrir ventanas. `verify_demo.py` usa acciones normales
+a través de `Game.step()`, con hitstop, sin teletransportes, salud artificial ni
+bajas concedidas. Usa espada en el segundo tramo, devolución en los mixtos y
+observa los tres patrones del capitán. Guarda capturas y tiempos por tramo en
+`artifacts/demo_verification.json`. `--visible` muestra el mismo recorrido.
 
-Las regresiones cubren flechas aliadas, recompensa única, dirección del dash,
-alerta por daño fuera de cámara, restauración exacta del checkpoint, mejora de
-vida máxima, bloqueo, fases, victoria, audio sintetizado, prioridad de consejos,
-pausa, reinicio, sacudida y pulsaciones durante hitstop.
+La ruta automática entra a los tramos en **0 / 25,19 / 55,49 / 103,07 s**.
+Se completa en **130,67 s**, con capitán de **20,74 s**, 33 bajas y 14 devoluciones.
+El tiempo final y la pelea del capitán se registran en
+`artifacts/demo_verification.json`; el informe enlazado arriba recoge la medición
+final. No se añaden esperas para forzar 120 s. Falta calibración subjetiva con
+teclado y escucha real; no hay derrota por tiempo.
 
-**Verificación de esta entrega:** 47 pruebas automatizadas, recorrido con cuatro
-devoluciones (tres contra el guardián) y revisión visual de las ocho capturas.
-La inspección de imágenes comprueba composición, HUD, telegráficos y cierre;
-no sustituye una prueba humana con teclado ni una escucha en altavoces reales.
-Queda pendiente esa validación subjetiva del ritmo y del volumen. El balance
-actual permite completar el recorrido automático con 4/5 de vida y sin revivir.
+Las **71 pruebas** incluyen separación y turnos de soldados, dirección comprometida,
+retirada tras dash, bordes de plataforma, aviso/velocidad/puntería de arqueros,
+devolución elevada y contra primera línea, tres patrones a vida completa,
+evasión con Conejo y castigo, ruptura de postura, restauración del checkpoint,
+introducción omitible, ausencia de límite de tiempo, regreso desde los límites de
+persecución, recuperación del capitán sin bloqueo infinito y animación real del
+Conejo con seis frames, espejo y disipación, además de las regresiones de Yun/arte/HUD.
+También cubren el salto que exige Conejo, coberturas, inicio seguro, segundo
+checkpoint, diferencia entre fases y cierre omitible. Las capturas permiten revisar composición y avisos; queda la calibración subjetiva
+con teclado y escucha real de los sonidos sintetizados.
 
-## Archivos de la demo
+## Archivos de esta entrega
 
-- `player.py`: dirección del dash, estado de Chi, vida máxima, aterrizaje y destellos.
-- `combat.py`: devolución, daño por equipo, feedback, partículas, hitstop y estelas.
-- `enemies.py`: alerta persistente y guardián de dos fases con arena limitada.
-- `levels.py`: encuentros, recompensa, snapshots, consejos, misión y sello.
-- `main.py`, `ui.py`: bucle de hitstop/pausa, sacudida opcional, HUD y cierre.
-- `settings.py`, `assets_loader.py`: balance y sonidos de sustitución locales.
-- `tests/test_game.py`, `tests/test_demo.py`, `tools/verify_demo.py`,
-  `tools/verify_assets.py`: regresiones y verificaciones reproducibles.
+- `forest_balance.py`: parámetros de IA y balance, tramos y distribución de encuentros.
+- `enemies.py`: soldados, arqueros y `ForestCaptain`; `ForestGuardian` queda como alias
+  de compatibilidad y `level.guardian` conserva el acceso usado por feedback/checkpoints.
+- `levels.py`: mapa ampliado, coordinación, checkpoint, introducción, consejos y salida.
+- `combat.py`: flechas calibradas y devolución de pendientes.
+- `settings.py`: límites del bosque y alias de vida del capitán al balance central.
+- `main.py`, `ui.py`: Enter para omitir, identidad narrativa, Conejo y capitán en el HUD.
+- `assets_loader.py`: catálogo del Conejo y avisos sonoros de arco y ataque.
+- `tools/process_assets.py`, `assets/processed_manifest.json` y
+  `assets/sprites/effects/rabbit_trail.png`: extracción y registro del viento horizontal.
+- `tests/test_game.py`, `tests/test_demo.py`, `tests/test_forest_tactics.py` y
+  `tools/verify_demo.py`: regresiones, recorrido y medición de ritmo.
+- `README.md`: encuentro, calibración, alcance y resultados reproducibles.
 
-## Alcance y limitaciones
+El capitán reutiliza el arte y las animaciones del soldado con escudo; los colores
+y sonidos distinguen los patrones. Los nuevos recursos exclusivos del bosque se
+generan con `tools/generate_forest_assets.py`, sin dependencias nuevas, y se
+registran con hashes en `assets/forest_manifest.json`.
+No se implementaron otros niveles, poderes ni guardado en disco.
 
-El guardián reutiliza las animaciones del soldado con escudo, incluso al invocar
-las flechas; la línea jade y el aviso explican esa preparación. El sello y la
-recompensa se dibujan por código. Los recursos ausentes conservan sus sustitutos
-procedurales; para el dash se reutiliza la carrera de Yun. El audio sintetizado es
-provisional y no se ha añadido música. No hay guardado en disco ni otros niveles.
+## Auditoría histórica visual y HUD arcade — 4 de diciembre de 2026
 
-## Auditoría visual y HUD arcade — 4 de diciembre de 2026
+Registro previo a esta revisión; sus conteos de assets y mediciones no describen
+el estado actual. Consultar `assets/forest_manifest.json` y el informe del Nivel 1.
 
 Registro histórico del arte antes del pulido jugable del 8 de diciembre. El
 inventario de PNG se conserva; las referencias al alcance del Bloque 1 describen
@@ -316,3 +387,29 @@ Además de las pruebas jugables, `VisualPresentationTests` verifica contorno/som
 áreas del HUD despejadas, duración/fundidos de títulos, retirada de tutoriales,
 estados del farol y congelación durante pausa. Las capturas de revisión están en
 `artifacts/hud_arcade_*.png`, a resolución interna 640×360.
+# Inventario y mejoras de habilidades
+
+`I` abre o cierra el inventario y pausa el juego. También está disponible desde
+Pausa. Arriba/Abajo selecciona una receta; Enter o un clic en `COMBINAR` fabrica
+el siguiente nivel. Esc/I vuelve al panel de origen o al juego.
+
+Hay cuatro espacios, con una pila por material y hasta 9 unidades. Se recogen al
+tocarlos; si la pila está llena, el sobrante permanece en el mundo. Los materiales
+sin combinar no dan bonificaciones. Los brotes y provisiones siguen separados.
+
+| Mejora | Materiales principal + secundario | I / II / III | Efecto 0 → I → II → III |
+|---|---|---|---|
+| Nudo del Conejo | Fibra de bambú + polvo de jade | 2+1 / 3+2 / 4+3 | Recarga: 4 / 3,5 / 3 / 2,5 s |
+| Sello de canalización | Polvo de jade + tinta espiritual | 2+1 / 3+2 / 4+3 | Chi por disparo: 6 / 5,5 / 5 / 4,5 |
+| Filo de retorno | Fragmento de bronce + tinta espiritual | 2+1 / 3+2 / 4+3 | Chi por impacto de espada: 3 / 4 / 5 / 6 |
+
+El Conejo comienza listo. Su icono se rellena de abajo arriba durante la recarga.
+Solo hay un impulso aéreo por aterrizaje; aterrizar no borra una recarga pendiente.
+Una mejora se aplica al siguiente uso y no acorta una recarga que ya comenzó.
+La devolución de flechas sigue recuperando 8 Chi.
+
+Los faroles guardan juntos materiales, mejoras, objetos restantes y recompensas
+únicas de enemigos y bambúes. R o reintentar tras morir restaura ese estado exacto,
+con vida/Chi restaurados y Conejo listo. Antes del primer farol se vuelve al estado
+inicial sin materiales ni mejoras. Una caída no letal conserva la progresión.
+El guardado dura la sesión; cerrar el programa no crea una partida en disco.

@@ -10,6 +10,7 @@ os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
 
 import pygame
 import settings as cfg
+from forest_balance import LEVEL, STAGES, CAPTAIN, ENCOUNTERS
 from assets_loader import AssetLoader
 from combat import Combat, Projectile
 from enemies import BasicEnemy, ForestGuardian
@@ -107,7 +108,7 @@ class DemoTests(unittest.TestCase):
         self.world.enemies[0].receive_hit(18, 350)
         original_health = self.world.enemies[0].health
         self.world.bonus_collected = True
-        self.player.teleport((824, 320))
+        self.player.teleport((LEVEL["checkpoint_x"], 320))
         self.player.on_ground = True
         self.world.update(cfg.FIXED_DT, self.player, self.combat)
         saved = self.world.enemies[0].rect.copy()
@@ -135,16 +136,17 @@ class DemoTests(unittest.TestCase):
         guardian.state, guardian.timer = "prepare", .79
         guardian.update(.02, self.world, self.player, self.combat)
         self.assertEqual(guardian.state, "strike")
-        guardian.update(.25, self.world, self.player, self.combat)
+        guardian.update(CAPTAIN["charge_duration"] + .01, self.world, self.player, self.combat)
         self.assertEqual(guardian.state, "recover")
         self.assertTrue(guardian.receive_hit(18, 100))
-        guardian.state, guardian.guard_break = "prepare", 0
+        guardian.state, guardian.guard_break = "guard", 0
         self.assertTrue(guardian.receive_hit(30, 100, finisher=True))
         self.assertGreater(guardian.guard_break, 1)
 
     def test_guardian_second_phase_volley_can_be_returned_through_shield(self):
         guardian = ForestGuardian(self.assets, (200, 320))
         guardian.health = 60
+        guardian.pattern_index = 2
         guardian.alerted = True
         guardian.update(cfg.FIXED_DT, self.world, self.player, self.combat)
         self.assertEqual(guardian.state, "ranged_prepare")
@@ -208,7 +210,7 @@ class DemoTests(unittest.TestCase):
         self.assertFalse(game.combat.shake_enabled)
 
     def test_exit_and_immediate_needs_override_optional_tips(self):
-        self.player.teleport((1490, 320))
+        self.player.teleport((LEVEL["exit_x"], 320))
         self.player.empty_chi_time = .6
         self.world._update_guidance(.25, self.player)
         self.assertEqual(set(self.world.hints), {"exit"})
@@ -221,7 +223,7 @@ class DemoTests(unittest.TestCase):
         self.player.teleport((1250, 320))
         self.world._update_guidance(.25, self.player)
         self.assertEqual(set(self.world.hints), {"exit"})
-        self.assertEqual(self.world.hints["exit"].action, "Restaura el sello")
+        self.assertEqual(self.world.hints["exit"].action, "Cruza hacia el mercado")
 
     def test_optional_reward_is_useful_and_consumed_once(self):
         self.player.teleport((388, 272))
@@ -234,7 +236,7 @@ class DemoTests(unittest.TestCase):
         self.assertEqual((self.player.health, self.player.chi), (4, 50))
 
     def test_reflected_arrow_kills_guardian_and_unlocks_restoration(self):
-        self.player.teleport((1300, 320))
+        self.player.teleport((LEVEL["captain_x"] - 60, 320))
         self.world.bamboos.clear()
         guardian = self.world.guardian
         self.world.enemies = [guardian]
@@ -242,12 +244,12 @@ class DemoTests(unittest.TestCase):
         guardian.state = "ranged_prepare"
         self.player.start_sword()
         self.player.attack_time = .1
-        self.arrow(1330)
+        self.arrow(LEVEL["captain_x"] - 30)
         for _ in range(25):
             self.combat.update(cfg.FIXED_DT, self.world, self.player)
         self.assertFalse(guardian.alive)
         self.assertEqual(self.player.health, cfg.PLAYER_HEALTH)
-        self.player.teleport((1490, 320))
+        self.player.teleport((LEVEL["exit_x"], 320))
         with patch.object(self.assets, "play") as sound:
             for _ in range(180):
                 self.world.update(cfg.FIXED_DT, self.player, self.combat)
@@ -258,7 +260,7 @@ class DemoTests(unittest.TestCase):
         from tools.verify_demo import run_route
         result = run_route(Game(headless=True))
         self.assertTrue(result["victory"])
-        self.assertEqual(result["kills"], 5)
+        self.assertEqual(result["kills"], len(ENCOUNTERS) + 1)
         self.assertEqual(result["guardian_phases"], [1, 2])
         self.assertGreater(result["reflections"], result["guardian_reflections"])
         self.assertGreater(result["min_health"], 0)
@@ -272,7 +274,7 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(self.player.max_health, 5)
         self.player.teleport((388, 272))
         self.world.update(cfg.FIXED_DT, self.player, self.combat)
-        self.player.teleport((824, 320))
+        self.player.teleport((LEVEL["checkpoint_x"], 320))
         self.player.on_ground = True
         self.world.update(cfg.FIXED_DT, self.player, self.combat)
         self.world.restart(self.player, self.combat)
@@ -280,7 +282,7 @@ class DemoTests(unittest.TestCase):
         self.assertEqual((self.player.health, self.player.max_health), (6, 6))
 
     def test_synthesized_audio_exists_for_required_feedback(self):
-        for name in ("sword", "hit", "chi", "reflect", "hurt", "checkpoint", "restore", "block", "empty"):
+        for name in ("sword", "hit", "chi", "reflect", "hurt", "checkpoint", "restore", "block", "empty", "bow_draw", "melee_warning"):
             sound = self.assets.sound("sfx." + name)
             self.assertIsNotNone(sound, name)
             self.assertGreater(sound.get_length(), .04)

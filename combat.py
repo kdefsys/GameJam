@@ -6,6 +6,7 @@ import random
 import pygame
 
 import settings as cfg
+from forest_balance import COMMON
 
 
 @dataclass
@@ -32,6 +33,13 @@ class Spark:
     position: tuple
     age: float = 0.0
     kind: str = "hit"
+
+
+@dataclass
+class RabbitTrail:
+    position: tuple
+    facing: int
+    age: float = 0.0
 
 
 @dataclass
@@ -80,9 +88,10 @@ class Combat:
         self.assets.play("chi")
 
     def spawn_arrow(self, enemy):
-        origin = (enemy.rect.centerx + enemy.facing * 15, enemy.rect.bottom - 23)
+        origin = (enemy.rect.centerx + enemy.facing * 15, enemy.rect.bottom - COMMON["aim_height"])
+        direction = getattr(enemy, "aim", pygame.Vector2(enemy.facing, 0))
         self.projectiles.append(Projectile(pygame.Vector2(origin),
-            pygame.Vector2(260 * enemy.facing, 0), "enemy", 1, "arrow", 3.0))
+            direction * COMMON["arrow_speed"], "enemy", COMMON["damage"], "arrow", COMMON["arrow_lifetime"]))
 
     def burst(self, position, kind="hit", count=10):
         color = {"hit": (255, 220, 132), "reflect": (120, 255, 231),
@@ -96,13 +105,10 @@ class Combat:
                                            self.rng.uniform(.15, .42), self.rng.choice((1, 2, 2))))
 
     def dash_trail(self, player):
-        if self.trails and self.trails[-1][2] > .085:
-            return
-        key = "yun.dash" if self.assets.is_real("yun.dash") else "yun.run"
-        image = self.assets.image(key, 2, facing=player.facing).copy()
-        image.fill((80, 200, 155, 130), special_flags=pygame.BLEND_RGBA_MULT)
-        self.trails.append((image, (player.rect.centerx - 32, player.rect.bottom - 56), .12))
-        self.trails = self.trails[-3:]
+        # Una secuencia por impulso: crece durante el dash y se disipa al terminar.
+        if not self.trails or self.trails[-1].age >= cfg.DASH_DURATION:
+            self.trails.append(RabbitTrail(player.rect.midbottom, player.facing))
+        self.trails[-1].position = player.rect.midbottom
 
     def hit_effect(self, position, kind="hit", *, finisher=False):
         self.sparks.append(Spark(tuple(position), kind=kind))
@@ -137,8 +143,9 @@ class Combat:
         projectile.team = "player"
         projectile.damage = cfg.REFLECT_DAMAGE
         projectile.lifetime = max(projectile.lifetime, 2.0)
-        direction = -1 if projectile.velocity.x > 0 else 1
-        projectile.velocity.update(cfg.REFLECT_SPEED * direction, 0)
+        # Conservar la pendiente permite devolver al tirador elevado su propia flecha.
+        direction = -projectile.velocity.normalize()
+        projectile.velocity = direction * cfg.REFLECT_SPEED
         player.chi = min(cfg.CHI_MAX, player.chi + cfg.REFLECT_CHI_GAIN)
         self.reflections += 1
         self.hit_effect(projectile.position, "reflect")
@@ -153,7 +160,7 @@ class Combat:
                     if self.damage_target(target, cfg.SWORD_DAMAGE[player.combo], player.rect.centerx,
                                           finisher=player.combo == 2):
                         if getattr(target, "is_enemy", False):
-                            player.chi = min(cfg.CHI_MAX, player.chi + cfg.SWORD_CHI_GAIN)
+                            player.chi = min(cfg.CHI_MAX, player.chi + player.progression.sword_chi_gain)
 
         for projectile in self.projectiles[:]:
             projectile.age += dt
@@ -199,7 +206,9 @@ class Combat:
             particle.velocity.y += 190 * dt
             if particle.life <= 0:
                 self.particles.remove(particle)
-        self.trails = [(img, point, life - dt) for img, point, life in self.trails if life > dt]
+        for trail in self.trails:
+            trail.age += dt
+        self.trails = [trail for trail in self.trails if trail.age < cfg.RABBIT_VFX_DURATION]
 
     @property
     def shake_offset(self):
@@ -210,9 +219,12 @@ class Combat:
                 round(math.cos(self.feedback_age * 97) * strength))
 
     def draw_trails(self, surface, camera):
-        for image, point, life in self.trails:
-            frame = image.copy()
-            frame.set_alpha(round(130 * life / .12))
+        for trail in self.trails:
+            progress = trail.age / cfg.RABBIT_VFX_DURATION
+            frame = self.assets.image("fx.rabbit", min(5, int(progress * 6)), facing=trail.facing)
+            anchor_x = 88 if trail.facing > 0 else 8
+            point = (trail.position[0] - anchor_x,
+                     trail.position[1] - cfg.RABBIT_VFX_BODY_OFFSET - 32)
             surface.blit(frame, camera.point(point))
 
     def draw(self, surface, camera, debug=False):

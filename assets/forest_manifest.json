@@ -1,0 +1,66 @@
+{
+  "generator": "tools/generate_forest_assets.py",
+  "outputs": {
+    "backgrounds/forest/far.png": {
+      "size": [
+        1280,
+        360
+      ],
+      "sha256": "cc01ae8a261e15d06928d01987f59213a0a1e4b7ecbe760982f3334460eaed6f",
+      "placeholder": false
+    },
+    "backgrounds/forest/mid.png": {
+      "size": [
+        1280,
+        360
+      ],
+      "sha256": "ee81a111e4e0e7cf48dccb1dc46636a804f2947d84c196641c9802fd9c4fcae0",
+      "placeholder": false
+    },
+    "backgrounds/forest/foreground.png": {
+      "size": [
+        1280,
+        360
+      ],
+      "sha256": "5dfd62aa34bb2f4b4806ed3dc0064b0c35d4deb3b71189de92f4d1fe89d11849",
+      "placeholder": false
+    },
+    "sprites/tiles/forest_tiles.png": {
+      "size": [
+        256,
+        256
+      ],
+      "sha256": "e628e5695c946ca29a82cd6259b4ccd61984aba3227fec723ee81d7e065c6aa0",
+      "placeholder": false
+    },
+    "sprites/props/forest_cover.png": {
+      "size": [
+        32,
+        48
+      ],
+      "sha256": "059ac3ef5da8d6679278a841f04e1c72c4f43bd8d2f726951a3cbb254c097519",
+      "placeholder": false
+    },
+    "sprites/props/forest_story.png": {
+      "size": [
+        384,
+        48
+      ],
+      "sha256": "6d9b9fc6f0bf6b3fe290601c1d7d0ab141e043f7d3e03efb67b85be30fd8962b",
+      "placeholder": false
+    },
+    "ui/forest_outro.png": {
+      "size": [
+        256,
+        64
+      ],
+      "sha256": "067edc99ef35b2a879f99061bb0550fb1abc342bf0befc5e0417eec72c92421f",
+      "placeholder": false
+    },
+    "audio/music/forest_ambience.wav": {
+      "seconds": 12,
+      "sha256": "ad1b9b68188294562da5f6f13c89790ceb48c1833d3fd75ac5e5215098a30793",
+      "placeholder": false
+    }
+  }
+}

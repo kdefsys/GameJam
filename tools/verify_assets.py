@@ -6,6 +6,7 @@ Guarda galerías y recorre la demo con el guardián mediante Game.step().
 El Tigre sigue fuera del nivel: solo se documentan sus cajas en la galería.
 """
 import json
+import hashlib
 import logging
 import os
 from pathlib import Path
@@ -92,6 +93,14 @@ def main():
         by_path = {s.path: key for key, s in CATALOG.items()}
         for path in manifest["outputs"]:
             assert game.assets.is_real(by_path[path]), path
+        forest_manifest = json.loads((cfg.ASSETS_DIR / "forest_manifest.json").read_text(encoding="utf-8"))
+        for path, spec in forest_manifest["outputs"].items():
+            resource = cfg.ASSETS_DIR / path
+            assert hashlib.sha256(resource.read_bytes()).hexdigest() == spec["sha256"], path
+            if path.endswith(".png"):
+                assert game.assets.is_real(by_path[path]), path
+            else:
+                assert pygame.mixer.Sound(str(resource)).get_length() >= spec["seconds"], path
         assert game.level.use_panorama
         for _ in range(120):
             game.step()
@@ -104,9 +113,11 @@ def main():
         game.restart()
         game.debug = False
         result = run_route(game, output=OUT)
+        (OUT / "demo_verification.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
         game.draw()
         pygame.image.save(game.canvas, str(OUT / "integration_victory.png"))
         print(json.dumps({"processed_pngs_loaded": len(manifest["outputs"]),
+                          "forest_assets_verified": len(forest_manifest["outputs"]),
                           "simulation_steps": result["steps"], "kills": game.level.kills,
                           "health": game.player.health, "F1": game.debug,
                           "panorama": game.level.use_panorama, "scale": game.scale,

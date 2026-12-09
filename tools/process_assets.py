@@ -420,6 +420,16 @@ def effects():
         atlas(f"sprites/{path}.png", [[place(f, size, anchor, scale, root) for f in row]],
               size, source="combat-vfx-sheet.png", anchor=list(anchor))
 
+    # La hoja no incluye Conejo dedicado: reutilizar las cintas mint de viento.
+    # Giro de 90°: el pivote queda a la derecha y la estela se extiende hacia atrás.
+    # No activa levitación ni el Talismán del Gallo; solo anima el dash ya existente.
+    with Image.open(ASSETS / "sprites/effects/rooster_aura.png") as wind:
+        rabbit = [wind.crop((i * 64, 0, (i + 1) * 64, 96))
+                  .transpose(Image.Transpose.ROTATE_90) for i in range(6)]
+    atlas("sprites/effects/rabbit_trail.png", [rabbit], (96, 64),
+          source="combat-vfx-sheet.png", source_row=4, anchor=[88, 32],
+          transform="mint wind ribbons rotated 90 degrees; horizontal rabbit dash")
+
 
 def props():
     image = source("props-traps-sheet.png")
@@ -596,7 +606,7 @@ def main():
         raise RuntimeError("Se modificó un original")
     manifest = {"resampling": "Image.NEAREST", "concepts_sha256": before,
                 "registration": REGISTRATION, "outputs": OUTPUTS,
-                "unavailable": ["yun.dash", "fx.rabbit", "fx.hit", "projectile.wave",
+                "unavailable": ["yun.dash", "fx.hit", "projectile.wave",
                                 "prop.checkpoint", "tiles", "separated parallax layers"]}
     MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     check(manifest)

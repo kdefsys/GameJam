@@ -6,11 +6,25 @@ import random
 from array import array
 
 import pygame
+import settings as cfg
 
 from settings import (ASSETS_DIR, TIGER_FRAME, TIGER_ANCHOR, TIGER_BODY,
                       TIGER_HURTBOX, TIGER_CORE, FOREST_PANORAMA_SIZE)
 
 log = logging.getLogger(__name__)
+
+
+def ui_font(size, *, title=False, root=ASSETS_DIR):
+    """Fuente nativa a cada resolución, con assets opcionales y fallback portable."""
+    from pathlib import Path
+    directory = Path(root) / "fonts"
+    preferred = directory / ("title.ttf" if title else "body.ttf")
+    bundled = sorted(directory.glob("*.ttf")) + sorted(directory.glob("*.otf"))
+    path = str(preferred) if preferred.is_file() else (str(bundled[0]) if bundled else None)
+    if path is None:
+        families = cfg.UI_TITLE_FONT_FAMILIES if title else cfg.UI_FONT_FAMILIES
+        path = pygame.font.match_font(",".join(families)) or pygame.font.get_default_font()
+    return pygame.font.Font(path, size)
 
 
 @dataclass(frozen=True)
@@ -94,7 +108,7 @@ for _key, _path, _size, _count, _anchor, _body in (
     ("projectile.arrow", "projectiles/arrow", (16, 8), 1, (8, 4), (2, 2, 12, 4)),
     ("projectile.wave", "projectiles/ground_wave", (32, 32), 4, (16, 32), (0, 8, 32, 24)),
     ("fx.sword", "effects/sword_slash", (64, 64), 6, (0, 44), None),
-    ("fx.rabbit", "effects/rabbit_trail", (64, 64), 4, (32, 56), None),
+    ("fx.rabbit", "effects/rabbit_trail", (96, 64), 6, (88, 32), None),
     ("fx.ox", "effects/ox_impact", (96, 64), 6, (48, 56), None),
     ("fx.rooster", "effects/rooster_aura", (64, 96), 6, (32, 88), None),
     ("fx.dragon", "effects/dragon_flame", (96, 48), 6, (0, 36), (8, 10, 80, 28)),
@@ -113,6 +127,9 @@ for _zone, _particle, _size in (("forest", "leaf", (8, 8)),
                                 ("fortress", "ember", (4, 4))):
     _register(f"bg.{_zone}.particle", f"backgrounds/{_zone}/{_particle}.png", _size)
 _register("bg.forest.panorama", "backgrounds/forest/panorama.png", FOREST_PANORAMA_SIZE)
+_register("prop.forest_cover", "sprites/props/forest_cover.png", (32, 48))
+_register("prop.forest_story", "sprites/props/forest_story.png", (96, 48), 4)
+_register("ui.forest_outro", "ui/forest_outro.png", (256, 64))
 for _name, _size in (
     ("health_full", (12, 12)), ("health_empty", (12, 12)),
     ("chi_frame", (104, 10)), ("chi_fill", (100, 6)),
@@ -123,11 +140,13 @@ for _name, _size in (
 ):
     _register(f"ui.{_name}", f"ui/{_name}.png", _size)
 _register("ui.digits", "ui/digits.png", (8, 8), 10)
+for _material in ("bamboo_fiber", "jade_dust", "bronze_fragment", "spirit_ink"):
+    _register("material." + _material, "ui/materials/" + _material + ".png", (20, 20))
 
 AUDIO_CATALOG = {f"music.{name}": f"audio/music/{name}.ogg"
                  for name in ("forest", "temple", "fortress", "boss")}
 AUDIO_CATALOG.update({f"sfx.{name}": f"audio/sfx/{name}.wav" for name in (
-    "sword", "chi", "dash", "hit", "pickup", "break", "rabbit", "ox", "rooster",
+    "sword", "chi", "dash", "hit", "pickup", "break", "bow_draw", "melee_warning", "rabbit", "ox", "rooster",
     "dragon", "trap", "tiger_roar", "checkpoint", "reflect", "hurt", "block",
     "empty", "restore")})
 
@@ -239,6 +258,7 @@ class AssetLoader:
             "checkpoint": (520, 1040, .45), "restore": (390, 1560, 1.2),
             "dash": (280, 100, .12), "empty": (100, 80, .08),
             "pickup": (660, 1320, .3), "break": (170, 60, .12),
+            "bow_draw": (520, 1100, .30), "melee_warning": (250, 450, .16),
         }
         if name not in notes:
             return None
@@ -266,6 +286,8 @@ class AssetLoader:
 
     def music(self, name):
         path = self.root / AUDIO_CATALOG[f"music.{name}"]
+        if name == "forest" and not path.is_file():
+            path = self.root / "audio/music/forest_ambience.wav"
         if pygame.mixer.get_init() and path.is_file():
             try:
                 pygame.mixer.music.load(str(path))
@@ -276,7 +298,26 @@ class AssetLoader:
     def _placeholder(self, key, spec, state, index):
         surface = pygame.Surface(spec.frame, pygame.SRCALPHA)
         w, h = spec.frame
-        if key.startswith("bg."):
+        if key.startswith("material."):
+            from progression_balance import MATERIALS
+            material = key.split(".")[1]
+            color = MATERIALS[material][1]
+            if material == "bamboo_fiber":
+                for x in (5, 9, 13):
+                    pygame.draw.line(surface, color, (x, 17), (x + 2, 3), 3)
+                pygame.draw.line(surface, (206, 174, 100), (3, 11), (17, 11), 2)
+            elif material == "jade_dust":
+                for x, y in ((7, 7), (13, 11), (7, 15)):
+                    pygame.draw.polygon(surface, color, ((x, y-4), (x+4, y), (x, y+3), (x-3, y)))
+            elif material == "bronze_fragment":
+                pygame.draw.polygon(surface, color, ((3, 15), (6, 4), (17, 3), (13, 10), (16, 16), (8, 18)))
+                pygame.draw.line(surface, (255, 213, 140), (7, 6), (13, 5), 2)
+            else:
+                pygame.draw.rect(surface, (49, 35, 66), (4, 6, 12, 12), border_radius=3)
+                pygame.draw.rect(surface, color, (4, 6, 12, 12), 1, border_radius=3)
+                pygame.draw.rect(surface, (210, 175, 91), (7, 2, 6, 5))
+                pygame.draw.circle(surface, (210, 175, 91), (10, 12), 2)
+        elif key.startswith("bg."):
             self._background(surface, key)
         elif key.startswith("tiles."):
             self._terrain(surface, key, index)
