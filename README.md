@@ -1,8 +1,9 @@
-# Yun: Los Cuatro Talismanes — Nivel 1: Bosque de bambú
+# Yun: Los Cuatro Talismanes — Bosque de bambú y Mercado de los Faroles
 
 Demo de game jam en Python/Pygame. Se llevaron a Lian para que entregue el talismán;
-Yun ya posee el **Conejo** y persigue a sus captores hacia el mercado. Solo el
-bosque es jugable. El capitán protege la salida; no se implementa el mercado.
+Yun ya posee el **Conejo** y persigue a sus captores hacia el mercado. El bosque y
+el **Mercado de los Faroles** son jugables: derrota al capitán para avanzar al
+segundo nivel, una ciudad china al atardecer.
 
 El nivel mide **13280 px** y tiene **33 enemigos**: quince soldados en el tramo de
 espada, diecisiete amenazas en el de arqueros y un capitán solo. El inicio es seguro.
@@ -41,8 +42,8 @@ fuentes con serif del sistema y finalmente la fuente incluida con Pygame.
 | A / D | Moverse |
 | W / Espacio | Saltar; mantener para salto completo |
 | Shift | Impulso del Conejo, disponible desde el inicio; uno en el aire por salto |
-| Enter | Omitir el texto inicial (4 s, permite moverse) o la viñeta final |
-| J | Espada; pulsaciones cerca del final encadenan hasta tres golpes |
+| Enter | Omitir el texto inicial, avanzar al Mercado tras vencer al capitán o cerrar la viñeta final |
+| J | Espada; en el Mercado rompe carretillas de un golpe y carga para derribar murallas |
 | K mantenido | Disparo de Chi |
 | F1 | Mostrar/ocultar cuerpos, lienzos, anclajes y áreas de ataque |
 | F2 | Activar/desactivar sacudida de cámara; también funciona en pausa |
@@ -99,6 +100,24 @@ El capitán usa tres patrones. Bajo la mitad de vida entra en fase 2:
 Los faroles en X8192 y X12288 guardan posiciones, vida y estados de enemigos, bambú, recompensa,
 turno de patrones y cooldowns de escuadra. R restaura ese estado, con vida y Chi de
 Yun completos. El guardado dura la sesión; para empezar desde cero, vuelve a abrir el juego.
+
+## Nivel 2 — Mercado de los Faroles
+
+Tras la victoria del bosque, **IR AL MERCADO** abre un recorrido nuevo de 10240 px.
+Conserva el movimiento, enemigos y combate del primer nivel, suma seis caballeros
+con máscaras de dragón y nuevos fondos originales de pixel art inspirados en la
+atmósfera de un mercado chino al atardecer.
+
+- **Carretillas:** un golpe normal de espada con J las rompe.
+- **Murallas de piedra:** mantén J hasta completar la barra y suéltalo para romper
+  la muralla. Un toque o una carga incompleta no hace daño.
+- Hay 25 enemigos, tres murallas, cinco carretillas y dos checkpoints; la vida, el Chi y las
+  mejoras del bosque se conservan al entrar.
+- Las instrucciones aparecen junto a cada obstáculo; la barra de carga se muestra
+  mientras mantienes J. La salida requiere derrotar a la escolta.
+
+El diseño y los sprites del Mercado son propios y se ajustan a la resolución
+interna de 640×360. La única música disponible sigue siendo el ambiente del bosque.
 
 ## Variables de calibración
 
@@ -254,7 +273,7 @@ El tiempo final y la pelea del capitán se registran en
 final. No se añaden esperas para forzar 120 s. Falta calibración subjetiva con
 teclado y escucha real; no hay derrota por tiempo.
 
-Las **71 pruebas** incluyen separación y turnos de soldados, dirección comprometida,
+Las **100 pruebas** incluyen separación y turnos de soldados, dirección comprometida,
 retirada tras dash, bordes de plataforma, aviso/velocidad/puntería de arqueros,
 devolución elevada y contra primera línea, tres patrones a vida completa,
 evasión con Conejo y castigo, ruptura de postura, restauración del checkpoint,
@@ -263,18 +282,25 @@ persecución, recuperación del capitán sin bloqueo infinito y animación real 
 Conejo con seis frames, espejo y disipación, además de las regresiones de Yun/arte/HUD.
 También cubren el salto que exige Conejo, coberturas, inicio seguro, segundo
 checkpoint, diferencia entre fases y cierre omitible. Las capturas permiten revisar composición y avisos; queda la calibración subjetiva
-con teclado y escucha real de los sonidos sintetizados.
+con teclado y escucha real de los sonidos sintetizados. El Mercado añade pruebas
+para el golpe único a carretillas, carga completa y liberación de murallas, máscara
+del caballero, restauración de checkpoint, transición entre niveles y renderizado.
 
 ## Archivos de esta entrega
 
 - `forest_balance.py`: parámetros de IA y balance, tramos y distribución de encuentros.
+- `temple_balance.py`: recorrido, caballeros, carretillas, murallas y checkpoints del Nivel 2.
 - `enemies.py`: soldados, arqueros y `ForestCaptain`; `ForestGuardian` queda como alias
   de compatibilidad y `level.guardian` conserva el acceso usado por feedback/checkpoints.
-- `levels.py`: mapa ampliado, coordinación, checkpoint, introducción, consejos y salida.
+- `levels.py`: mapa del bosque y del Mercado, obstáculos, coordinación, checkpoints, consejos y salidas.
+- `player.py`: entrada de espada y carga de J para murallas.
 - `combat.py`: flechas calibradas y devolución de pendientes.
 - `settings.py`: límites del bosque y alias de vida del capitán al balance central.
 - `main.py`, `ui.py`: Enter para omitir, identidad narrativa, Conejo y capitán en el HUD.
-- `assets_loader.py`: catálogo del Conejo y avisos sonoros de arco y ataque.
+- `assets_loader.py`: catálogo del Conejo, caballero dragón, carretilla y fondos del Mercado.
+- `assets/backgrounds/temple/`, `assets/sprites/tiles/temple_tiles.png`,
+  `assets/sprites/props/cart.png` y `assets/sprites/enemies/dragon_knight.png`:
+  fondos, tileset y sprites originales del segundo nivel.
 - `tools/process_assets.py`, `assets/processed_manifest.json` y
   `assets/sprites/effects/rabbit_trail.png`: extracción y registro del viento horizontal.
 - `tests/test_game.py`, `tests/test_demo.py`, `tests/test_forest_tactics.py` y
@@ -285,7 +311,7 @@ El capitán reutiliza el arte y las animaciones del soldado con escudo; los colo
 y sonidos distinguen los patrones. Los nuevos recursos exclusivos del bosque se
 generan con `tools/generate_forest_assets.py`, sin dependencias nuevas, y se
 registran con hashes en `assets/forest_manifest.json`.
-No se implementaron otros niveles, poderes ni guardado en disco.
+No se añadieron poderes nuevos ni guardado en disco.
 
 ## Auditoría histórica visual y HUD arcade — 4 de diciembre de 2026
 
@@ -308,9 +334,10 @@ Templo, Fortaleza, poderes y jefes todavía no se presentan como encuentros juga
 `selection_frame` se conserva como prioridad alta de producción de UI, aunque la
 selección de talismanes todavía no aparece en el HUD del Bloque 1.
 
-### Inventario completo de texturas faltantes
+### Inventario histórico de texturas faltantes
 
-Rutas relativas a `assets/`. Las medidas son del **PNG completo**. Exportar RGBA,
+Este inventario precede al Mercado y no refleja los recursos que se añadieron en
+esta entrega. Rutas relativas a `assets/`. Las medidas son del **PNG completo**. Exportar RGBA,
 sin separación ni margen entre frames, sin suavizado y sin recortar transparencias.
 Los personajes y proyectiles miran a la derecha. Las capas de fondo desplazables
 deben repetir horizontalmente; solo el cielo es opaco.

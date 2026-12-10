@@ -1,4 +1,4 @@
-"""Sendero de Bambú, geometría, cámara, parallax y checkpoints del Bloque 1."""
+"""Bosque de Bambú y Mercado de los Faroles: geometría, cámaras y checkpoints."""
 from dataclasses import dataclass
 import copy
 import math
@@ -13,6 +13,7 @@ from progression_balance import MATERIALS
 from forest_balance import MATERIAL_PICKUPS, MATERIAL_REWARDS
 from forest_balance import (LEVEL, INTRO, STAGES, COMMON, CAPTAIN, ARCHER, ENCOUNTERS, BAMBOO_FEET,
                             GAPS, PLATFORMS, COVERS, CHECKPOINTS)
+import temple_balance as temple_cfg
 
 
 @dataclass
@@ -20,6 +21,7 @@ class Camera:
     x: float = 0.0
     y: float = cfg.CAMERA_Y
     offset: tuple = (0, 0)
+    world_width: int = cfg.BLOCK1_WIDTH
 
     @property
     def view(self):
@@ -33,7 +35,7 @@ class Camera:
         return rect.move(-round(self.x) + self.offset[0], -round(self.y) + self.offset[1])
 
     def follow(self, player, dt, immediate=False):
-        target = max(0, min(cfg.BLOCK1_WIDTH - cfg.INTERNAL_WIDTH,
+        target = max(0, min(self.world_width - cfg.INTERNAL_WIDTH,
                             player.rect.centerx - cfg.INTERNAL_WIDTH * .40))
         self.x = target if immediate else self.x + (target - self.x) * (1 - math.exp(-7 * dt))
 
@@ -78,7 +80,70 @@ class Bamboo:
             pygame.draw.rect(surface, (245, 205, 103), camera.rect(self.rect), 1)
 
 
+class Cart:
+    is_enemy = False
+
+    def __init__(self, assets, feet):
+        self.assets = assets
+        self.rect = pygame.Rect(feet[0] - 32, feet[1] - 48, 64, 48)
+        self.health = 1
+        self.break_age = 0.0
+
+    @property
+    def alive(self):
+        return self.health > 0
+
+    def receive_hit(self, damage, source_x, **kwargs):
+        if not self.alive:
+            return False
+        self.health = 0
+        self.assets.play("break")
+        return True
+
+    def draw(self, surface, camera, debug=False):
+        index = 0 if self.alive else 1
+        surface.blit(self.assets.image("prop.cart", index),
+                 camera.point((self.rect.left, self.rect.top)))
+        if debug and self.alive:
+            pygame.draw.rect(surface, (245, 205, 103), camera.rect(self.rect), 1)
+
+
+class StoneWall:
+    is_enemy = False
+
+    def __init__(self, assets, x):
+        self.assets = assets
+        self.rect = pygame.Rect(x, cfg.GROUND_Y - 128, 64, 128)
+        self.health = 2
+        self.break_age = 0.0
+
+    @property
+    def alive(self):
+        return self.health > 0
+
+    def receive_hit(self, damage, source_x, *, charged=False, **kwargs):
+        if not self.alive or not charged:
+            return False
+        self.health = max(0, self.health - damage)
+        if not self.alive:
+            self.assets.play("break")
+        return True
+
+    def draw(self, surface, camera, debug=False):
+        index = 0 if self.health == 2 else 1 if self.alive else 2
+        surface.blit(self.assets.image("prop.wall", index),
+                 camera.point((self.rect.left, self.rect.top)))
+        if debug and self.alive:
+            pygame.draw.rect(surface, (245, 205, 103), camera.rect(self.rect), 1)
+
+
 class Level:
+    next_level_available = True
+    area_name = "Bosque de bambú"
+    victory_title = "EL PASO ESTÁ LIBRE"
+    victory_subtitle = "El transporte va al mercado. Yun sigue tras Lian."
+    outro_text = "El transporte va al mercado. [R] Checkpoint · [Esc] Menú"
+
     def __init__(self, assets, progression=None):
         self.progression = progression if progression is not None else Progression()
         self.assets = assets
@@ -188,7 +253,10 @@ class Level:
                     squad_cooldowns=self.squad_cooldowns.copy())
 
     def all_solids(self):
-        return self.ground + self.platforms + self.covers + [b.rect for b in self.bamboos if b.alive]
+        return self.ground + self.platforms + self.covers + self.obstacle_solids()
+
+    def obstacle_solids(self):
+        return [b.rect for b in self.bamboos if b.alive]
 
     def projectile_solids(self):
         # Bambú recibe daño antes de la colisión; plataformas dejan pasar flechas y Chi.
@@ -199,9 +267,10 @@ class Level:
 
     def move_actor(self, actor, dx, dy):
         """Barrido por subpasos <= 4 px, con plataformas de un solo sentido."""
-        walls = self.ground + self.covers + [b.rect for b in self.bamboos if b.alive]
+        walls = self.ground + self.covers + self.obstacle_solids()
         # Límites laterales de esta entrega; el hueco del arroyo permanece abierto.
-        walls += [pygame.Rect(-32, -512, 32, 2048), pygame.Rect(cfg.BLOCK1_WIDTH, -512, 32, 2048)]
+        walls += [pygame.Rect(-32, -512, 32, 2048),
+                  pygame.Rect(self.camera.world_width, -512, 32, 2048)]
         for axis, amount in ((0, dx), (1, dy)):
             if amount == 0:
                 continue
@@ -658,3 +727,355 @@ class Level:
             if -8 < point[0] < 648:
                 leaf = self.leaf_images[0 if sway < -.35 else 2 if sway > .35 else 1]
                 surface.blit(leaf, leaf.get_rect(center=point))
+
+
+class TempleLevel(Level):
+    """Mercado de los Faroles: encuentros del bosque con obstáculos propios."""
+
+    supports_wall_charge = True
+    charge_duration = 1.2
+    next_level_available = False
+    area_name = "Mercado de los Faroles"
+    intro_message = temple_cfg.INTRO
+    victory_title = "EL MERCADO ESTÁ LIBRE"
+    victory_subtitle = "Los caballeros han caído. Yun puede seguir adelante."
+    outro_text = "Mercado liberado. [R] Checkpoint · [Esc] Menú"
+
+    def __init__(self, assets, progression=None):
+        self.progression = progression if progression is not None else Progression()
+        self.assets = assets
+        self.camera = Camera(world_width=temple_cfg.LEVEL["width"])
+        self.use_panorama = False
+        self.ground = [pygame.Rect(0, cfg.GROUND_Y, temple_cfg.LEVEL["width"], 64)]
+        self.platforms = [pygame.Rect(*rect) for rect in temple_cfg.PLATFORMS]
+        self.covers = []
+        self.checkpoint_feet = (72, cfg.GROUND_Y)
+        self.checkpoint_index = 0
+        self.checkpoint_trigger = pygame.Rect(56, 264, 32, 56)
+        self.finished = False
+        self.outro_skipped = False
+        self.time = 0.0
+        self.kills = 0
+        self.banner_title = temple_cfg.STAGES[0][2]
+        self.banner_age = 0.0
+        self.seen_headings = {self.banner_title}
+        self.hints = {}
+        self.tutorial_done = set()
+        self.tutorial_feedback = ""
+        self.tutorial_feedback_time = 0.0
+        self.tutorial_feedback_queue = []
+        self.checkpoint_burst_age = 10.0
+        self.message = temple_cfg.INTRO
+        self.message_time = temple_cfg.LEVEL["intro_seconds"]
+        self.intro_skipped = False
+        self.squad_cooldowns = {}
+        self.active_squad = None
+        self.restoration_age = -1.0
+        self.lantern_glow = pygame.Surface((64, 64), pygame.SRCALPHA)
+        for radius, alpha in ((28, 10), (22, 16), (16, 23), (10, 32)):
+            pygame.draw.circle(self.lantern_glow, (255, 177, 72, alpha), (32, 32), radius)
+        self._make_encounters()
+        self.checkpoint_state = self._snapshot()
+        rng = random.Random(217)
+        self.petals = [[rng.uniform(0, temple_cfg.LEVEL["width"]), rng.uniform(24, 330),
+                        rng.uniform(7, 18), rng.uniform(5, 14)] for _ in range(84)]
+        self.petal_image = assets.image("bg.temple.particle")
+
+    def _make_encounters(self):
+        self.carts = [Cart(self.assets, (x, cfg.GROUND_Y)) for x in temple_cfg.CART_FEET]
+        self.stone_walls = [StoneWall(self.assets, x) for x in temple_cfg.STONE_WALL_X]
+        self.bamboos = []
+        self.enemies = [BasicEnemy(self.assets, kind, feet, squad)
+                        for kind, feet, squad in temple_cfg.ENCOUNTERS]
+        for group in ("porton", "mercado_final_dos"):
+            for enemy in (e for e in self.enemies if e.squad == group and e.kind == "dragon_knight"):
+                enemy.cooldown = .45
+        for kind, actors in (("cart", self.carts), ("enemy", self.enemies),
+                             ("wall", self.stone_walls)):
+            for index, actor in enumerate(actors):
+                actor.material_emitter = f"{kind}.{index}"
+
+    def _snapshot(self):
+        def state(actor):
+            return copy.deepcopy({key: value for key, value in vars(actor).items()
+                                  if key != "assets"})
+        return dict(enemies=[state(e) for e in self.enemies],
+                    carts=[state(cart) for cart in self.carts],
+                    walls=[state(wall) for wall in self.stone_walls],
+                    squad_cooldowns=self.squad_cooldowns.copy(),
+                    tutorial=self.tutorial_done.copy(),
+                    checkpoint_index=self.checkpoint_index)
+
+    def all_solids(self):
+        return self.ground + self.platforms + self.covers + self.obstacle_solids()
+
+    def obstacle_solids(self):
+        return ([cart.rect for cart in self.carts if cart.alive]
+                + [wall.rect for wall in self.stone_walls if wall.alive])
+
+    def projectile_solids(self):
+        return self.ground + self.covers + self.obstacle_solids()
+
+    def damageable_targets(self):
+        return self.carts + self.enemies
+
+    def charge_target(self, player):
+        if player.health <= 0:
+            return None
+        for wall in self.stone_walls:
+            if not wall.alive or abs(wall.rect.centery - player.rect.centery) > 82:
+                continue
+            distance = (wall.rect.left - player.rect.right if player.facing > 0
+                        else player.rect.left - wall.rect.right)
+            if -2 <= distance <= 54:
+                return wall
+        return None
+
+    def release_charge(self, player, wall, charge):
+        if wall not in self.stone_walls or not wall.alive:
+            return False
+        if charge < self.charge_duration:
+            self.message = "La carga fue corta. Mantén J hasta llenar la barra."
+            self.message_time = 2.0
+            self.assets.play("empty")
+            return False
+        broken = wall.receive_hit(2, player.rect.centerx, charged=True)
+        if broken:
+            self.complete_tutorial("stone_wall")
+            self.message = "Muralla rota. Sigue avanzando."
+            self.message_time = 2.2
+        return broken
+
+    def claim_attack(self, enemy):
+        if enemy.squad is None:
+            return True
+        if self.squad_cooldowns.get(enemy.squad, 0) > 0:
+            return False
+        attacking = sum(e is not enemy and e.alive
+                        and e.state in ("prepare", "strike") for e in self.enemies)
+        if attacking >= COMMON["max_attackers"]:
+            return False
+        self.squad_cooldowns[enemy.squad] = COMMON["attack_stagger"]
+        return True
+
+    def release_attack(self, enemy):
+        if enemy.squad is not None:
+            self.squad_cooldowns[enemy.squad] = COMMON["squad_cooldown"]
+
+    def skip_intro(self):
+        if self.finished:
+            self.outro_skipped = True
+        if self.message == temple_cfg.INTRO:
+            self.message_time = 0.0
+            self.intro_skipped = True
+
+    def complete_tutorial(self, name):
+        if name in self.tutorial_done:
+            return
+        self.tutorial_done.add(name)
+        feedback = {"cart": "Carretilla rota", "stone_wall": "Muralla destruida"}
+        if name in feedback:
+            self.tutorial_feedback_queue.append(feedback[name])
+
+    def _update_guidance(self, dt, player):
+        x = player.rect.centerx
+        heading, _ = self.lesson(player)
+        if heading not in self.seen_headings:
+            self.seen_headings.add(heading)
+            self.banner_title, self.banner_age = heading, 0.0
+        if any(not cart.alive for cart in self.carts):
+            self.complete_tutorial("cart")
+        desired = {}
+        wall = next((wall for wall in self.stone_walls
+                     if wall.alive and abs(wall.rect.centerx - x) < 126), None)
+        cart = next((cart for cart in self.carts
+                     if cart.alive and abs(cart.rect.centerx - x) < 104), None)
+        if wall:
+            action = ("Cargando · suelta al llenar" if player.sword_charging
+                      else "Mantén J; suelta con la barra llena")
+            desired["stone_wall"] = ("J", action, (wall.rect.centerx, wall.rect.top - 10))
+        elif cart and "cart" not in self.tutorial_done:
+            desired["cart"] = ("J", "Un golpe para romperla", (cart.rect.centerx, cart.rect.top - 8))
+        enemies_alive = any(enemy.alive for enemy in self.enemies)
+        if not enemies_alive and x < temple_cfg.LEVEL["exit_x"] - 40:
+            desired["exit"] = ("A/D", "Cruza el mercado", (temple_cfg.LEVEL["exit_x"], 244))
+        elif enemies_alive and x > temple_cfg.LEVEL["exit_x"] - 180:
+            desired["exit"] = ("J", "Derrota a la escolta", (temple_cfg.LEVEL["exit_x"], 244))
+        if not desired and x < 330:
+            desired["move"] = ("A/D", "Avanza por el mercado", (x, player.rect.bottom - 64))
+        for name, (key, action, point) in desired.items():
+            hint = self.hints.get(name)
+            if hint is None:
+                self.hints[name] = TutorialHint(key, action, point)
+            else:
+                hint.key, hint.action, hint.point = key, action, point
+        for name, hint in list(self.hints.items()):
+            hint.alpha = max(0, min(1, hint.alpha + dt * (4 if name in desired else -4)))
+            if hint.alpha == 0 and name not in desired:
+                del self.hints[name]
+
+    def update(self, dt, player, combat):
+        self.time += dt
+        self.squad_cooldowns = {key: max(0, value-dt)
+                                for key, value in self.squad_cooldowns.items()}
+        self.banner_age += dt
+        self.checkpoint_burst_age += dt
+        self.message_time = max(0, self.message_time-dt)
+        self.tutorial_feedback_time = max(0, self.tutorial_feedback_time-dt)
+        if not self.tutorial_feedback_time and self.tutorial_feedback_queue:
+            self.tutorial_feedback = self.tutorial_feedback_queue.pop(0)
+            self.tutorial_feedback_time = 2.0
+        self.camera.follow(player, dt)
+        for cart in self.carts:
+            if not cart.alive:
+                cart.break_age += dt
+        for wall in self.stone_walls:
+            if not wall.alive:
+                wall.break_age += dt
+        troops = [enemy for enemy in self.enemies if enemy.alive]
+        nearest = min(troops, key=lambda e: abs(e.rect.centerx-player.rect.centerx), default=None)
+        self.active_squad = nearest.squad if nearest else None
+        for enemy in self.enemies:
+            enemy.update(dt, self, player, combat)
+        self.kills = sum(not enemy.alive for enemy in self.enemies)
+        for index, checkpoint_x in enumerate(temple_cfg.CHECKPOINTS, 1):
+            trigger = pygame.Rect(checkpoint_x-16, 264, 32, 56)
+            if not (player.health > 0 and self.checkpoint_index < index and player.on_ground
+                    and trigger.colliderect(player.rect)):
+                continue
+            self.checkpoint_index = index
+            self.checkpoint_trigger = trigger
+            self.checkpoint_feet = (checkpoint_x, cfg.GROUND_Y)
+            self.checkpoint_burst_age = 0.0
+            player.health = player.max_health
+            player.chi = cfg.CHI_MAX
+            self.assets.play("checkpoint")
+            self.message = "El farol guarda tu avance. Vida y Chi restaurados."
+            self.message_time = 3.5
+            self.checkpoint_state = self._snapshot()
+        if player.health > 0 and not troops:
+            if self.restoration_age < 0:
+                self.restoration_age = 0.0
+                self.message = "La salida está abierta. Cruza el mercado."
+                self.message_time = 3.0
+                combat.projectiles.clear()
+                combat.burst((temple_cfg.LEVEL["exit_x"], 270), "restore", 48)
+                self.assets.play("restore")
+            self.restoration_age += dt
+            if (player.rect.centerx >= temple_cfg.LEVEL["exit_x"]-24
+                    and self.restoration_age >= temple_cfg.LEVEL["exit_delay"]):
+                self.finished = True
+        if player.health > 0:
+            self._update_guidance(dt, player)
+
+    def restart(self, player, combat):
+        snapshot = self.checkpoint_state
+        self._make_encounters()
+        for name, key in (("enemies", "enemies"), ("carts", "carts"),
+                          ("stone_walls", "walls")):
+            for actor, state in zip(getattr(self, name), snapshot[key]):
+                actor.__dict__.update(copy.deepcopy(state))
+        self.squad_cooldowns = snapshot["squad_cooldowns"].copy()
+        self.tutorial_done = snapshot["tutorial"].copy()
+        self.checkpoint_index = snapshot["checkpoint_index"]
+        max_health = player.max_health
+        player.progression = self.progression
+        player.restore(self.checkpoint_feet)
+        player.max_health = max_health
+        player.health = max_health
+        player.chi = cfg.CHI_MAX
+        combat.reset()
+        self.finished = False
+        self.outro_skipped = False
+        self.restoration_age = -1.0
+        self.message = ("El farol recuerda tu camino." if self.checkpoint_index
+                        else temple_cfg.INTRO)
+        self.message_time = 3.0 if self.checkpoint_index else temple_cfg.LEVEL["intro_seconds"]
+        self.intro_skipped = False
+        self.tutorial_feedback_time = 0.0
+        self.tutorial_feedback_queue.clear()
+        self.camera.follow(player, 0, immediate=True)
+        self.kills = sum(not enemy.alive for enemy in self.enemies)
+        self.hints.clear()
+        self.checkpoint_burst_age = 10.0
+        self.banner_title = self.lesson(player)[0]
+        self.banner_age = 0.0
+        self.seen_headings.add(self.banner_title)
+
+    def lesson(self, player):
+        x = player.rect.centerx
+        for left, right, title in temple_cfg.STAGES:
+            if left <= x < right:
+                return title, "Rompe las carretillas y carga J para derribar las murallas."
+        return temple_cfg.STAGES[-1][2], "Derrota a la escolta y cruza el mercado."
+
+    def draw_background(self, surface):
+        for layer, factor in (("sky", 0), ("far", .16), ("mid", .44)):
+            image = self.assets.image(f"bg.temple.{layer}")
+            width = image.get_width()
+            offset = round(self.camera.x*factor) % width
+            x = -offset
+            while x < surface.get_width():
+                surface.blit(image, (x, 0))
+                x += width
+
+    def draw_world(self, surface, debug=False):
+        real_tiles = self.assets.is_real("tiles.temple")
+        visible = self.camera.view
+        for solid in self.ground + self.platforms:
+            if not visible.colliderect(solid):
+                continue
+            is_platform = solid in self.platforms
+            for y in range(solid.top, solid.bottom, 16):
+                for x in range(max(solid.left, int(self.camera.x)//16*16),
+                               min(solid.right, int(self.camera.x)+cfg.INTERNAL_WIDTH+16), 16):
+                    top = y == solid.top
+                    if real_tiles:
+                        index = (4 + ((x//16+y//16) % 4)) if is_platform else (
+                            2 if top and x == solid.left else
+                            3 if top and x+16 == solid.right else
+                            0 if top else 1 + ((x//16+y//16) % 6))
+                        surface.blit(self.assets.image("tiles.temple", index),
+                                     self.camera.point((x, y)))
+                    else:
+                        pygame.draw.rect(surface, (112, 83, 67) if top else (78, 66, 64),
+                                         self.camera.rect(pygame.Rect(x, y, 16, 16)))
+        for x in (80, *temple_cfg.CHECKPOINTS):
+            active = x == 80 or x <= self.checkpoint_feet[0]
+            self._draw_checkpoint(surface, (x, cfg.GROUND_Y), active,
+                                  x == self.checkpoint_feet[0] and x != 80)
+        for cart in self.carts:
+            if visible.inflate(100, 80).colliderect(cart.rect):
+                cart.draw(surface, self.camera, debug)
+        for wall in self.stone_walls:
+            if visible.inflate(100, 80).colliderect(wall.rect):
+                wall.draw(surface, self.camera, debug)
+        for enemy in self.enemies:
+            if visible.inflate(160, 100).colliderect(enemy.rect):
+                enemy.draw(surface, self.camera, debug)
+        x, y = self.camera.point((temple_cfg.LEVEL["exit_x"], cfg.GROUND_Y))
+        unlocked = not any(enemy.alive for enemy in self.enemies)
+        color = cfg.COLORS["jade"] if unlocked else cfg.COLORS["red"]
+        pygame.draw.rect(surface, (47, 42, 48), (x-28, y-105, 56, 105))
+        pygame.draw.rect(surface, (135, 46, 44), (x-39, y-109, 78, 9))
+        pygame.draw.line(surface, color, (x-18, y-89), (x+18, y-89), 3)
+        pygame.draw.polygon(surface, color, ((x+18, y-89), (x+8, y-96), (x+8, y-82)))
+        if debug:
+            for solid in self.ground:
+                pygame.draw.rect(surface, (106, 222, 158), self.camera.rect(solid), 1)
+            for platform in self.platforms:
+                pygame.draw.rect(surface, (103, 196, 241), self.camera.rect(platform), 1)
+            pygame.draw.rect(surface, (209, 141, 248), self.camera.rect(self.checkpoint_trigger), 1)
+
+    def draw_foreground(self, surface):
+        image = self.assets.image("bg.temple.foreground")
+        offset = round(self.camera.x*1.08) % image.get_width()
+        x = -offset
+        while x < surface.get_width():
+            surface.blit(image, (x, 0))
+            x += image.get_width()
+        for index, petal in enumerate(self.petals):
+            px = petal[0] - self.camera.x*.92
+            py = petal[1] + math.sin(self.time*1.4+index)*5
+            if -8 < px < surface.get_width()+8:
+                surface.blit(self.petal_image, (round(px), round(py)))

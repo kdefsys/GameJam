@@ -203,7 +203,9 @@ class UI:
             mode, actions = "help", [("VOLVER  [Esc / H]", "back")]
         elif level.finished and not level.outro_skipped:
             mode = "victory"
-            actions = [("SEGUIR EL CAMINO  [Enter]", "skip_outro"), ("CÓMO JUGAR", "help"),
+            next_level = getattr(level, "next_level_available", False)
+            actions = [(("IR AL MERCADO  [Enter]" if next_level else "FINALIZAR  [Enter]"),
+                        "next_level" if next_level else "skip_outro"), ("CÓMO JUGAR", "help"),
                        ("REINICIAR  [R]", "restart"), ("SALIR", "quit")]
         elif player.health <= 0:
             mode = "defeat"
@@ -279,21 +281,24 @@ class UI:
         if player.empty_chi_time > 0 or player.chi < player.progression.chi_cost:
             self.text(surface, "SIN CHI · USA ESPADA", (12, 43), cfg.COLORS["red"], self.tiny)
         self.panel(surface, (403, 10, 227, 43), 220)
-        self.text(surface, "Bosque de bambú", (414, 16), self.PAPER, self.normal)
+        self.text(surface, getattr(level, "area_name", "Bosque de bambú"),
+                  (414, 16), self.PAPER, self.normal)
         self.text(surface, f"{level.kills}/{len(level.enemies)}", (594, 16), self.JADE)
         self.text(surface, "SOLDADOS DERROTADOS", (414, 36), font=self.tiny)
         if level.message_time > 0 and not level.finished:
             self.draw_message(surface, level)
         else:
             self.draw_banner(surface, level)
-        guardian = level.guardian
-        if guardian.alive and guardian.alerted and level.camera.view.colliderect(guardian.rect):
+        guardian = getattr(level, "guardian", None)
+        if guardian and guardian.alive and guardian.alerted and level.camera.view.colliderect(guardian.rect):
             self.panel(surface, (176, 10, 208, 43))
             self.text(surface, f"CAPITÁN DEL PASO · {guardian.phase}/2", (280, 23), self.PAPER, self.small, True)
             pygame.draw.rect(surface, (49, 39, 34), self.rect((184, 38, 192, 6)))
             pygame.draw.rect(surface, cfg.COLORS["red"], self.rect((184, 38, 192*guardian.health/guardian.max_health, 6)))
         if player.health > 0 and not level.finished and not self.menu:
             self.draw_hints(surface, level)
+            if player.sword_charging:
+                self.draw_charge_bar(surface, player)
             if level.tutorial_feedback_time > 0:
                 self.text(surface, "✓ "+level.tutorial_feedback, (320, 309), self.JADE, self.small, True)
         if debug:
@@ -303,7 +308,9 @@ class UI:
             self.text(surface, "Rojo: ataque · Naranja: proyectil / enemigo", (22, 170))
             self.text(surface, "F2 Sacudida: "+("SÍ" if shake_enabled else "NO"), (22, 187), self.JADE)
         if level.finished and level.outro_skipped and not paused and not help_open:
-            self.text(surface, "El transporte va al mercado. [R] Checkpoint · [Esc] Menú", (320, 135), self.PAPER, center=True)
+            self.text(surface, getattr(level, "outro_text",
+                                       "El transporte va al mercado. [R] Checkpoint · [Esc] Menú"),
+                      (320, 135), self.PAPER, center=True)
         if self.menu:
             self.overlay(surface, player, level, paused, shake_enabled)
 
@@ -382,13 +389,25 @@ class UI:
     def draw_message(self, surface, level):
         # Franja alta fuera de la silueta del personaje; no captura controles.
         lines = self.wrap(level.message, 452)
-        height = 16+len(lines)*15+(14 if level.message == INTRO else 0)
+        intro = level.message in (INTRO, getattr(level, "intro_message", None))
+        height = 16+len(lines)*15+(14 if intro else 0)
         self.panel(surface, (142, 76, 488, height), 220, "paper")
         for index, line in enumerate(lines):
             self.text(surface, line, (386, 91+index*15), self.PAPER, center=True)
-        if level.message == INTRO:
+        if intro:
             self.text(surface, "[Enter] Omitir · [H / F3] Guía · Puedes moverte", (386, 91+len(lines)*15),
                       self.JADE, self.tiny, True)
+
+    def draw_charge_bar(self, surface, player):
+        progress = min(1.0, player.sword_charge/player.sword_charge_duration)
+        self.panel(surface, (210, 52, 220, 42), 245, "jade")
+        self.text(surface, "CARGA DE MURALLA", (320, 60), self.PAPER, self.tiny, True)
+        pygame.draw.rect(surface, (35, 40, 37), self.rect((220, 75, 200, 8)))
+        if progress:
+            pygame.draw.rect(surface, self.JADE, self.rect((220, 75, 200*progress, 8)))
+        self.text(surface, "SUELTA J" if progress >= 1 else "MANTÉN J",
+                  (320, 89), self.JADE if progress >= 1 else self.PAPER,
+                  self.tiny, True)
 
     def draw_banner(self, surface, level):
         age = level.banner_age
@@ -433,19 +452,26 @@ class UI:
             return
         if self.menu == "victory":
             self.panel(surface, (100, 32, 440, 285), 253, "jade")
-            self.text(surface, "EL PASO ESTÁ LIBRE", (320, 59), self.PAPER, self.title, True)
-            self.text(surface, "El transporte va al mercado. Yun sigue tras Lian.", (320, 85), center=True)
-            self.icon(surface, "ui.forest_outro", (192, 104))
+            self.text(surface, getattr(level, "victory_title", "EL PASO ESTÁ LIBRE"),
+                      (320, 59), self.PAPER, self.title, True)
+            self.text(surface, getattr(level, "victory_subtitle",
+                                       "El transporte va al mercado. Yun sigue tras Lian."),
+                      (320, 85), center=True)
+            if getattr(level, "next_level_available", False):
+                self.icon(surface, "ui.forest_outro", (192, 104))
             for x in (126, 490):
                 self.icon(surface, "ui.talisman_rabbit", (x, 62))
         elif self.menu == "defeat":
             self.panel(surface, (130, 73, 380, 209), 253, "loss")
             self.icon(surface, "ui.health_empty", (302, 82), (36, 36))
-            self.text(surface, "EL BOSQUE TE ESPERA", (320, 130), cfg.COLORS["red"], self.banner_font, True)
+            title = ("EL MERCADO TE ESPERA" if getattr(level, "supports_wall_charge", False)
+                     else "EL BOSQUE TE ESPERA")
+            self.text(surface, title, (320, 130), cfg.COLORS["red"], self.banner_font, True)
             self.text(surface, "El farol guarda tu último paso. Vuelve con vida y Chi.", (320, 151), font=self.tiny, center=True)
         else:
             self.panel(surface, (135, 79, 370, 262), 253)
-            self.text(surface, "PAUSA · BOSQUE DE BAMBÚ", (320, 108), self.PAPER, self.banner_font, True)
+            self.text(surface, "PAUSA · " + getattr(level, "area_name", "BOSQUE DE BAMBÚ").upper(),
+                      (320, 108), self.PAPER, self.banner_font, True)
             self.text(surface, "El camino puede esperar.", (320, 137), self.JADE, center=True)
             self.text(surface, "F1 Debug · F2 Sacudida: "+("SÍ" if shake_enabled else "NO"),
                       (320, 323), font=self.tiny, center=True)
@@ -455,12 +481,18 @@ class UI:
         self.panel(surface, (16, 12, 608, 338), 255, "paper")
         self.icon(surface, "ui.talisman_rabbit", (34, 26), (30, 30))
         self.text(surface, "EL CUADERNO DEL CAMINANTE", (330, 35), self.PAPER, self.banner_font, True)
-        self.text(surface, "Practica a tu ritmo. El bosque está en pausa.", (320, 59), self.JADE, center=True)
+        area = getattr(level, "area_name", "Bosque de bambú")
+        self.text(surface, f"Practica a tu ritmo. {area} está en pausa.",
+                  (320, 59), self.JADE, center=True)
         cards = [
             ("A / D", "Moverse", "Busca apoyo firme antes de saltar.", "yun.run", "move"),
             ("ESPACIO / W", "Salto variable", "Mantén para subir más; suelta para un salto corto.", "yun.jump", "jump"),
             ("SHIFT", "Impulso del Conejo", "Recarga de 4 s. Un uso aéreo por aterrizaje. I permite mejorarlo.", "ui.talisman_rabbit", "dash"),
-            ("J", "Espada · combo de 3", "Encadena tres pulsaciones. Recupera Chi; el tercer golpe rompe escudos.", "fx.sword", "bamboo"),
+            ("J", "Espada · combo de 3", (
+                "Carretilla: un golpe. Muralla: mantén J y suelta al llenar la barra."
+                if getattr(level, "supports_wall_charge", False)
+                else "Encadena tres pulsaciones. Recupera Chi; el tercer golpe rompe escudos."),
+             "fx.sword", "bamboo"),
             ("K", "Proyectil de Chi", "Consume Chi. Usa la espada para recuperarlo.", "projectile.chi", "chi"),
             ("J", "Devolver flechas", "Golpea justo al llegar la flecha: la devuelves y ganas Chi.", "projectile.arrow", "reflect"),
             ("R", "Checkpoint / reinicio", "El farol guarda el progreso. R restaura vida y Chi en el checkpoint.", "prop.checkpoint", None),

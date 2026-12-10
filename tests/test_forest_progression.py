@@ -133,7 +133,8 @@ class ForestProgressionTests(unittest.TestCase):
                 boss.update(cfg.FIXED_DT, game.level, game.player, game.combat)
             self.assertEqual(len(game.combat.projectiles), count)
 
-    def test_outro_is_skippable_and_cannot_skip_captain(self):
+    def test_outro_advances_to_temple_and_cannot_skip_captain(self):
+        from levels import TempleLevel
         game = self.game
         game.player.teleport((LEVEL["exit_x"], 320))
         game.level.update(2, game.player, game.combat)
@@ -142,7 +143,9 @@ class ForestProgressionTests(unittest.TestCase):
         game.level.update(2, game.player, game.combat)
         self.assertTrue(game.level.finished)
         game.handle_events([pygame.event.Event(pygame.KEYDOWN, key=pygame.K_RETURN)])
-        self.assertTrue(game.level.outro_skipped)
+        self.assertIsInstance(game.level, TempleLevel)
+        self.assertFalse(game.level.finished)
+        self.assertEqual(game.player.rect.midbottom, (72, 320))
         game.draw()
 
 

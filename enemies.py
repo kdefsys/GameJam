@@ -1,21 +1,25 @@
-"""Enemigos básicos del Bloque 1; comparten el contrato gráfico del blueprint."""
+"""Enemigos comunes y guardián; la física no depende del dibujo."""
 import pygame
 
 import settings as cfg
 from forest_balance import COMMON, SOLDIER, ARCHER, CAPTAIN, LEVEL
+from temple_balance import DRAGON_KNIGHT
 
 
 class BasicEnemy:
     is_enemy = True
 
-    def __init__(self, assets, kind, feet, squad=None):
+    def __init__(self, assets, kind, feet, squad=None, profile=None):
         self.assets, self.kind = assets, kind
-        width, height = {"lancer": (20, 34), "archer": (18, 34), "shield_guard": (24, 38)}[kind]
+        width, height = {"lancer": (20, 34), "archer": (18, 34),
+                         "shield_guard": (24, 38), "dragon_knight": (24, 38)}[kind]
         self.rect = pygame.Rect(0, 0, width, height)
         self.rect.midbottom = feet
         self.position = pygame.Vector2(self.rect.topleft)
         self.velocity = pygame.Vector2()
-        self.health = COMMON["health"][kind]
+        if profile is None and kind == "dragon_knight":
+            profile = DRAGON_KNIGHT
+        self.health = profile["health"] if profile else COMMON["health"][kind]
         self.max_health = self.health
         self.facing = -1
         self.on_ground = False
@@ -32,7 +36,8 @@ class BasicEnemy:
         self.cooldown = 0.0
         self.role = "pressure"
         self.aim = pygame.Vector2(-1, 0)
-        self.ai = ARCHER if kind == "archer" else SOLDIER
+        self.ai = profile or (ARCHER if kind == "archer" else SOLDIER)
+        self.attack_damage = profile.get("damage", COMMON["damage"]) if profile else COMMON["damage"]
 
     @property
     def alive(self):
@@ -137,7 +142,7 @@ class BasicEnemy:
             x = self.rect.right - 2 if self.facing > 0 else self.rect.left - reach + 2
             self.attack_rect = pygame.Rect(x, self.rect.bottom - 28, reach, 22)
             if not self.hit_player and self.attack_rect.colliderect(player.rect):
-                combat.damage_player(player, COMMON["damage"], self.rect.centerx)
+                combat.damage_player(player, self.attack_damage, self.rect.centerx)
                 self.hit_player = True
             if self.timer >= COMMON["strike"]:
                 self.enter("recover")
@@ -253,7 +258,8 @@ class BasicEnemy:
             # Mostrar todo el alcance físico evita golpes fuera de la señal visible.
             y = self.rect.bottom - (20 if self.state == "strike" else 3)
             origin = (self.rect.centerx, y)
-            end = (self.rect.centerx + self.facing * (self.rect.width // 2 - 2 + SOLDIER["reach"]), y)
+            reach = self.ai.get("reach", SOLDIER["reach"])
+            end = (self.rect.centerx + self.facing * (self.rect.width // 2 - 2 + reach), y)
             pygame.draw.line(surface, cfg.COLORS["ink"], camera.point(origin), camera.point(end), 4)
             pygame.draw.line(surface, cfg.COLORS["red"] if self.state == "prepare" else cfg.COLORS["gold"],
                              camera.point(origin), camera.point(end), 1 if self.state == "prepare" else 2)

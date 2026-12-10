@@ -9,7 +9,7 @@ import pygame
 import settings as cfg
 from assets_loader import AssetLoader, CATALOG
 from combat import Combat
-from levels import Level
+from levels import Level, TempleLevel
 from player import Player
 from ui import UI
 from progression import Progression
@@ -22,7 +22,7 @@ class Game:
             os.environ["SDL_AUDIODRIVER"] = "dummy"
         pygame.mixer.pre_init(44100, -16, 2, 512)
         pygame.init()
-        pygame.display.set_caption("Yun: Los Cuatro Talismanes · Bosque de bambú")
+        pygame.display.set_caption("Yun: Los Cuatro Talismanes · Bosque y Mercado")
         self.fullscreen = fullscreen
         desktop = pygame.display.get_desktop_sizes()[0]
         factor = max(1, min(desktop[0] // cfg.INTERNAL_WIDTH,
@@ -116,6 +116,19 @@ class Game:
             self.menu_selection = 0
             self.pending.clear()
             self.held_keys.clear()
+        elif action == "next_level":
+            self.level = TempleLevel(self.assets, self.progression)
+            self.player.progression = self.progression
+            max_health = self.player.max_health
+            self.player.restore((72, cfg.GROUND_Y))
+            self.player.max_health = max_health
+            self.player.health = max_health
+            self.player.chi = cfg.CHI_MAX
+            self.combat.reset()
+            self.paused = False
+            self.help_open = False
+            self.inventory_open = False
+            self.held_keys.clear()
         elif action == "restart":
             self.restart()
         elif action == "resume":
@@ -205,6 +218,8 @@ class Game:
                             self.pending.add(key_actions[event.key])
             elif event.type == pygame.KEYUP:
                 self.held_keys.discard(event.key)
+                if event.key == pygame.K_j:
+                    self.pending.add("sword_release")
             elif event.type == pygame.MOUSEMOTION:
                 self.ui.hover((event.pos[0] - self.offset[0], event.pos[1] - self.offset[1]))
                 if self.menu:
@@ -241,7 +256,8 @@ class Game:
             return
         held = {"left": pygame.K_a in self.held_keys, "right": pygame.K_d in self.held_keys,
                 "jump": bool({pygame.K_w, pygame.K_SPACE} & self.held_keys),
-                "chi": pygame.K_k in self.held_keys}
+                "chi": pygame.K_k in self.held_keys,
+                "sword": pygame.K_j in self.held_keys}
         pressed = self.pending.copy()
         self.pending.clear()
         if "skip_intro" in pressed:

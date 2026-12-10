@@ -31,6 +31,10 @@ class Player:
         self.combo = -1
         self.attack_time = 0.0
         self.sword_buffer = 0.0
+        self.sword_charging = False
+        self.sword_charge = 0.0
+        self.sword_charge_duration = 1.2
+        self.charge_target = None
         self.attack_hits = set()
         self.shot_cooldown = 0.0
         self.cast_time = 0.0
@@ -98,7 +102,26 @@ class Player:
         if "jump" in pressed:
             self.jump_buffer = cfg.JUMP_BUFFER
         if "sword" in pressed:
-            self.sword_buffer = cfg.SWORD_BUFFER
+            target = world.charge_target(self) if getattr(world, "supports_wall_charge", False) else None
+            if target is not None and self.combo < 0 and self.dash_time <= 0:
+                self.sword_charging = True
+                self.sword_charge = 0.0
+                self.charge_target = target
+                self.sword_buffer = 0.0
+            else:
+                self.sword_buffer = cfg.SWORD_BUFFER
+        if self.sword_charging:
+            if held.get("sword", False):
+                self.sword_charge = min(self.sword_charge_duration, self.sword_charge + dt)
+            elif "sword_release" in pressed:
+                world.release_charge(self, self.charge_target, self.sword_charge)
+                self.sword_charging = False
+                self.sword_charge = 0.0
+                self.charge_target = None
+            else:
+                self.sword_charging = False
+                self.sword_charge = 0.0
+                self.charge_target = None
 
         if self.combo >= 0:
             self.attack_time += dt
@@ -108,12 +131,18 @@ class Player:
                     self.start_sword(next_combo)
                 else:
                     self.combo = -1
-        if self.sword_buffer > 0 and self.combo < 0 and self.dash_time <= 0 and self.hurt_time <= 0:
+        if (self.sword_buffer > 0 and self.combo < 0 and self.dash_time <= 0
+                and self.hurt_time <= 0 and not self.sword_charging):
             self.start_sword()
 
-        can_cancel = self.combo < 0 or self.attack_time >= cfg.SWORD_DURATION[self.combo] * cfg.SWORD_ACTIVE[1]
+        can_cancel = (self.combo < 0 or
+                      self.attack_time >= cfg.SWORD_DURATION[self.combo] * cfg.SWORD_ACTIVE[1])
         horizontal = int(held.get("right", False)) - int(held.get("left", False))
-        if "dash" in pressed and self.dash_cooldown <= 0 and can_cancel and self.hurt_time <= 0:
+        if self.sword_charging:
+            horizontal = 0
+            self.velocity.x = 0
+        if ("dash" in pressed and self.dash_cooldown <= 0 and can_cancel
+                and self.hurt_time <= 0 and not self.sword_charging):
             if self.on_ground or not self.air_dash_used:
                 if horizontal:
                     self.facing = horizontal
@@ -140,7 +169,8 @@ class Player:
                 self.velocity.x = horizontal * cfg.RUN_SPEED
             if horizontal and self.combo < 0 and self.hurt_time <= 0:
                 self.facing = horizontal
-            if self.jump_buffer > 0 and self.coyote > 0 and self.hurt_time <= 0:
+            if (self.jump_buffer > 0 and self.coyote > 0 and self.hurt_time <= 0
+                    and not self.sword_charging):
                 self.velocity.y = cfg.JUMP_VELOCITY
                 self.jumps += 1
                 self.jump_buffer = self.coyote = 0
@@ -163,7 +193,8 @@ class Player:
             self.air_dash_used = False
             if world.is_safe_ground(self):
                 self.safe_feet = self.rect.midbottom
-        if held.get("chi") and self.combo < 0 and self.dash_time <= 0 and self.hurt_time <= 0:
+        if (held.get("chi") and self.combo < 0 and self.dash_time <= 0
+                and self.hurt_time <= 0 and not self.sword_charging):
             if self.shot_cooldown <= 0 and self.chi >= self.progression.chi_cost:
                 self.chi -= self.progression.chi_cost
                 self.chi_wait = cfg.CHI_REGEN_DELAY
@@ -191,6 +222,9 @@ class Player:
         self.hurt_time = .18
         self.combo = -1
         self.dash_time = 0
+        self.sword_charging = False
+        self.sword_charge = 0.0
+        self.charge_target = None
         self.velocity.x = -110 if source_x >= self.rect.centerx else 110
         self.velocity.y = -100
         return True

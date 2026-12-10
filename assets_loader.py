@@ -83,6 +83,8 @@ for _name, _body in (("lancer", (22, 22, 20, 34)), ("archer", (23, 22, 18, 34)),
                      ("shield_guard", (20, 18, 24, 38))):
     _register(f"enemy.{_name}", f"sprites/enemies/{_name}.png", (64, 64), 8,
               rows=5, animations=_enemy_anims, anchor=(32, 56), body=_body)
+_register("enemy.dragon_knight", "sprites/enemies/dragon_knight.png", (64, 64), 8,
+          rows=5, animations=_enemy_anims, anchor=(32, 56), body=(20, 18, 24, 38))
 
 _master_anims = (("idle", 0, 6), ("move", 1, 8), ("attack", 2, 12),
                  ("hurt", 3, 2), ("channel", 4, 8))
@@ -98,6 +100,7 @@ _register("boss.tiger", "sprites/bosses/spirit_tiger.png", TIGER_FRAME, 12, rows
 
 for _key, _path, _size, _count, _anchor, _body in (
     ("prop.bamboo", "props/bamboo", (32, 96), 4, (16, 96), (10, 8, 12, 88)),
+    ("prop.cart", "props/cart", (64, 48), 2, (32, 48), (4, 18, 56, 28)),
     ("prop.wall", "props/cracked_wall", (64, 128), 3, (32, 128), (0, 0, 64, 128)),
     ("prop.checkpoint", "props/checkpoint", (48, 64), 6, (24, 64), None),
     ("prop.talismans", "props/talisman_pickups", (24, 24), 4, (12, 12), None),
@@ -341,6 +344,20 @@ class AssetLoader:
                 for y in range(top + 12, h, 17):
                     pygame.draw.line(surface, (172, 186, 114), (x, y), (x + 4, y))
                     pygame.draw.polygon(surface, (70, 115, 65), [(x, y), (x - 7, y - 6), (x - 2, y - 5)])
+        elif key == "prop.cart":
+            if index == 0:
+                pygame.draw.line(surface, (40, 31, 28), (10, 17), (56, 17), 4)
+                pygame.draw.rect(surface, (107, 62, 38), (11, 19, 42, 17))
+                pygame.draw.rect(surface, (191, 130, 65), (13, 20, 38, 4))
+                pygame.draw.circle(surface, (43, 36, 34), (19, 40), 6)
+                pygame.draw.circle(surface, (43, 36, 34), (46, 40), 6)
+                pygame.draw.circle(surface, (185, 143, 82), (19, 40), 2)
+                pygame.draw.circle(surface, (185, 143, 82), (46, 40), 2)
+            else:
+                pygame.draw.line(surface, (75, 43, 33), (9, 36), (49, 26), 4)
+                pygame.draw.line(surface, (143, 91, 48), (15, 20), (49, 35), 4)
+                pygame.draw.circle(surface, (43, 36, 34), (16, 40), 5)
+                pygame.draw.circle(surface, (43, 36, 34), (47, 39), 5)
         elif key == "prop.wall":
             surface.fill((91, 97, 99))
             for y in range(0, h, 16):
