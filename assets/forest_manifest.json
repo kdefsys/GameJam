@@ -30,32 +30,82 @@
         256,
         256
       ],
-      "sha256": "e628e5695c946ca29a82cd6259b4ccd61984aba3227fec723ee81d7e065c6aa0",
-      "placeholder": false
+      "sha256": "fed9ed971263da9a36b95797d7d44c336c23d2d479b8a77c6ae6e7d2bba1db10",
+      "placeholder": false,
+      "art_source": "artifacts\\yun-art-production\\raw\\forest_tiles.png",
+      "art_pipeline": "tools/prepare_generated_art.py"
     },
     "sprites/props/forest_cover.png": {
       "size": [
         32,
         48
       ],
-      "sha256": "059ac3ef5da8d6679278a841f04e1c72c4f43bd8d2f726951a3cbb254c097519",
-      "placeholder": false
+      "sha256": "7a4c456eaf5aad6e0cc1e352fd237d4edb5f966b797c56505a7f6025bcdd8796",
+      "placeholder": false,
+      "art_source": "artifacts\\yun-art-production\\raw\\forest_cover.png",
+      "art_pipeline": "tools/prepare_generated_art.py"
     },
     "sprites/props/forest_story.png": {
       "size": [
         384,
         48
       ],
-      "sha256": "6d9b9fc6f0bf6b3fe290601c1d7d0ab141e043f7d3e03efb67b85be30fd8962b",
-      "placeholder": false
+      "sha256": "bdfe36442a49b8a7d6229b90ed4c18dad961ac4c955970335beb25afa83e9fa7",
+      "placeholder": false,
+      "art_source": "artifacts\\yun-art-production\\raw\\forest_story.png",
+      "art_pipeline": "tools/prepare_generated_art.py",
+      "frame_bounds": [
+        {
+          "row": 0,
+          "column": 0,
+          "bounds": [
+            4,
+            19,
+            60,
+            46
+          ]
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "bounds": [
+            12,
+            22,
+            43,
+            46
+          ]
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "bounds": [
+            14,
+            14,
+            44,
+            46
+          ]
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "bounds": [
+            1,
+            6,
+            92,
+            47
+          ]
+        }
+      ]
     },
     "ui/forest_outro.png": {
       "size": [
         256,
         64
       ],
-      "sha256": "067edc99ef35b2a879f99061bb0550fb1abc342bf0befc5e0417eec72c92421f",
-      "placeholder": false
+      "sha256": "74e42b74bf2fb6b7779966a2bd08ee4b6165b56ef626d480088254a34764c9e0",
+      "placeholder": false,
+      "art_source": "artifacts\\yun-art-production\\raw\\forest_outro.png",
+      "art_pipeline": "tools/prepare_generated_art.py"
     },
     "audio/music/forest_ambience.wav": {
       "seconds": 12,

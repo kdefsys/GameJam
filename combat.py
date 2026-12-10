@@ -88,10 +88,11 @@ class Combat:
         self.assets.play("chi")
 
     def spawn_arrow(self, enemy):
-        origin = (enemy.rect.centerx + enemy.facing * 15, enemy.rect.bottom - COMMON["aim_height"])
+        common = getattr(enemy, "common", COMMON)
+        origin = (enemy.rect.centerx + enemy.facing * 15, enemy.rect.bottom - common["aim_height"])
         direction = getattr(enemy, "aim", pygame.Vector2(enemy.facing, 0))
         self.projectiles.append(Projectile(pygame.Vector2(origin),
-            direction * COMMON["arrow_speed"], "enemy", COMMON["damage"], "arrow", COMMON["arrow_lifetime"]))
+            direction * common["arrow_speed"], "enemy", common["damage"], "arrow", common["arrow_lifetime"]))
 
     def burst(self, position, kind="hit", count=10):
         color = {"hit": (255, 220, 132), "reflect": (120, 255, 231),
@@ -112,7 +113,10 @@ class Combat:
 
     def hit_effect(self, position, kind="hit", *, finisher=False):
         self.sparks.append(Spark(tuple(position), kind=kind))
-        self.burst(position, kind, 16 if finisher else 8)
+        # El PNG ya incluye la dispersión del impacto; conservar partículas solo
+        # como fallback y para los eventos con otro lenguaje visual.
+        if kind != "hit" or not self.assets.is_real("fx.hit"):
+            self.burst(position, kind, 16 if finisher else 8)
         self.assets.play(kind)
         if kind == "hit":
             self.freeze(cfg.FINISHER_HITSTOP if finisher else cfg.HITSTOP, 2 if finisher else 0)

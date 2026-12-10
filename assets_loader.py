@@ -84,6 +84,9 @@ for _name, _body in (("lancer", (22, 22, 20, 34)), ("archer", (23, 22, 18, 34)),
     _register(f"enemy.{_name}", f"sprites/enemies/{_name}.png", (64, 64), 8,
               rows=5, animations=_enemy_anims, anchor=(32, 56), body=_body)
 
+_register("enemy.dragon_knight", "sprites/enemies/dragon_knight.png", (64, 64), 8,
+          rows=5, animations=_enemy_anims, anchor=(32, 56), body=(20, 18, 24, 38))
+
 _master_anims = (("idle", 0, 6), ("move", 1, 8), ("attack", 2, 12),
                  ("hurt", 3, 2), ("channel", 4, 8))
 for _name, _body in (("mei", (28, 32, 24, 40)), ("shen", (29, 32, 22, 40)),
@@ -98,6 +101,7 @@ _register("boss.tiger", "sprites/bosses/spirit_tiger.png", TIGER_FRAME, 12, rows
 
 for _key, _path, _size, _count, _anchor, _body in (
     ("prop.bamboo", "props/bamboo", (32, 96), 4, (16, 96), (10, 8, 12, 88)),
+    ("prop.cart", "props/cart", (64, 48), 2, (32, 48), (4, 18, 56, 28)),
     ("prop.wall", "props/cracked_wall", (64, 128), 3, (32, 128), (0, 0, 64, 128)),
     ("prop.checkpoint", "props/checkpoint", (48, 64), 6, (24, 64), None),
     ("prop.talismans", "props/talisman_pickups", (24, 24), 4, (12, 12), None),
@@ -116,10 +120,12 @@ for _key, _path, _size, _count, _anchor, _body in (
 ):
     _register(_key, f"sprites/{_path}.png", _size, _count, anchor=_anchor, body=_body)
 
-for _zone in ("forest", "temple", "fortress"):
+for _zone in ("forest", "market", "temple", "fortress"):
     _register(f"tiles.{_zone}", f"sprites/tiles/{_zone}_tiles.png", (16, 16), 16,
               rows=16, animations=(("default", 0, 256),))
     for _layer in ("sky", "far", "mid", "foreground"):
+        if _zone == "market" and _layer == "foreground":
+            continue  # Capa opcional omitida; no declarar una ruta inexistente.
         _register(f"bg.{_zone}.{_layer}", f"backgrounds/{_zone}/{_layer}.png",
                   (640 if _layer == "sky" else 1280, 360))
 for _zone, _particle, _size in (("forest", "leaf", (8, 8)),
@@ -127,9 +133,15 @@ for _zone, _particle, _size in (("forest", "leaf", (8, 8)),
                                 ("fortress", "ember", (4, 4))):
     _register(f"bg.{_zone}.particle", f"backgrounds/{_zone}/{_particle}.png", _size)
 _register("bg.forest.panorama", "backgrounds/forest/panorama.png", FOREST_PANORAMA_SIZE)
+# Solo se solicita desde la escena de desarrollo; nunca sustituye el panorama.
+_register("bg.forest.candidate", "candidates/backgrounds/forest/sky.png", (640, 360))
 _register("prop.forest_cover", "sprites/props/forest_cover.png", (32, 48))
 _register("prop.forest_story", "sprites/props/forest_story.png", (96, 48), 4)
 _register("ui.forest_outro", "ui/forest_outro.png", (256, 64))
+_register("prop.market_stalls", "sprites/props/market_stalls.png", (96, 96), 3, anchor=(48, 96))
+_register("prop.market_cover", "sprites/props/market_cover.png", (32, 32), anchor=(16, 32))
+_register("prop.prison_cart", "sprites/props/market_prison_cart.png", (128, 96), anchor=(64, 88))
+_register("prop.lian_ribbon", "sprites/props/lian_ribbon.png", (24, 32), anchor=(4, 14))
 for _name, _size in (
     ("health_full", (12, 12)), ("health_empty", (12, 12)),
     ("chi_frame", (104, 10)), ("chi_fill", (100, 6)),
@@ -140,6 +152,7 @@ for _name, _size in (
 ):
     _register(f"ui.{_name}", f"ui/{_name}.png", _size)
 _register("ui.digits", "ui/digits.png", (8, 8), 10)
+_register("ui.main_menu_background", "ui/main_menu_background.png", (1280, 720))
 for _material in ("bamboo_fiber", "jade_dust", "bronze_fragment", "spirit_ink"):
     _register("material." + _material, "ui/materials/" + _material + ".png", (20, 20))
 
@@ -285,6 +298,11 @@ class AssetLoader:
             sound.play()
 
     def music(self, name):
+        if name == "market":
+            # Silencio elegido: nunca arrastrar por accidente la pista del bosque.
+            if pygame.mixer.get_init():
+                pygame.mixer.music.stop()
+            return
         path = self.root / AUDIO_CATALOG[f"music.{name}"]
         if name == "forest" and not path.is_file():
             path = self.root / "audio/music/forest_ambience.wav"

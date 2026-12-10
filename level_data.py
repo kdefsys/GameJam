@@ -1,0 +1,34 @@
+"""Registro mínimo de los dos recorridos; sin dependencias del juego o de SDL."""
+from dataclasses import dataclass
+from types import ModuleType
+import forest_balance
+import market_balance
+
+
+@dataclass(frozen=True)
+class LevelDefinition:
+    id: str
+    number: int
+    title: str
+    visual_zone: str
+    balance: ModuleType
+    boss_title: str | None
+    outro_title: str
+    outro_text: str
+    exit_message: str
+    next_level: str | None = None
+    spawn: tuple = (72, 320)
+    height: int = 384
+    stumps: tuple = ()
+    supplies: tuple = (10776, 296, 20, 24)
+
+
+FOREST_DEFINITION = LevelDefinition(
+    "forest", 1, "Bosque de bambú", "forest", forest_balance, "CAPITÁN DEL PASO",
+    "EL PASO ESTÁ LIBRE", "El transporte va al mercado. Yun sigue tras Lian.",
+    "El transporte va al mercado. ¡Tras Lian!", "market", stumps=(224, 2176, 3008, 3488))
+MARKET_DEFINITION = LevelDefinition(
+    "market", 2, "Mercado ocupado", "market", market_balance, None,
+    "RUMBO A LA FORTALEZA", "La cinta de Lian señala la Fortaleza del Tigre. El Conejo me ayudará a llegar hasta ella.",
+    "La pista lleva a la Fortaleza del Tigre. El rescate continúa allí.", supplies=(7504, 296, 20, 24))
+LEVELS = {definition.id: definition for definition in (FOREST_DEFINITION, MARKET_DEFINITION)}

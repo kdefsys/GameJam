@@ -8866,70 +8866,72 @@
           "row": 0,
           "column": 0,
           "bounds": [
-            70,
+            9,
             17,
-            85,
-            45
+            89,
+            47
           ]
         },
         {
           "row": 0,
           "column": 1,
           "bounds": [
-            55,
-            12,
-            88,
-            54
+            5,
+            18,
+            89,
+            46
           ]
         },
         {
           "row": 0,
           "column": 2,
           "bounds": [
-            41,
-            5,
-            88,
-            59
+            7,
+            20,
+            89,
+            45
           ]
         },
         {
           "row": 0,
           "column": 3,
           "bounds": [
-            19,
-            1,
-            88,
-            63
+            10,
+            21,
+            89,
+            44
           ]
         },
         {
           "row": 0,
           "column": 4,
           "bounds": [
-            22,
-            2,
-            88,
-            54
+            15,
+            24,
+            89,
+            41
           ]
         },
         {
           "row": 0,
           "column": 5,
           "bounds": [
-            19,
-            9,
-            88,
-            50
+            21,
+            26,
+            89,
+            38
           ]
         }
       ],
-      "source": "combat-vfx-sheet.png",
-      "source_row": 4,
+      "source": "artifacts\\yun-art-production\\raw\\rabbit_trail.png",
       "anchor": [
         88,
         32
       ],
-      "transform": "mint wind ribbons rotated 90 degrees; horizontal rabbit dash"
+      "transform": "six generated horizontal jade-wind frames; nearest-neighbor",
+      "sha256": "63ef85fa678a0119f950ebe6cde457112e5f6e1730692dc32a4ca9c2e4cc24a8",
+      "art_source": "artifacts\\yun-art-production\\raw\\rabbit_trail.png",
+      "art_pipeline": "tools/prepare_generated_art.py"
     }
   },
   "unavailable": [

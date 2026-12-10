@@ -7,7 +7,7 @@ Los valores afectan exclusivamente al bosque; no hay selector de dificultad.
 LEVEL = dict(width=13280, checkpoint_x=8192, captain_checkpoint_x=12288,
              arena_left=12416, arena_right=13136, captain_x=12992, exit_x=13216,
              intro_seconds=4.0, exit_delay=1.0)
-INTRO = "Se llevaron a Lian para que entregue el talismán. Usaré el Conejo para rescatarla"
+INTRO = "Se llevaron a Lian. Con el Talismán del Conejo podré alcanzarlos. Shift: impulso del Conejo."
 STAGES = (
     (0, 4096, (0, 25), "EL IMPULSO DEL CONEJO"),
     (4096, 8192, (25, 60), "ACERO ENTRE BAMBÚ"),

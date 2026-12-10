@@ -1,0 +1,108 @@
+{
+  "source": "built-in image_gen; prompts: assets/market/production-prompts.json",
+  "adaptation": "recorte y escala nearest con proporciones conservadas; originales intactos",
+  "assets": {
+    "backgrounds/market/sky.png": {
+      "size": [
+        640,
+        360
+      ],
+      "layer": "sky",
+      "opaque": true
+    },
+    "backgrounds/market/far.png": {
+      "size": [
+        1280,
+        360
+      ],
+      "loop": "horizontal, mirrored seamless pair"
+    },
+    "backgrounds/market/mid.png": {
+      "size": [
+        1280,
+        360
+      ],
+      "loop": "horizontal, mirrored seamless pair"
+    },
+    "sprites/props/market_stalls.png": {
+      "size": [
+        288,
+        96
+      ],
+      "cell": [
+        96,
+        96
+      ],
+      "grid": [
+        3,
+        1
+      ],
+      "anchor": [
+        48,
+        96
+      ],
+      "collision": "none; platform rectangles separate"
+    },
+    "sprites/props/market_cover.png": {
+      "size": [
+        32,
+        32
+      ],
+      "cell": [
+        32,
+        32
+      ],
+      "anchor": [
+        16,
+        32
+      ],
+      "collision": "world rectangle 32x32, blocks player and projectiles"
+    },
+    "sprites/props/market_prison_cart.png": {
+      "size": [
+        128,
+        96
+      ],
+      "anchor": [
+        64,
+        88
+      ],
+      "collision": "none",
+      "animated": false
+    },
+    "sprites/props/lian_ribbon.png": {
+      "size": [
+        24,
+        32
+      ],
+      "anchor": [
+        4,
+        14
+      ],
+      "collision": "none",
+      "animated": false
+    },
+    "sprites/tiles/market_tiles.png": {
+      "size": [
+        256,
+        256
+      ],
+      "cell": [
+        16,
+        16
+      ],
+      "grid": [
+        16,
+        16
+      ],
+      "indices": {
+        "4": "wooden platform",
+        "5-8": "pavement top",
+        "9-12": "pavement fill",
+        "others": "reserved pavers"
+      },
+      "collision": "defined by world rectangles, never by alpha",
+      "source": "deterministic authored paver pattern"
+    }
+  }
+}

@@ -298,7 +298,7 @@ class ArtIntegrationTests(unittest.TestCase):
                     occupied = pygame.mask.from_surface(image).count()
                     self.assertGreater(occupied, 0)
                     self.assertLess(occupied, image.get_width() * image.get_height())
-        self.assertFalse(assets.is_real("yun.dash"))
+        self.assertTrue(assets.is_real("yun.dash"))
 
     def test_archer_releases_visual_frame_at_projectile_spawn(self):
         assets = AssetLoader()
@@ -485,9 +485,11 @@ class VisualPresentationTests(unittest.TestCase):
         game = Game(headless=True, menu=True)
         game.draw()
         self.assertTrue(game.menu)
-        self.assertEqual(game.ui.click((320, 195)), "start")
-        self.assertEqual(game.ui.click((320, 246)), "quit")
-        game.perform_ui(game.ui.click((320, 195)))
+        start = next(box.center for box, action in game.ui.buttons if action == "start")
+        quit_button = next(box.center for box, action in game.ui.buttons if action == "quit")
+        self.assertEqual(game.ui.click(start), "start")
+        self.assertEqual(game.ui.click(quit_button), "quit")
+        game.perform_ui(game.ui.click(start))
         self.assertFalse(game.menu)
         game.handle_events([pygame.event.Event(pygame.KEYDOWN, key=pygame.K_ESCAPE)])
         self.assertFalse(game.menu)

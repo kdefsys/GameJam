@@ -1,0 +1,1665 @@
+{
+  "tool": "built-in image_gen",
+  "prepared_pngs": 36,
+  "finished_pngs": 35,
+  "forest_sky_activated": false,
+  "review_report": "docs/art-production-report.md",
+  "prompts": "artifacts/yun-art-production/requests.json",
+  "outputs": [
+    {
+      "id": "dash",
+      "path": "sprites/player/yun/dash.png",
+      "size": [
+        256,
+        64
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\dash.png",
+      "source_size": [
+        2172,
+        724
+      ],
+      "crops": [
+        [
+          74,
+          180,
+          392,
+          570
+        ],
+        [
+          75,
+          186,
+          414,
+          570
+        ],
+        [
+          44,
+          233,
+          477,
+          570
+        ],
+        [
+          121,
+          148,
+          433,
+          570
+        ]
+      ],
+      "frame": [
+        64,
+        64
+      ],
+      "count": 4,
+      "frame_bounds": [
+        {
+          "row": 0,
+          "column": 0,
+          "bounds": [
+            12,
+            8,
+            51,
+            56
+          ]
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "bounds": [
+            11,
+            9,
+            53,
+            56
+          ]
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "bounds": [
+            5,
+            14,
+            58,
+            56
+          ]
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "bounds": [
+            13,
+            4,
+            51,
+            56
+          ]
+        }
+      ],
+      "sha256": "e72cafc089590a569de68a066a58957a2eca8b0a3df2a9502beebdb3fb7eb6b2",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": false,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "checkpoint",
+      "path": "sprites/props/checkpoint.png",
+      "size": [
+        288,
+        64
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\checkpoint.png",
+      "source_size": [
+        2103,
+        748
+      ],
+      "crops": [
+        [
+          24,
+          78,
+          328,
+          686
+        ],
+        [
+          25,
+          78,
+          328,
+          686
+        ],
+        [
+          23,
+          78,
+          327,
+          686
+        ],
+        [
+          23,
+          78,
+          327,
+          686
+        ],
+        [
+          24,
+          78,
+          328,
+          686
+        ],
+        [
+          24,
+          78,
+          328,
+          686
+        ]
+      ],
+      "frame": [
+        48,
+        64
+      ],
+      "count": 6,
+      "frame_bounds": [
+        {
+          "row": 0,
+          "column": 0,
+          "bounds": [
+            8,
+            2,
+            39,
+            64
+          ]
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "bounds": [
+            8,
+            2,
+            39,
+            64
+          ]
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "bounds": [
+            8,
+            2,
+            39,
+            64
+          ]
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "bounds": [
+            8,
+            2,
+            39,
+            64
+          ]
+        },
+        {
+          "row": 0,
+          "column": 4,
+          "bounds": [
+            8,
+            2,
+            39,
+            64
+          ]
+        },
+        {
+          "row": 0,
+          "column": 5,
+          "bounds": [
+            8,
+            2,
+            39,
+            64
+          ]
+        }
+      ],
+      "sha256": "e9eab1d7bd2c9b493f93fc99426f63910518da508757c1392c691ccc9cdd1f6e",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": false,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "hit_spark",
+      "path": "sprites/effects/hit_spark.png",
+      "size": [
+        96,
+        24
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\hit_spark.png",
+      "source_size": [
+        2172,
+        724
+      ],
+      "crops": [
+        [
+          185,
+          261,
+          369,
+          434
+        ],
+        [
+          41,
+          124,
+          494,
+          577
+        ],
+        [
+          65,
+          134,
+          468,
+          541
+        ],
+        [
+          137,
+          213,
+          397,
+          468
+        ]
+      ],
+      "frame": [
+        24,
+        24
+      ],
+      "count": 4,
+      "frame_bounds": [
+        {
+          "row": 0,
+          "column": 0,
+          "bounds": [
+            9,
+            9,
+            15,
+            15
+          ]
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "bounds": [
+            3,
+            4,
+            21,
+            20
+          ]
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "bounds": [
+            3,
+            3,
+            21,
+            21
+          ]
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "bounds": [
+            6,
+            6,
+            17,
+            17
+          ]
+        }
+      ],
+      "sha256": "dc8698b50efdadd95a614d70fecc22a1634f0ac9aa274d43e18d302087e3933f",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": false,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "leaf",
+      "path": "backgrounds/forest/leaf.png",
+      "size": [
+        8,
+        8
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\leaf.png",
+      "source_size": [
+        1263,
+        1246
+      ],
+      "crops": [
+        [
+          252,
+          173,
+          1105,
+          1099
+        ]
+      ],
+      "frame": null,
+      "count": 1,
+      "frame_bounds": [],
+      "sha256": "82c46f87285bbaa9db662141e4a26ce7ff415893d5337223a7145302518eb4b9",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": false,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "health_full",
+      "path": "ui/health_full.png",
+      "size": [
+        12,
+        12
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\health_full.png",
+      "source_size": [
+        1261,
+        1247
+      ],
+      "crops": [
+        [
+          295,
+          303,
+          966,
+          939
+        ]
+      ],
+      "frame": null,
+      "count": 1,
+      "frame_bounds": [],
+      "sha256": "0b9be96cbce5311c444ebaecf9217fc24e5b9c975835fb06834675a2e918b1b0",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": false,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "health_empty",
+      "path": "ui/health_empty.png",
+      "size": [
+        12,
+        12
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\health_empty.png",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "crops": [
+        [
+          276,
+          276,
+          978,
+          972
+        ]
+      ],
+      "frame": null,
+      "count": 1,
+      "frame_bounds": [],
+      "sha256": "19581f07fb0ba77cbb5e01d17cc4790948d5bd9029a734ed0799950a8a3a8f98",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": false,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "chi_frame",
+      "path": "ui/chi_frame.png",
+      "size": [
+        104,
+        10
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\chi_frame.png",
+      "source_size": [
+        1278,
+        1230
+      ],
+      "crops": [
+        [
+          80,
+          569,
+          1198,
+          667
+        ]
+      ],
+      "frame": null,
+      "count": 1,
+      "frame_bounds": [],
+      "sha256": "79388979e7ba0f37066c16be4917c9c636e48e7238a726f223ca4f04f5678c82",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": false,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "chi_fill",
+      "path": "ui/chi_fill.png",
+      "size": [
+        100,
+        6
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\chi_fill.png",
+      "source_size": [
+        1619,
+        971
+      ],
+      "crops": [
+        [
+          21,
+          453,
+          1598,
+          514
+        ]
+      ],
+      "frame": null,
+      "count": 1,
+      "frame_bounds": [],
+      "sha256": "7acf55a8e3e19da3cfc210dc23bbec9edbb4ea71ef52d7ac8cf599b460104126",
+      "alpha_extrema": [
+        255,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": false,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "keycap",
+      "path": "ui/keycap.png",
+      "size": [
+        16,
+        16
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\keycap.png",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "crops": [
+        [
+          117,
+          117,
+          1137,
+          1137
+        ]
+      ],
+      "frame": null,
+      "count": 1,
+      "frame_bounds": [],
+      "sha256": "c1f4c8992241fd4fde6e30311201b44943a077d58fe95991bcf06bc617b8ab81",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": false,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "bamboo_fiber",
+      "path": "ui/materials/bamboo_fiber.png",
+      "size": [
+        20,
+        20
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\bamboo_fiber.png",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "crops": [
+        [
+          174,
+          146,
+          1092,
+          1107
+        ]
+      ],
+      "frame": null,
+      "count": 1,
+      "frame_bounds": [],
+      "sha256": "89a2861b83ffb1fffa3969e5b7969c7a5c4b2e71d5270c9edd63a27e67d6efee",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": false,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "jade_dust",
+      "path": "ui/materials/jade_dust.png",
+      "size": [
+        20,
+        20
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\jade_dust.png",
+      "source_size": [
+        1536,
+        1024
+      ],
+      "crops": [
+        [
+          294,
+          301,
+          1209,
+          742
+        ]
+      ],
+      "frame": null,
+      "count": 1,
+      "frame_bounds": [],
+      "sha256": "e45476ffbaa9246887e07adeb1cfd914cc6ce861398d34bbfc0714397a828984",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": false,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "bronze_fragment",
+      "path": "ui/materials/bronze_fragment.png",
+      "size": [
+        20,
+        20
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\bronze_fragment.png",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "crops": [
+        [
+          165,
+          187,
+          1092,
+          1089
+        ]
+      ],
+      "frame": null,
+      "count": 1,
+      "frame_bounds": [],
+      "sha256": "a9bbf2dbb7fb2f5ceae00da78e9d734da6765f7fcda667624e4f34de31f1ab53",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": false,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "spirit_ink",
+      "path": "ui/materials/spirit_ink.png",
+      "size": [
+        20,
+        20
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\spirit_ink.png",
+      "source_size": [
+        1233,
+        1275
+      ],
+      "crops": [
+        [
+          305,
+          228,
+          913,
+          1062
+        ]
+      ],
+      "frame": null,
+      "count": 1,
+      "frame_bounds": [],
+      "sha256": "387833cfb8794d0fddb1b6e2fe830055e8f40501fa0c72995a096068a2783b1e",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": false,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "forest_tiles",
+      "path": "sprites/tiles/forest_tiles.png",
+      "size": [
+        256,
+        256
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\forest_tiles.png",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "crops": [],
+      "frame": null,
+      "count": 1,
+      "frame_bounds": [],
+      "sha256": "fed9ed971263da9a36b95797d7d44c336c23d2d479b8a77c6ae6e7d2bba1db10",
+      "alpha_extrema": [
+        255,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": false,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "forest_cover",
+      "path": "sprites/props/forest_cover.png",
+      "size": [
+        32,
+        48
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\forest_cover.png",
+      "source_size": [
+        1024,
+        1536
+      ],
+      "crops": [
+        [
+          0,
+          5,
+          1024,
+          1536
+        ]
+      ],
+      "frame": null,
+      "count": 1,
+      "frame_bounds": [],
+      "sha256": "7a4c456eaf5aad6e0cc1e352fd237d4edb5f966b797c56505a7f6025bcdd8796",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": false,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "forest_story",
+      "path": "sprites/props/forest_story.png",
+      "size": [
+        384,
+        48
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\forest_story.png",
+      "source_size": [
+        2172,
+        724
+      ],
+      "crops": [
+        [
+          41,
+          348,
+          346,
+          496
+        ],
+        [
+          79,
+          360,
+          252,
+          496
+        ],
+        [
+          72,
+          314,
+          240,
+          496
+        ],
+        [
+          10,
+          273,
+          504,
+          496
+        ]
+      ],
+      "frame": [
+        96,
+        48
+      ],
+      "count": 4,
+      "frame_bounds": [
+        {
+          "row": 0,
+          "column": 0,
+          "bounds": [
+            4,
+            19,
+            60,
+            46
+          ]
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "bounds": [
+            12,
+            22,
+            43,
+            46
+          ]
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "bounds": [
+            14,
+            14,
+            44,
+            46
+          ]
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "bounds": [
+            1,
+            6,
+            92,
+            47
+          ]
+        }
+      ],
+      "sha256": "bdfe36442a49b8a7d6229b90ed4c18dad961ac4c955970335beb25afa83e9fa7",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": false,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "forest_outro",
+      "path": "ui/forest_outro.png",
+      "size": [
+        256,
+        64
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\forest_outro.png",
+      "source_size": [
+        2170,
+        725
+      ],
+      "crops": [],
+      "frame": null,
+      "count": 1,
+      "frame_bounds": [],
+      "sha256": "74e42b74bf2fb6b7779966a2bd08ee4b6165b56ef626d480088254a34764c9e0",
+      "alpha_extrema": [
+        255,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": false,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "rabbit_trail",
+      "path": "sprites/effects/rabbit_trail.png",
+      "size": [
+        576,
+        64
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\rabbit_trail.png",
+      "source_size": [
+        2172,
+        724
+      ],
+      "crops": [
+        [
+          41,
+          301,
+          349,
+          417
+        ],
+        [
+          25,
+          301,
+          350,
+          410
+        ],
+        [
+          27,
+          310,
+          349,
+          406
+        ],
+        [
+          46,
+          316,
+          350,
+          405
+        ],
+        [
+          59,
+          331,
+          347,
+          397
+        ],
+        [
+          81,
+          335,
+          348,
+          381
+        ]
+      ],
+      "frame": [
+        96,
+        64
+      ],
+      "count": 6,
+      "frame_bounds": [
+        {
+          "row": 0,
+          "column": 0,
+          "bounds": [
+            9,
+            17,
+            89,
+            47
+          ]
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "bounds": [
+            5,
+            18,
+            89,
+            46
+          ]
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "bounds": [
+            7,
+            20,
+            89,
+            45
+          ]
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "bounds": [
+            10,
+            21,
+            89,
+            44
+          ]
+        },
+        {
+          "row": 0,
+          "column": 4,
+          "bounds": [
+            15,
+            24,
+            89,
+            41
+          ]
+        },
+        {
+          "row": 0,
+          "column": 5,
+          "bounds": [
+            21,
+            26,
+            89,
+            38
+          ]
+        }
+      ],
+      "sha256": "63ef85fa678a0119f950ebe6cde457112e5f6e1730692dc32a4ca9c2e4cc24a8",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": false,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "ground_wave",
+      "path": "sprites/projectiles/ground_wave.png",
+      "size": [
+        128,
+        32
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\ground_wave.png",
+      "source_size": [
+        2172,
+        724
+      ],
+      "crops": [
+        [
+          42,
+          386,
+          505,
+          543
+        ],
+        [
+          29,
+          291,
+          509,
+          543
+        ],
+        [
+          33,
+          341,
+          520,
+          543
+        ],
+        [
+          37,
+          341,
+          502,
+          543
+        ]
+      ],
+      "frame": [
+        32,
+        32
+      ],
+      "count": 4,
+      "frame_bounds": [
+        {
+          "row": 0,
+          "column": 0,
+          "bounds": [
+            5,
+            23,
+            29,
+            32
+          ]
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "bounds": [
+            3,
+            18,
+            30,
+            32
+          ]
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "bounds": [
+            3,
+            20,
+            30,
+            32
+          ]
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "bounds": [
+            4,
+            20,
+            29,
+            32
+          ]
+        }
+      ],
+      "sha256": "7e4761a27dedc9e14dc74fdfc7cdfdb4a7725c0877869935d17715dd13b4f8dc",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": false,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "selection_frame",
+      "path": "ui/selection_frame.png",
+      "size": [
+        28,
+        28
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\selection_frame.png",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "crops": [
+        [
+          134,
+          135,
+          1122,
+          1121
+        ]
+      ],
+      "frame": null,
+      "count": 1,
+      "frame_bounds": [],
+      "sha256": "5d9a6edd2dd6a77bb6c62d01dd6a127f1ea11fd5bde6ed9ee4eadadd7e7f2c57",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": false,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "boss_bar_frame",
+      "path": "ui/boss_bar_frame.png",
+      "size": [
+        324,
+        12
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\boss_bar_frame.png",
+      "source_size": [
+        2061,
+        763
+      ],
+      "crops": [
+        [
+          11,
+          348,
+          2050,
+          413
+        ]
+      ],
+      "frame": null,
+      "count": 1,
+      "frame_bounds": [],
+      "sha256": "acb12402012445c38b8c485945d6984e71a89dfde2b9a8813133ea6ed49755d3",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": false,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "boss_bar_fill",
+      "path": "ui/boss_bar_fill.png",
+      "size": [
+        320,
+        8
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\boss_bar_fill.png",
+      "source_size": [
+        2172,
+        724
+      ],
+      "crops": [
+        [
+          40,
+          344,
+          2132,
+          380
+        ]
+      ],
+      "frame": null,
+      "count": 1,
+      "frame_bounds": [],
+      "sha256": "221172d523ee1fb04c035edcdf3a6261af2dc1a6ae6189dbd0c2519cb8f7669c",
+      "alpha_extrema": [
+        255,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": false,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "digits",
+      "path": "ui/digits.png",
+      "size": [
+        80,
+        8
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\digits.png",
+      "source_size": [
+        2172,
+        724
+      ],
+      "crops": [
+        [
+          26,
+          240,
+          217,
+          549
+        ],
+        [
+          0,
+          240,
+          198,
+          549
+        ],
+        [
+          16,
+          240,
+          203,
+          549
+        ],
+        [
+          20,
+          240,
+          208,
+          549
+        ],
+        [
+          17,
+          240,
+          211,
+          549
+        ],
+        [
+          16,
+          240,
+          204,
+          549
+        ],
+        [
+          11,
+          240,
+          210,
+          549
+        ],
+        [
+          16,
+          240,
+          201,
+          549
+        ],
+        [
+          10,
+          240,
+          199,
+          549
+        ],
+        [
+          11,
+          240,
+          201,
+          549
+        ]
+      ],
+      "frame": [
+        8,
+        8
+      ],
+      "count": 10,
+      "frame_bounds": [
+        {
+          "row": 0,
+          "column": 0,
+          "bounds": [
+            2,
+            0,
+            6,
+            7
+          ]
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "bounds": [
+            3,
+            0,
+            6,
+            7
+          ]
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "bounds": [
+            2,
+            0,
+            6,
+            7
+          ]
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "bounds": [
+            2,
+            0,
+            6,
+            7
+          ]
+        },
+        {
+          "row": 0,
+          "column": 4,
+          "bounds": [
+            2,
+            0,
+            6,
+            7
+          ]
+        },
+        {
+          "row": 0,
+          "column": 5,
+          "bounds": [
+            2,
+            0,
+            6,
+            7
+          ]
+        },
+        {
+          "row": 0,
+          "column": 6,
+          "bounds": [
+            1,
+            0,
+            6,
+            7
+          ]
+        },
+        {
+          "row": 0,
+          "column": 7,
+          "bounds": [
+            2,
+            0,
+            6,
+            7
+          ]
+        },
+        {
+          "row": 0,
+          "column": 8,
+          "bounds": [
+            2,
+            0,
+            6,
+            7
+          ]
+        },
+        {
+          "row": 0,
+          "column": 9,
+          "bounds": [
+            2,
+            0,
+            6,
+            7
+          ]
+        }
+      ],
+      "sha256": "280af54a8b5f75afd08abc1272327ab6c5b714b43ca950f8170b77bc39c64aca",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": false,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "forest_sky",
+      "path": "candidates/backgrounds/forest/sky.png",
+      "size": [
+        640,
+        360
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\forest_sky.png",
+      "source_size": [
+        1672,
+        941
+      ],
+      "crops": [],
+      "frame": null,
+      "count": 1,
+      "frame_bounds": [],
+      "sha256": "467784378f139f38b35735bf6237af1a8c6f5912696ff7a7eaa883e00b78f0a9",
+      "alpha_extrema": [
+        255,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": false,
+      "status": "candidato sin activar"
+    },
+    {
+      "id": "temple_tiles",
+      "path": "sprites/tiles/temple_tiles.png",
+      "size": [
+        256,
+        256
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\temple_tiles.png",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "crops": [],
+      "frame": null,
+      "count": 1,
+      "frame_bounds": [],
+      "sha256": "537086f53e720eef34591cba8cc973817d7f7f84135b52c5505ef3ae79039d32",
+      "alpha_extrema": [
+        255,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": false,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "temple_sky",
+      "path": "backgrounds/temple/sky.png",
+      "size": [
+        640,
+        360
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\temple_sky.png",
+      "source_size": [
+        1672,
+        941
+      ],
+      "crops": [],
+      "frame": null,
+      "count": 1,
+      "frame_bounds": [],
+      "sha256": "21205764931939c3f02153f6f4b1ec344c5452234ec5a5eee6f99c278cd5f39c",
+      "alpha_extrema": [
+        255,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": false,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "temple_far",
+      "path": "backgrounds/temple/far.png",
+      "size": [
+        1280,
+        360
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\temple_far.png",
+      "source_size": [
+        2172,
+        724
+      ],
+      "crops": [],
+      "frame": null,
+      "count": 1,
+      "frame_bounds": [],
+      "sha256": "9a229711231f6ea4be530026ed82578688b0322bd0605f082bf3a1bbcc0c7102",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": true,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "temple_mid",
+      "path": "backgrounds/temple/mid.png",
+      "size": [
+        1280,
+        360
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\temple_mid.png",
+      "source_size": [
+        2172,
+        724
+      ],
+      "crops": [],
+      "frame": null,
+      "count": 1,
+      "frame_bounds": [],
+      "sha256": "dc86e860cb1befd0ba04f8bddc41952a008297c7322f5512bbb549e4be65d736",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": true,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "temple_foreground",
+      "path": "backgrounds/temple/foreground.png",
+      "size": [
+        1280,
+        360
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\temple_foreground.png",
+      "source_size": [
+        2172,
+        724
+      ],
+      "crops": [],
+      "frame": null,
+      "count": 1,
+      "frame_bounds": [],
+      "sha256": "a877d4571031295fcfa1e5cc05d5ccd80e6f8babf839d0c8fa4c42b98e969076",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": true,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "petal",
+      "path": "backgrounds/temple/petal.png",
+      "size": [
+        8,
+        8
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\petal.png",
+      "source_size": [
+        1536,
+        1024
+      ],
+      "crops": [
+        [
+          650,
+          412,
+          897,
+          656
+        ]
+      ],
+      "frame": null,
+      "count": 1,
+      "frame_bounds": [],
+      "sha256": "632fb3d62a8d82b4cca6cb205d269701d46149f75d612d2fc36a2c9757398802",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": false,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "fortress_tiles",
+      "path": "sprites/tiles/fortress_tiles.png",
+      "size": [
+        256,
+        256
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\fortress_tiles.png",
+      "source_size": [
+        1261,
+        1247
+      ],
+      "crops": [],
+      "frame": null,
+      "count": 1,
+      "frame_bounds": [],
+      "sha256": "355658063beafa057828cef9925d3f495eba4604b6c297ffd7cc1fb699d1b805",
+      "alpha_extrema": [
+        255,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": false,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "fortress_sky",
+      "path": "backgrounds/fortress/sky.png",
+      "size": [
+        640,
+        360
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\fortress_sky.png",
+      "source_size": [
+        1672,
+        941
+      ],
+      "crops": [],
+      "frame": null,
+      "count": 1,
+      "frame_bounds": [],
+      "sha256": "e1f58f7a8f4fdea48990e7b9fa0a4c865d0b13ba1b14e5906dc62d701bd7972c",
+      "alpha_extrema": [
+        255,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": false,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "fortress_far",
+      "path": "backgrounds/fortress/far.png",
+      "size": [
+        1280,
+        360
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\fortress_far.png",
+      "source_size": [
+        2172,
+        724
+      ],
+      "crops": [],
+      "frame": null,
+      "count": 1,
+      "frame_bounds": [],
+      "sha256": "d0a50bdebd2d1b1a4aaec3681c47bc3d378ae89f8fdfd0a5cceb0349dc9ec06e",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": true,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "fortress_mid",
+      "path": "backgrounds/fortress/mid.png",
+      "size": [
+        1280,
+        360
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\fortress_mid.png",
+      "source_size": [
+        2172,
+        724
+      ],
+      "crops": [],
+      "frame": null,
+      "count": 1,
+      "frame_bounds": [],
+      "sha256": "d5c2844df25d4ab53ce0c37a47bccfe94d36c1d6607fcd7f1d58ef65e4959b7d",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": true,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "fortress_foreground",
+      "path": "backgrounds/fortress/foreground.png",
+      "size": [
+        1280,
+        360
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\fortress_foreground.png",
+      "source_size": [
+        2172,
+        724
+      ],
+      "crops": [],
+      "frame": null,
+      "count": 1,
+      "frame_bounds": [],
+      "sha256": "3eb0b4a0ae44626884e22468ec99e041f10f03a69fb01c55aaa384d32d56fe30",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": true,
+      "status": "terminado; revisado visualmente"
+    },
+    {
+      "id": "ember",
+      "path": "backgrounds/fortress/ember.png",
+      "size": [
+        4,
+        4
+      ],
+      "source": "artifacts\\yun-art-production\\raw\\ember.png",
+      "source_size": [
+        1672,
+        941
+      ],
+      "crops": [
+        [
+          803,
+          433,
+          868,
+          497
+        ]
+      ],
+      "frame": null,
+      "count": 1,
+      "frame_bounds": [],
+      "sha256": "98495b52862ad580b90a1d30eac071e192c243efd67c3d018f70b89bb7d7e79a",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "mirrored_repeat": false,
+      "status": "terminado; revisado visualmente"
+    }
+  ]
+}

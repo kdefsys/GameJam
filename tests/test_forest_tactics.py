@@ -278,6 +278,7 @@ class ForestTacticsTests(unittest.TestCase):
 
     def test_intro_can_be_skipped_while_moving_and_rabbit_is_owned(self):
         game = Game(headless=True)
+        self.assertTrue(game.level.rabbit_owned and game.player.rabbit_owned)
         self.assertEqual(game.level.message, INTRO)
         self.assertGreater(game.level.message_time, 0)
         game.handle_events([pygame.event.Event(pygame.KEYDOWN, key=pygame.K_RETURN),

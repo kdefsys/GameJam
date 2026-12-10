@@ -29,19 +29,12 @@ class UI:
 
     def __init__(self, assets):
         self.assets = assets
-        source = pygame.image.load(str(cfg.ROOT / "Batalla final.jpg")).convert()
-        scale = max(cfg.INTERNAL_WIDTH / source.get_width(),
-                    cfg.INTERNAL_HEIGHT / source.get_height())
-        size = (math.ceil(source.get_width() * scale),
-                math.ceil(source.get_height() * scale))
-        scaled = pygame.transform.smoothscale(source, size)
-        crop = pygame.Rect(0, 0, *cfg.INTERNAL_SIZE)
-        crop.center = scaled.get_rect().center
-        self.menu_background = scaled.subsurface(crop).copy()
-        self.menu_title_font = pygame.font.SysFont("segoeui", 32, bold=True)
-        self.menu_subtitle_font = pygame.font.SysFont("segoeui", 13)
-        self.menu_button_font = pygame.font.SysFont("segoeui", 14, bold=True)
-        self.menu_hint_font = pygame.font.SysFont("segoeui", 10)
+        self.menu_background = assets.image("ui.main_menu_background")
+        self.menu_kicker_font = pygame.font.SysFont("georgia", 20, bold=True)
+        self.menu_title_font = pygame.font.SysFont("georgia", 62, bold=True)
+        self.menu_subtitle_font = pygame.font.SysFont("georgia", 27, bold=True)
+        self.menu_button_font = pygame.font.SysFont("georgia", 26, bold=True)
+        self.menu_hint_font = pygame.font.SysFont("arial", 14)
         self.size = None
         self.buttons, self.actions = [], []
         self.menu, self.selected = None, 0
@@ -94,68 +87,68 @@ class UI:
         return lines + [line]
 
     def draw_main_menu(self, surface, selection=0, age=0.0):
-        """Portada ilustrada con tipografía y controles de acabado moderno."""
+        """Portada nocturna de Yun con las acciones principales del juego."""
         target = surface
-        surface = pygame.Surface(cfg.INTERNAL_SIZE)
+        design_size = (cfg.INTERNAL_WIDTH * 2, cfg.INTERNAL_HEIGHT * 2)
+        surface = pygame.Surface(design_size)
         self.buttons = []
         surface.blit(self.menu_background, (0, 0))
 
-        panel = pygame.Surface((292, 310), pygame.SRCALPHA)
-        pygame.draw.rect(panel, (12, 26, 38, 145), panel.get_rect(), border_radius=20)
-        pygame.draw.rect(panel, (234, 194, 127, 175), panel.get_rect(), 1, border_radius=20)
-        pygame.draw.line(panel, (246, 202, 131, 200), (32, 1), (260, 1), 2)
-        surface.blit(panel, (174, 24))
-
         def menu_text(text, point, font, color):
             image = font.render(text, True, color)
-            shadow = font.render(text, True, (10, 18, 26))
+            shadow = font.render(text, True, (10, 10, 17))
             rect = image.get_rect(center=point)
-            surface.blit(shadow, rect.move(0, 2))
+            surface.blit(shadow, rect.move(1, 2))
             surface.blit(image, rect)
 
-        menu_text("EL PASO", (320, 60), self.menu_title_font, (255, 218, 153))
-        menu_text("DE LOS CUATRO SELLOS", (320, 91),
-                  self.menu_subtitle_font, (239, 238, 224))
+        menu_text("YUN", (1003, 108), self.menu_kicker_font, (250, 208, 150))
+        menu_text("EL PASO", (1003, 177), self.menu_title_font, (255, 228, 188))
+        menu_text("DE LOS CUATRO", (1003, 230),
+                  self.menu_subtitle_font, (240, 218, 189))
+        menu_text("TALISMANES", (1003, 284),
+                  self.menu_title_font, (173, 49, 57))
+        pygame.draw.line(surface, (232, 190, 133), (843, 324), (1163, 324), 2)
 
-        seal_center = (320, 128)
-        pygame.draw.circle(surface, (129, 42, 46), seal_center, 18)
-        pygame.draw.circle(surface, (241, 198, 129), seal_center, 18, 1)
-        pygame.draw.line(surface, (255, 229, 174), (320, 116), (320, 140), 2)
-        pygame.draw.line(surface, (255, 229, 174), (312, 124), (328, 124), 2)
-        pygame.draw.line(surface, (255, 229, 174), (314, 131), (326, 131), 2)
-        pygame.draw.line(surface, (255, 229, 174), (316, 137), (324, 137), 2)
-
-        actions = (("EMPEZAR EL JUEGO", "start"), ("SALIR DEL JUEGO", "quit"))
+        actions = (("NUEVA PARTIDA", "start"), ("SALIR", "quit"))
         for index, (label, action) in enumerate(actions):
-            box = pygame.Rect(205, 166 + index * 48, 230, 38)
+            box = pygame.Rect(840, 390 + index * 92, 326, 64)
             selected = index == selection
-            fill = (46, 112, 99) if selected else (30, 47, 62)
-            pygame.draw.rect(surface, fill, box, border_radius=9)
-            pygame.draw.rect(surface, (248, 208, 139) if selected else (199, 183, 151),
-                             box, 2 if selected else 1, border_radius=9)
-            if selected:
-                pygame.draw.line(surface, (255, 224, 169),
-                                 (box.left + 18, box.top + 2),
-                                 (box.right - 18, box.top + 2), 2)
+            border = (246, 202, 139) if selected else (177, 142, 108)
+            pygame.draw.rect(surface, (5, 5, 10), box.move(0, 5), border_radius=4)
+            pygame.draw.rect(surface, (124, 34, 44) if selected else (25, 20, 25),
+                             box, border_radius=4)
+            pygame.draw.rect(surface, border, box, 2, border_radius=4)
+            for x in (box.left + 12, box.right - 12):
+                for y in (box.top + 12, box.bottom - 12):
+                    pygame.draw.rect(surface, border, (x - 4, y - 4, 8, 8), 1)
+            pygame.draw.line(surface, border, (box.left + 22, box.top + 7),
+                             (box.left + 53, box.top + 7), 1)
+            pygame.draw.line(surface, border, (box.right - 53, box.bottom - 7),
+                             (box.right - 22, box.bottom - 7), 1)
             menu_text(label, box.center, self.menu_button_font,
-                      (255, 231, 185) if selected else (237, 238, 231))
+                      (255, 236, 204) if selected else (226, 208, 183))
             self.buttons.append((box, action))
 
-        menu_text("↑  ↓", (268, 273), self.menu_hint_font, (255, 218, 153))
-        menu_text("SELECCIONAR  ·  ENTER PARA CONFIRMAR",
-                  (346, 273), self.menu_hint_font, (232, 235, 228))
+        menu_text("FLECHAS - ENTER PARA SELECCIONAR",
+                  (1003, 604), self.menu_hint_font, (218, 201, 174))
 
-        petals = pygame.Surface(cfg.INTERNAL_SIZE, pygame.SRCALPHA)
-        for i in range(9):
-            x = round((i * 91 + math.sin(age * .6 + i) * 15) % 640)
-            y = round((i * 53 + age * (9 + i % 4)) % 360)
-            if x < 166 or x > 474:
-                pygame.draw.ellipse(petals, (255, 220, 190, 155),
-                                    (x, y, 4, 2))
+        petals = pygame.Surface(design_size, pygame.SRCALPHA)
+        for i in range(8):
+            x = round((i * 167 + math.sin(age * .6 + i) * 16) % design_size[0])
+            y = round((i * 89 + age * (10 + i % 3)) % design_size[1])
+            if (x < 360 or x > 760) and not (820 <= x <= 1180 and 370 <= y <= 560):
+                pygame.draw.ellipse(petals, (238, 143, 159, 180), (x, y, 8, 4))
         surface.blit(petals, (0, 0))
 
         pygame.transform.smoothscale(surface, target.get_size(), target)
-        self.buttons = [(self.rect(tuple(box)), action) for box, action in self.buttons]
+        scale_x = target.get_width() / design_size[0]
+        scale_y = target.get_height() / design_size[1]
+        self.buttons = [
+            (pygame.Rect(round(box.x * scale_x), round(box.y * scale_y),
+                         round(box.width * scale_x), round(box.height * scale_y)),
+             action)
+            for box, action in self.buttons
+        ]
 
     def panel(self, surface, rect, alpha=235, style="wood"):
         """Madera biselada, doble filete, vetas y clavos de bronce."""
@@ -193,6 +186,44 @@ class UI:
             self.icons[token] = pygame.transform.scale(image, target)
         surface.blit(self.icons[token], self.point(point))
 
+    def number(self, surface, value, point, *, center=False):
+        """Dígitos del atlas, con contorno para leerlos sobre cualquier fondo."""
+        value = str(value)
+        x, y = point
+        if center:
+            x -= len(value) * 4
+            y -= 4
+        for char in value:
+            if char.isdigit() and char.isascii():
+                token = ("digit", int(char), self.px(8))
+                if token not in self.icons:
+                    glyph = pygame.transform.scale(self.assets.image("ui.digits", int(char)),
+                                                   self.point((8, 8)))
+                    outline = pygame.Surface((glyph.get_width()+2, glyph.get_height()+2), pygame.SRCALPHA)
+                    mask = pygame.mask.from_surface(glyph).to_surface(
+                        setcolor=(9, 16, 15), unsetcolor=(0, 0, 0, 0))
+                    for dx, dy in ((0, 1), (2, 1), (1, 0), (1, 2)):
+                        outline.blit(mask, (dx, dy))
+                    outline.blit(glyph, (1, 1))
+                    self.icons[token] = outline
+                px, py = self.point((x, y))
+                surface.blit(self.icons[token], (px-1, py-1))
+            else:
+                self.text(surface, char, (x+4, y+4), font=self.tiny, center=True)
+            x += 8
+
+    def meter(self, surface, name, point, ratio):
+        """Recortar los píxeles originales antes del escalado de resolución."""
+        self.icon(surface, "ui." + name + "_frame", point)
+        fill = self.assets.image("ui." + name + "_fill")
+        width = round(fill.get_width() * max(0, min(1, ratio)))
+        if width:
+            token = ("meter", name, width, self.size)
+            if token not in self.icons:
+                cropped = fill.subsurface((0, 0, width, fill.get_height()))
+                self.icons[token] = pygame.transform.scale(cropped, self.point(cropped.get_size()))
+            surface.blit(self.icons[token], self.point((point[0]+2, point[1]+2)))
+
     def keycap(self, surface, key, point, width=None):
         width = width or max(20, self.small.size(key)[0]/self.unit+10)
         self.icon(surface, "ui.keycap", point, (width, 20))
@@ -207,7 +238,8 @@ class UI:
             mode, actions = "help", [("VOLVER  [Esc / H]", "back")]
         elif level.finished and not level.outro_skipped:
             mode = "victory"
-            actions = [("SEGUIR EL CAMINO  [Enter]", "skip_outro"), ("CÓMO JUGAR", "help"),
+            label = "SEGUIR AL MERCADO  [Enter]" if level.definition.next_level else "CERRAR RELATO  [Enter]"
+            actions = [(label, "skip_outro"), ("CÓMO JUGAR", "help"),
                        ("REINICIAR  [R]", "restart"), ("SALIR", "quit")]
         elif player.health <= 0:
             mode = "defeat"
@@ -273,33 +305,31 @@ class UI:
         self.set_menu(player, level, paused, help_open, fullscreen, inventory_open)
         for i in range(player.max_health):
             self.icon(surface, "ui.health_full" if i < player.health else "ui.health_empty", (12+i*15, 12))
-        self.icon(surface, "ui.chi_frame", (12, 30))
-        width = max(0, min(100, round(player.chi/cfg.CHI_MAX*100)))
-        if width:
-            fill = pygame.transform.scale(self.assets.image("ui.chi_fill"), self.point((100, 6)))
-            surface.blit(fill, self.point((14, 32)), (0, 0, self.px(width), self.px(6)))
-        self.text(surface, f"CHI {int(player.chi):03}", (64, 35), font=self.tiny, center=True)
+        self.meter(surface, "chi", (12, 30), player.chi/cfg.CHI_MAX)
+        self.number(surface, f"{int(player.chi):03}", (64, 35), center=True)
         self.draw_inventory_hud(surface, player)
         if player.empty_chi_time > 0 or player.chi < player.progression.chi_cost:
             self.text(surface, "SIN CHI · USA ESPADA", (12, 43), cfg.COLORS["red"], self.tiny)
         self.panel(surface, (403, 10, 227, 43), 220)
-        self.text(surface, "Bosque de bambú", (414, 16), self.PAPER, self.normal)
-        self.text(surface, f"{level.kills}/{len(level.enemies)}", (594, 16), self.JADE)
-        self.text(surface, "SOLDADOS DERROTADOS", (414, 36), font=self.tiny)
-        if level.message_time > 0 and not level.finished:
-            self.draw_message(surface, level)
-        else:
-            self.draw_banner(surface, level)
+        self.text(surface, level.definition.title, (414, 16), self.PAPER, self.normal)
+        self.number(surface, f"{level.kills}/{len(level.enemies)}", (586, 19))
+        self.text(surface, "PISTA DE LIAN ENCONTRADA" if getattr(level, "lian_clue_seen", False) else "SOLDADOS DERROTADOS", (414, 36), font=self.tiny)
+        if not player.sword_charging:
+            if level.message_time > 0 and not level.finished:
+                self.draw_message(surface, level)
+            else:
+                self.draw_banner(surface, level)
         guardian = level.guardian
-        if guardian.alive and guardian.alerted and level.camera.view.colliderect(guardian.rect):
-            self.panel(surface, (176, 10, 208, 43))
-            self.text(surface, f"CAPITÁN DEL PASO · {guardian.phase}/2", (280, 23), self.PAPER, self.small, True)
-            pygame.draw.rect(surface, (49, 39, 34), self.rect((184, 38, 192, 6)))
-            pygame.draw.rect(surface, cfg.COLORS["red"], self.rect((184, 38, 192*guardian.health/guardian.max_health, 6)))
+        if guardian is not None and guardian.alive and guardian.alerted and level.camera.view.colliderect(guardian.rect):
+            self.panel(surface, (150, 314, 340, 36))
+            self.text(surface, f"{level.definition.boss_title} · {guardian.phase}/2", (320, 325), self.PAPER, self.small, True)
+            self.meter(surface, "boss_bar", (158, 336), guardian.health/guardian.max_health)
         if player.health > 0 and not level.finished and not self.menu:
             self.draw_hints(surface, level)
+            if player.sword_charging:
+                self.draw_charge_bar(surface, player)
             if level.tutorial_feedback_time > 0:
-                self.text(surface, "✓ "+level.tutorial_feedback, (320, 309), self.JADE, self.small, True)
+                self.text(surface, level.tutorial_feedback, (320, 309), self.JADE, self.small, True)
         if debug:
             self.panel(surface, (12, 128, 355, 75))
             self.text(surface, f"F1 DEPURACIÓN · {fps:.0f} FPS · {player.rect.centerx}, {player.rect.bottom}", (22, 137), self.PAPER)
@@ -307,7 +337,8 @@ class UI:
             self.text(surface, "Rojo: ataque · Naranja: proyectil / enemigo", (22, 170))
             self.text(surface, "F2 Sacudida: "+("SÍ" if shake_enabled else "NO"), (22, 187), self.JADE)
         if level.finished and level.outro_skipped and not paused and not help_open:
-            self.text(surface, "El transporte va al mercado. [R] Checkpoint · [Esc] Menú", (320, 135), self.PAPER, center=True)
+            for i, line in enumerate(self.wrap(level.definition.exit_message + " [R] Checkpoint · [Esc] Menú", 460)):
+                self.text(surface, line, (320, 135+i*16), self.PAPER, center=True)
         if self.menu:
             self.overlay(surface, player, level, paused, shake_enabled)
 
@@ -317,7 +348,7 @@ class UI:
             self.panel(surface, (x, y, 26, 26), 245)
             if slot:
                 self.icon(surface, "material." + slot[0], (x+2, y+2), (20, 20))
-                self.text(surface, str(slot[1]), (x+20, y+20), self.PAPER, self.tiny, True)
+                self.number(surface, slot[1], (x+18, y+20), center=True)
                 if detailed:
                     for row, line in enumerate(self.wrap(MATERIALS.get(slot[0], (slot[0],))[0], 110, self.tiny)):
                         self.text(surface, line, (x+30, y+3+row*11), font=self.tiny)
@@ -341,8 +372,7 @@ class UI:
         if height:
             source = pygame.Rect(0, target[1]-height, target[0], height)
             surface.blit(original, (position[0], position[1]+source.y), source)
-        if player.dash_ready_flash > 0:
-            pygame.draw.rect(surface, self.JADE, self.rect((14, 60, 32, 32)), self.px(2))
+        self.icon(surface, "ui.selection_frame", (14, 60), (32, 32))
         self.text(surface, "Conejo " + ROMAN[player.progression.levels["rabbit"]], (48, 61), self.PAPER, self.tiny)
         status = f"{player.dash_cooldown:.1f}s" if player.dash_cooldown > 0 else (
             "SHIFT" if player.dash_ready else "AL ATERRIZAR")
@@ -386,13 +416,23 @@ class UI:
     def draw_message(self, surface, level):
         # Franja alta fuera de la silueta del personaje; no captura controles.
         lines = self.wrap(level.message, 452)
-        height = 16+len(lines)*15+(14 if level.message == INTRO else 0)
+        height = 16+len(lines)*15+14
         self.panel(surface, (142, 76, 488, height), 220, "paper")
         for index, line in enumerate(lines):
             self.text(surface, line, (386, 91+index*15), self.PAPER, center=True)
-        if level.message == INTRO:
-            self.text(surface, "[Enter] Omitir · [H / F3] Guía · Puedes moverte", (386, 91+len(lines)*15),
-                      self.JADE, self.tiny, True)
+        self.text(surface, "[Enter] Omitir · [H / F3] Guía · Puedes moverte", (386, 91+len(lines)*15),
+                  self.JADE, self.tiny, True)
+
+    def draw_charge_bar(self, surface, player):
+        progress = min(1.0, player.sword_charge/player.sword_charge_duration)
+        self.panel(surface, (210, 52, 220, 42), 245, "jade")
+        self.text(surface, "CARGA DE MURALLA", (320, 60), self.PAPER, self.tiny, True)
+        pygame.draw.rect(surface, (35, 40, 37), self.rect((220, 75, 200, 8)))
+        if progress:
+            pygame.draw.rect(surface, self.JADE, self.rect((220, 75, 200*progress, 8)))
+        self.text(surface, "SUELTA J" if progress >= 1 else "MANTÉN J",
+                  (320, 89), self.JADE if progress >= 1 else self.PAPER,
+                  self.tiny, True)
 
     def draw_banner(self, surface, level):
         age = level.banner_age
@@ -437,19 +477,23 @@ class UI:
             return
         if self.menu == "victory":
             self.panel(surface, (100, 32, 440, 285), 253, "jade")
-            self.text(surface, "EL PASO ESTÁ LIBRE", (320, 59), self.PAPER, self.title, True)
-            self.text(surface, "El transporte va al mercado. Yun sigue tras Lian.", (320, 85), center=True)
-            self.icon(surface, "ui.forest_outro", (192, 104))
-            for x in (126, 490):
-                self.icon(surface, "ui.talisman_rabbit", (x, 62))
+            self.text(surface, level.definition.outro_title, (320, 59), self.PAPER, self.title, True)
+            for i, line in enumerate(self.wrap(level.definition.outro_text, 416)):
+                self.text(surface, line, (320, 85+i*15), center=True)
+            if level.definition.id == "forest":
+                self.icon(surface, "ui.forest_outro", (192, 104))
+            else:
+                self.icon(surface, "ui.talisman_rabbit", (264, 129), (32, 32))
+                self.icon(surface, "prop.lian_ribbon", (331, 126))
+                self.text(surface, "La búsqueda de Lian continúa", (320, 170), self.JADE, self.tiny, True)
         elif self.menu == "defeat":
             self.panel(surface, (130, 73, 380, 209), 253, "loss")
             self.icon(surface, "ui.health_empty", (302, 82), (36, 36))
-            self.text(surface, "EL BOSQUE TE ESPERA", (320, 130), cfg.COLORS["red"], self.banner_font, True)
+            self.text(surface, "EL CAMINO TE ESPERA", (320, 130), cfg.COLORS["red"], self.banner_font, True)
             self.text(surface, "El farol guarda tu último paso. Vuelve con vida y Chi.", (320, 151), font=self.tiny, center=True)
         else:
             self.panel(surface, (135, 79, 370, 262), 253)
-            self.text(surface, "PAUSA · BOSQUE DE BAMBÚ", (320, 108), self.PAPER, self.banner_font, True)
+            self.text(surface, "PAUSA · " + level.definition.title.upper(), (320, 108), self.PAPER, self.banner_font, True)
             self.text(surface, "El camino puede esperar.", (320, 137), self.JADE, center=True)
             self.text(surface, "F1 Debug · F2 Sacudida: "+("SÍ" if shake_enabled else "NO"),
                       (320, 323), font=self.tiny, center=True)
@@ -459,12 +503,14 @@ class UI:
         self.panel(surface, (16, 12, 608, 338), 255, "paper")
         self.icon(surface, "ui.talisman_rabbit", (34, 26), (30, 30))
         self.text(surface, "EL CUADERNO DEL CAMINANTE", (330, 35), self.PAPER, self.banner_font, True)
-        self.text(surface, "Practica a tu ritmo. El bosque está en pausa.", (320, 59), self.JADE, center=True)
+        self.text(surface, "Practica a tu ritmo. El mundo está en pausa.", (320, 59), self.JADE, center=True)
         cards = [
             ("A / D", "Moverse", "Busca apoyo firme antes de saltar.", "yun.run", "move"),
             ("ESPACIO / W", "Salto variable", "Mantén para subir más; suelta para un salto corto.", "yun.jump", "jump"),
-            ("SHIFT", "Impulso del Conejo", "Recarga de 4 s. Un uso aéreo por aterrizaje. I permite mejorarlo.", "ui.talisman_rabbit", "dash"),
-            ("J", "Espada · combo de 3", "Encadena tres pulsaciones. Recupera Chi; el tercer golpe rompe escudos.", "fx.sword", "bamboo"),
+            ("SHIFT", "Impulso del Conejo", "Recarga base de 4 s. Un uso aéreo por aterrizaje. I permite mejorarlo.", "ui.talisman_rabbit", "dash"),
+            ("J", "Espada · combo de 3", ("Carretilla: un golpe. Muralla: mantén J y suelta al llenar la barra."
+                if getattr(level, "supports_wall_charge", False) else
+                "Encadena tres pulsaciones. Recupera Chi; el tercer golpe rompe escudos."), "fx.sword", "bamboo"),
             ("K", "Proyectil de Chi", "Consume Chi. Usa la espada para recuperarlo.", "projectile.chi", "chi"),
             ("J", "Devolver flechas", "Golpea justo al llegar la flecha: la devuelves y ganas Chi.", "projectile.arrow", "reflect"),
             ("R", "Checkpoint / reinicio", "El farol guarda el progreso. R restaura vida y Chi en el checkpoint.", "prop.checkpoint", None),
@@ -486,5 +532,5 @@ class UI:
             for row, line in enumerate(self.wrap(description, 239, self.tiny)):
                 self.text(surface, line, (x+37, y+26+row*11), font=self.tiny)
             if lesson and lesson in level.tutorial_done:
-                self.text(surface, "✓", (x+271, y+8), self.JADE, self.tiny, True)
+                self.text(surface, "OK", (x+271, y+8), self.JADE, self.tiny, True)
         self.draw_buttons(surface)

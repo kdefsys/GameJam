@@ -8,14 +8,16 @@ from forest_balance import COMMON, SOLDIER, ARCHER, CAPTAIN, LEVEL
 class BasicEnemy:
     is_enemy = True
 
-    def __init__(self, assets, kind, feet, squad=None):
+    def __init__(self, assets, kind, feet, squad=None, *, common=None, soldier=None, archer=None, profile=None):
+        self.common = COMMON if common is None else common
+        self.archer = ARCHER if archer is None else archer
         self.assets, self.kind = assets, kind
-        width, height = {"lancer": (20, 34), "archer": (18, 34), "shield_guard": (24, 38)}[kind]
+        width, height = {"lancer": (20, 34), "archer": (18, 34), "shield_guard": (24, 38), "dragon_knight": (24, 38)}[kind]
         self.rect = pygame.Rect(0, 0, width, height)
         self.rect.midbottom = feet
         self.position = pygame.Vector2(self.rect.topleft)
         self.velocity = pygame.Vector2()
-        self.health = COMMON["health"][kind]
+        self.health = profile["health"] if profile else self.common["health"][kind]
         self.max_health = self.health
         self.facing = -1
         self.on_ground = False
@@ -32,7 +34,8 @@ class BasicEnemy:
         self.cooldown = 0.0
         self.role = "pressure"
         self.aim = pygame.Vector2(-1, 0)
-        self.ai = ARCHER if kind == "archer" else SOLDIER
+        self.ai = profile or (self.archer if kind == "archer" else (SOLDIER if soldier is None else soldier))
+        self.attack_damage = profile.get("damage", self.common["damage"]) if profile else self.common["damage"]
 
     @property
     def alive(self):
@@ -49,7 +52,7 @@ class BasicEnemy:
                 return False
         self.last_hit = "damage"
         self.health = max(0, self.health - damage)
-        self.hurt_time = COMMON["hurt"]
+        self.hurt_time = self.common["hurt"]
         self.state = "hurt" if self.alive else "death"
         self.timer = 0
         self.attack_rect = None
@@ -62,9 +65,9 @@ class BasicEnemy:
 
     def aim_at(self, player):
         origin = pygame.Vector2(self.rect.centerx + self.facing * 15,
-                                self.rect.bottom - COMMON["aim_height"])
+                                self.rect.bottom - self.common["aim_height"])
         delta = pygame.Vector2(player.rect.centerx,
-                               player.rect.bottom - COMMON["aim_height"]) - origin
+                               player.rect.bottom - self.common["aim_height"]) - origin
         self.aim = delta.normalize() if delta.length_squared() else pygame.Vector2(self.facing, 0)
 
     def walk(self, dt, world, speed):
@@ -82,7 +85,7 @@ class BasicEnemy:
             if ally is self or not ally.alive or abs(ally.rect.bottom - self.rect.bottom) > 20:
                 continue
             gap = (ally.rect.centerx - self.rect.centerx) * direction
-            if speed and 0 <= gap < COMMON["separation"] + abs(speed * dt):
+            if speed and 0 <= gap < self.common["separation"] + abs(speed * dt):
                 speed = 0
         self.velocity.x = speed
         world.move_actor(self, speed * dt, self.velocity.y * dt)
@@ -137,9 +140,9 @@ class BasicEnemy:
             x = self.rect.right - 2 if self.facing > 0 else self.rect.left - reach + 2
             self.attack_rect = pygame.Rect(x, self.rect.bottom - 28, reach, 22)
             if not self.hit_player and self.attack_rect.colliderect(player.rect):
-                combat.damage_player(player, COMMON["damage"], self.rect.centerx)
+                combat.damage_player(player, self.attack_damage, self.rect.centerx)
                 self.hit_player = True
-            if self.timer >= COMMON["strike"]:
+            if self.timer >= self.common["strike"]:
                 self.enter("recover")
                 self.cooldown = ai["recovery"] / ai["aggression"]
                 world.release_attack(self)
@@ -153,7 +156,7 @@ class BasicEnemy:
                       and abs(e.rect.centerx - self.rect.centerx) < ai["leash"]]
             lead = min(allies, key=lambda e: (abs(e.rect.centerx - player.rect.centerx), e.home_x), default=self)
             self.role = "pressure" if lead is self else "retreat"
-            same_height = abs(player.rect.bottom - self.rect.bottom) < COMMON["vertical_tolerance"]
+            same_height = abs(player.rect.bottom - self.rect.bottom) < self.common["vertical_tolerance"]
             if (abs(dx) < ai["attack_range"] and same_height and self.cooldown <= 0
                     and world.claim_attack(self)):
                 self.enter("prepare")
@@ -174,7 +177,7 @@ class BasicEnemy:
                     self.state = "watch"
 
     def update_archer(self, dt, world, player, combat, dx):
-        ai = ARCHER
+        ai = self.archer
         distance = abs(dx)
         # Detectar proximidad cancela tensado/recuperación, incluso tras un dash.
         # Una flecha que ya salió no desaparece ni cambia su trayectoria.
@@ -194,7 +197,7 @@ class BasicEnemy:
                 self.enter("strike")
                 self.cooldown = ai["recovery"] / ai["aggression"]
         elif self.state == "strike":
-            if self.timer >= COMMON["strike"]:
+            if self.timer >= self.common["strike"]:
                 self.enter("recover")
         elif self.state == "recover":
             self.facing = 1 if dx >= 0 else -1
@@ -226,7 +229,7 @@ class BasicEnemy:
             if self.kind == "archer":
                 # El índice 5 suelta la cuerda en el mismo paso que spawn_arrow.
                 if self.state == "prepare":
-                    index = min(4, int(self.timer / ARCHER["windup"] * 5))
+                    index = min(4, int(self.timer / self.archer["windup"] * 5))
                 elif self.state == "strike":
                     index = 5
                 else:
@@ -253,7 +256,7 @@ class BasicEnemy:
             # Mostrar todo el alcance físico evita golpes fuera de la señal visible.
             y = self.rect.bottom - (20 if self.state == "strike" else 3)
             origin = (self.rect.centerx, y)
-            end = (self.rect.centerx + self.facing * (self.rect.width // 2 - 2 + SOLDIER["reach"]), y)
+            end = (self.rect.centerx + self.facing * (self.rect.width // 2 - 2 + self.ai["reach"]), y)
             pygame.draw.line(surface, cfg.COLORS["ink"], camera.point(origin), camera.point(end), 4)
             pygame.draw.line(surface, cfg.COLORS["red"] if self.state == "prepare" else cfg.COLORS["gold"],
                              camera.point(origin), camera.point(end), 1 if self.state == "prepare" else 2)
@@ -267,7 +270,7 @@ class BasicEnemy:
             pygame.draw.line(surface, (255, 235, 162), (x, y - 2), (x, y + 1))
             if self.kind == "archer":
                 origin = pygame.Vector2(self.rect.centerx + self.facing * 15,
-                                        self.rect.bottom - COMMON["aim_height"])
+                                        self.rect.bottom - self.common["aim_height"])
                 pygame.draw.line(surface, cfg.COLORS["gold"], camera.point(origin),
                                  camera.point(origin + self.aim * 110), 1)
         if debug and self.alive:
@@ -310,7 +313,7 @@ class ForestCaptain(BasicEnemy):
             self.guard_break = CAPTAIN["guard_break"]
         self.last_hit = "damage"
         self.health = max(0, self.health - damage)
-        self.hurt_time = COMMON["hurt"]
+        self.hurt_time = self.common["hurt"]
         if not self.alive:
             self.enter("death")
             self.attack_rect = None
@@ -374,7 +377,7 @@ class ForestCaptain(BasicEnemy):
                 self.enter("idle")
         else:
             self.facing = 1 if dx >= 0 else -1
-            if abs(dx) > ARCHER["maximum"]:
+            if abs(dx) > self.archer["maximum"]:
                 # Yun puede retirarse: no hay disparos invisibles a lo largo del mapa.
                 self.state = "watch"
             elif abs(dx) > ai["charge_range"]:
@@ -399,7 +402,7 @@ class ForestCaptain(BasicEnemy):
             x = self.rect.right - 2 if self.facing > 0 else self.rect.left - reach + 2
             self.attack_rect = pygame.Rect(x, self.rect.bottom - 32, reach, 28)
             if not self.hit_player and self.attack_rect.colliderect(player.rect):
-                combat.damage_player(player, COMMON["damage"], self.rect.centerx)
+                combat.damage_player(player, self.common["damage"], self.rect.centerx)
                 self.hit_player = True
         # Solo el capitán asignado a este nivel está limitado por la arena.
         if self is getattr(world, "guardian", None):

@@ -1,10 +1,13 @@
-# Yun: Los Cuatro Talismanes — Nivel 1: Bosque de bambú
+# Yun: Los Cuatro Talismanes — Bosque y Mercado ocupado
 
-Demo de game jam en Python/Pygame. Se llevaron a Lian para que entregue el talismán;
-Yun ya posee el **Conejo** y persigue a sus captores hacia el mercado. Solo el
-bosque es jugable. El capitán protege la salida; no se implementa el mercado.
+Juego de game jam en Python/Pygame. Los soldados secuestraron a Lian, la novia de
+Yun. Yun conserva el **Talismán del Conejo desde el inicio** y utiliza su poder
+para seguir a los captores por el bosque y el Mercado ocupado. La cinta roja de
+Lian señala la Fortaleza del Tigre. Los dos primeros niveles son jugables; el
+rescate continúa en la fortaleza, anunciada para el siguiente nivel.
+Shift es el impulso del Conejo durante toda la aventura.
 
-El nivel mide **13280 px** y tiene **33 enemigos**: quince soldados en el tramo de
+El bosque mide **13280 px** y tiene **33 enemigos**: quince soldados en el tramo de
 espada, diecisiete amenazas en el de arqueros y un capitán solo. El inicio es seguro.
 La meta es una partida de **unos dos minutos**, con aprendizaje progresivo y dos
 checkpoints; una ruta optimizada puede terminar antes.
@@ -34,14 +37,34 @@ corresponde. El HUD, textos y menús se dibujan después a resolución de ventan
 La UI busca fuentes en `assets/fonts/` (`body.ttf` y `title.ttf` opcionales), después
 fuentes con serif del sistema y finalmente la fuente incluida con Pygame.
 
+## Arte integrado y revisión de zonas
+
+Los 35 PNG definitivos del manifiesto generado están conectados a la presentación
+del bosque, la interfaz o el banco visual de zonas futuras. El cielo candidato
+del bosque permanece exclusivamente en revisión; la partida conserva el panorama.
+El estado y las capturas están en [el informe de arte](docs/art-production-report.md).
+
+```powershell
+.\.venv\Scripts\python.exe main.py --art-review forest
+.\.venv\Scripts\python.exe main.py --art-review temple
+.\.venv\Scripts\python.exe main.py --art-review fortress
+```
+
+En esas vistas: **1/2/3** cambia de zona, **A/D o flechas** desplaza la cámara,
+**Espacio** alterna el avance automático, **T** muestra el atlas completo,
+**L** aísla capas y partículas, **C** compara candidato y panorama en el bosque,
+**F11** alterna pantalla completa y **Esc** cierra. No simulan encuentros ni niveles.
+La onda de suelo se muestra como animación de revisión: no tiene un evento jugable
+en el bosque y no se añadieron ataques para utilizarla.
+
 ## Controles
 
 | Tecla | Acción |
 |---|---|
 | A / D | Moverse |
 | W / Espacio | Saltar; mantener para salto completo |
-| Shift | Impulso del Conejo, disponible desde el inicio; uno en el aire por salto |
-| Enter | Omitir el texto inicial (4 s, permite moverse) o la viñeta final |
+| Shift | Impulso del Conejo desde el inicio. Un uso aéreo por aterrizaje |
+| Enter | Omitir texto; desde la victoria del bosque, continuar al mercado |
 | J | Espada; pulsaciones cerca del final encadenan hasta tres golpes |
 | K mantenido | Disparo de Chi |
 | F1 | Mostrar/ocultar cuerpos, lienzos, anclajes y áreas de ataque |
@@ -53,6 +76,33 @@ fuentes con serif del sistema y finalmente la fuente incluida con Pygame.
 | R | Reiniciar el checkpoint con vida y Chi completos |
 
 L, Q/E y 1–4 quedan reservadas. No hacen falta para completar esta demo.
+
+## Menú y obstáculos del mercado
+
+El **nivel 2 tiene dificultad alta**: 33 tropas en nueve formaciones distintas,
+arqueros a dos alturas y una escolta final de seis enemigos. Pueden coincidir
+dos ataques anunciados, separados al menos 0,30 s dentro de cada escuadra;
+solo uno puede ser de espada. El reto está en separar tropas, devolver flechas,
+elegir altura y rodear escudos con el Conejo. Vida y daño de Yun se conservan.
+Los tres faroles están en X5632, X11072 y X14656; el último requiere la cinta.
+El piloto sin mejoras lo completa en **144,62 s**, bajando a **1 de vida**.
+Diseño, balance y validación en [el informe del mercado](docs/market-level-report.md).
+
+La portada incorpora la ilustración nueva del repositorio. Usa flechas o W/S y
+Enter/Espacio para elegir **Nueva partida** o **Salir**; también admite ratón y F11.
+
+En el Mercado ocupado hay cinco carretillas y tres murallas de piedra:
+
+- **Carretilla:** un golpe de espada con J abre el paso.
+- **Muralla:** acércate mirando hacia ella, mantén **J durante 1,2 segundos** y
+  suéltalo cuando la barra indique **SUELTA J**. Una carga incompleta no la rompe.
+- La carga inmoviliza a Yun. Recibir daño, pausar, abrir la guía o el inventario,
+  o perder el foco de la ventana cancela la carga.
+- Los faroles guardan qué obstáculos estaban destruidos; R restaura ese estado.
+
+Seis caballeros dragón del prototipo remoto se integran en los grupos del mercado.
+Se conservan el recorrido local, el inventario y la pista de Lian que conduce a
+la Fortaleza del Tigre. Yun mantiene el Conejo durante toda la aventura.
 
 ## Encuentros y ritmo del bosque
 
@@ -126,19 +176,16 @@ La agresividad modifica pausas/recuperación; no modifica daño ni vida.
 | `LEVEL / STAGES / ENCOUNTERS / GAPS / PLATFORMS / BAMBOO_FEET` | Coordenadas declaradas | Longitud, transiciones y colocación; sin lógica de reloj |
 
 Yun sigue calibrado en `settings.py`: velocidad 160, dash 360 durante 0,16 s,
-cooldown 0,65 s, invulnerabilidad de dash 0,10 s, espada 18/18/30, Chi 10 y
+recarga inicial de 4 s, invulnerabilidad de dash 0,10 s, espada 18/18/30, Chi 10 y
 flecha devuelta 30 a velocidad 360. El Chi cuesta 6, regenera 12/s tras 1,2 s
 sin disparar, y se recuperan 3 al golpear con espada u 8 al devolver una flecha.
 No se activan los parámetros reservados para otros talismanes.
 
-Los impactos conservan hitstop de 25 ms (60 ms con remate), partículas y estelas.
-El impulso del Conejo usa una animación RGBA real de seis frames de viento mint,
-extraída de la cuarta fila de `assets/concepts/combat-vfx-sheet.png` y girada 90°
-para extenderse horizontalmente detrás de Yun. La hoja no contiene una fila propia
-de Conejo: se reutiliza su viento como efecto visual, sin activar otro poder.
-Se exporta a `sprites/effects/rabbit_trail.png` (576×64; seis celdas de 96×64),
-con pivote (88,32), espejo hacia la izquierda y disipación de 0,30 s. Sustituye las
-siluetas de carrera; no cambia distancia, cooldown ni invulnerabilidad del impulso.
+Los impactos conservan hitstop de 25 ms (60 ms con remate). Usan los cuatro frames
+de `hit_spark.png`; las partículas equivalentes quedan como fallback. El impulso
+usa la hoja dedicada `yun/dash.png` y una sola estela `rabbit_trail.png` de seis
+frames (96×64), pivote (88,32), espejo a la izquierda y disipación de 0,30 s.
+Los PNG son los del manifiesto generado; no cambian las reglas del impulso.
 
 Se toma el máximo al golpear varios objetivos. Las pulsaciones recibidas durante
 hitstop se conservan; pausa congela toda la simulación y R limpia el feedback.
@@ -163,21 +210,20 @@ procedural del mismo tamaño. La advertencia se imprime una sola vez por recurso
 No se generan PNG sobre tus archivos ni se cambian colisiones al sustituir arte.
 Las cargas y los reflejos se guardan en caché.
 
-## Preparar el arte real
+## Verificar el arte real
 
-El pipeline se ejecuta con el Python del sistema que tiene Pillow. El juego sigue
-utilizando `.venv` y no necesita Pillow durante la ejecución:
+La validación de PNG usa el Python del sistema con Pillow. El juego utiliza
+`.venv` y no necesita Pillow durante la ejecución:
 
 ```powershell
 python -m pip install -r requirements-art.txt
-python tools/process_assets.py
-python tools/process_assets.py --check
-.\.venv\Scripts\python.exe tools/verify_assets.py
+python tools/verify_generated_art.py
+.\.venv\Scripts\python.exe tools/verify_art_integration.py
 ```
 
-Regenerar únicamente los ocho recursos nuevos del bosque:
-` .\.venv\Scripts\python.exe tools/generate_forest_assets.py `.
-Este generador no procesa ni sobrescribe recursos de otros niveles.
+Los scripts históricos `process_assets.py`, `generate_forest_assets.py` y
+`prepare_generated_art.py` son herramientas de producción: pueden sobrescribir
+los PNG entregados. No se necesitan para ejecutar ni verificar esta integración.
 
 `tools/process_assets.py` exporta 33 PNG RGBA con `Image.NEAREST`. No escribe en
 `assets/concepts/`: el manifiesto `assets/processed_manifest.json` registra sus
@@ -192,8 +238,8 @@ flexionar las rodillas. Cada fuente se calibra una vez a esa unidad y comparte u
 ajuste global para respetar el lienzo de 64x64. No se normaliza el tamaño de cada
 pose por separado. La raíz horizontal se registra en la cuadrícula original para
 que la alternancia de los pies no arrastre el personaje. Los frames exportados de
-salto son ascenso, ápice, caída y preparación/aterrizaje. El dash sigue usando su
-placeholder hasta disponer de una hoja dedicada.
+salto son ascenso, ápice, caída y preparación/aterrizaje. El dash usa sus cuatro
+frames dedicados de 64×64, con el mismo anclaje (32,56).
 
 El cargador expone `is_real(key)` después de validar la imagen. El corte adicional
 de espada solo se dibuja si Yun usa el placeholder. El arquero muestra el frame 5
@@ -237,8 +283,8 @@ procedural local. No se modifican originales de arte.
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 .\.venv\Scripts\python.exe main.py --headless --frames 120 --screenshot artifacts/smoke.png
 .\.venv\Scripts\python.exe tools/verify_demo.py
-python tools/process_assets.py --check
-.\.venv\Scripts\python.exe tools/verify_assets.py
+python tools/verify_generated_art.py
+.\.venv\Scripts\python.exe tools/verify_art_integration.py
 ```
 
 Los tests usan SDL dummy, sin abrir ventanas. `verify_demo.py` usa acciones normales
@@ -247,14 +293,14 @@ bajas concedidas. Usa espada en el segundo tramo, devolución en los mixtos y
 observa los tres patrones del capitán. Guarda capturas y tiempos por tramo en
 `artifacts/demo_verification.json`. `--visible` muestra el mismo recorrido.
 
-La ruta automática entra a los tramos en **0 / 25,19 / 55,49 / 103,07 s**.
-Se completa en **130,67 s**, con capitán de **20,74 s**, 33 bajas y 14 devoluciones.
+La ruta automática entra a los tramos en **0 / 25,77 / 56,07 / 103,64 s**.
+Se completa en **131,24 s**, con capitán de **20,74 s**, 33 bajas y 14 devoluciones.
 El tiempo final y la pelea del capitán se registran en
 `artifacts/demo_verification.json`; el informe enlazado arriba recoge la medición
 final. No se añaden esperas para forzar 120 s. Falta calibración subjetiva con
 teclado y escucha real; no hay derrota por tiempo.
 
-Las **71 pruebas** incluyen separación y turnos de soldados, dirección comprometida,
+Las **101 pruebas** incluyen separación y turnos de soldados, dirección comprometida,
 retirada tras dash, bordes de plataforma, aviso/velocidad/puntería de arqueros,
 devolución elevada y contra primera línea, tres patrones a vida completa,
 evasión con Conejo y castigo, ruptura de postura, restauración del checkpoint,
@@ -282,9 +328,8 @@ con teclado y escucha real de los sonidos sintetizados.
 - `README.md`: encuentro, calibración, alcance y resultados reproducibles.
 
 El capitán reutiliza el arte y las animaciones del soldado con escudo; los colores
-y sonidos distinguen los patrones. Los nuevos recursos exclusivos del bosque se
-generan con `tools/generate_forest_assets.py`, sin dependencias nuevas, y se
-registran con hashes en `assets/forest_manifest.json`.
+y sonidos distinguen los patrones. Los recursos generados entregados se registran
+con hashes y estados de revisión en `assets/generated_art_manifest.json`.
 No se implementaron otros niveles, poderes ni guardado en disco.
 
 ## Auditoría histórica visual y HUD arcade — 4 de diciembre de 2026
@@ -411,5 +456,43 @@ La devolución de flechas sigue recuperando 8 Chi.
 Los faroles guardan juntos materiales, mejoras, objetos restantes y recompensas
 únicas de enemigos y bambúes. R o reintentar tras morir restaura ese estado exacto,
 con vida/Chi restaurados y Conejo listo. Antes del primer farol se vuelve al estado
-inicial sin materiales ni mejoras. Una caída no letal conserva la progresión.
+de entrada del nivel: el mercado conserva los materiales y mejoras heredados del
+bosque. Una caída no letal conserva la progresión.
 El guardado dura la sesión; cerrar el programa no crea una partida en disco.
+
+## Nivel 2: Mercado ocupado
+
+Vence al capitán del bosque, alcanza la salida y confirma **Seguir al mercado**.
+La transición conserva materiales, orden de pilas, recetas y vida máxima; restaura
+vida/Chi y prepara el dash. También hay acceso de desarrollo directo:
+
+```powershell
+.\.venv\Scripts\python.exe main.py --level market
+```
+
+El mercado mide 15360 px, con 27 tropas existentes en nueve escuadras, puestos
+cerrados, coberturas, tres plataformas y dos faroles. El piloto completo dura
+125,49 s con estadísticas base, sin fabricar mejoras. Las zonas avanzan por posición.
+
+Sigue al transporte de prisioneros y vence a su escolta. Acércate a la cinta roja
+atada al carro para reconocer el rastro de Lian y cruza hacia la fortaleza.
+Los mensajes son omitibles; el talismán permanece con Yun y su estela está completa
+desde el bosque. La salida requiere la pista y a Yun con vida. El cierre anuncia
+el siguiente nivel.
+
+Los faroles guardan juntos mundo, inventario, mejoras y pista. R/muerte conserva lo
+guardado y revierte lo posterior; Yun mantiene el Conejo también al reiniciar.
+El mercado utiliza silencio musical explícito y los SFX sintetizados existentes.
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe main.py --level market --headless --frames 120 --screenshot artifacts/market/owned_talisman/market_smoke.png
+.\.venv\Scripts\python.exe tools/verify_market.py
+.\.venv\Scripts\python.exe tools/verify_market.py --from-forest
+```
+
+[Informe del nivel 2](docs/market-level-report.md),
+[contratos y archivos de arte](assets/market/manifest.json) y
+[prompts de producción con image_gen integrado](assets/market/production-prompts.json).
+Originales en `assets/market/originals/`; `tools/prepare_market_art.py` prepara
+derivados separados. Las capturas y resultados actuales están en `artifacts/market/owned_talisman/`.

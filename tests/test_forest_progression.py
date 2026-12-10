@@ -141,8 +141,11 @@ class ForestProgressionTests(unittest.TestCase):
         game.level.guardian.health = 0
         game.level.update(2, game.player, game.combat)
         self.assertTrue(game.level.finished)
+        completed_forest = game.level
         game.handle_events([pygame.event.Event(pygame.KEYDOWN, key=pygame.K_RETURN)])
-        self.assertTrue(game.level.outro_skipped)
+        self.assertTrue(completed_forest.finished)
+        self.assertEqual(game.level.definition.id, "market")
+        self.assertFalse(game.level.finished)
         game.draw()
 
 

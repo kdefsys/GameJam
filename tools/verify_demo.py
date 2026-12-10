@@ -118,7 +118,7 @@ class DemoPilot:
 
 def apply_actions(game, held, pressed):
     keys = {"left": pygame.K_a, "right": pygame.K_d, "jump": pygame.K_SPACE,
-            "chi": pygame.K_k}
+            "chi": pygame.K_k, "sword": pygame.K_j}
     game.held_keys = {key for action, key in keys.items() if held.get(action)}
     game.pending.update(pressed)
 

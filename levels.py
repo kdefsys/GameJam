@@ -9,7 +9,9 @@ import pygame
 import settings as cfg
 from enemies import BasicEnemy, ForestCaptain
 from progression import Progression
+from zone_visuals import ZoneVisuals
 from progression_balance import MATERIALS
+from level_data import FOREST_DEFINITION
 from forest_balance import MATERIAL_PICKUPS, MATERIAL_REWARDS
 from forest_balance import (LEVEL, INTRO, STAGES, COMMON, CAPTAIN, ARCHER, ENCOUNTERS, BAMBOO_FEET,
                             GAPS, PLATFORMS, COVERS, CHECKPOINTS)
@@ -20,6 +22,7 @@ class Camera:
     x: float = 0.0
     y: float = cfg.CAMERA_Y
     offset: tuple = (0, 0)
+    world_width: int = cfg.BLOCK1_WIDTH
 
     @property
     def view(self):
@@ -33,7 +36,7 @@ class Camera:
         return rect.move(-round(self.x) + self.offset[0], -round(self.y) + self.offset[1])
 
     def follow(self, player, dt, immediate=False):
-        target = max(0, min(cfg.BLOCK1_WIDTH - cfg.INTERNAL_WIDTH,
+        target = max(0, min(self.world_width - cfg.INTERNAL_WIDTH,
                             player.rect.centerx - cfg.INTERNAL_WIDTH * .40))
         self.x = target if immediate else self.x + (target - self.x) * (1 - math.exp(-7 * dt))
 
@@ -79,28 +82,33 @@ class Bamboo:
 
 
 class Level:
-    def __init__(self, assets, progression=None):
+    def __init__(self, assets, progression=None, definition=FOREST_DEFINITION, *, max_health=cfg.PLAYER_HEALTH):
+        self.definition, self.balance = definition, definition.balance
+        self.width, self.height = self.balance.LEVEL["width"], definition.height
+        self.entry_max_health = max_health
+        self.rabbit_owned = True
         self.progression = progression if progression is not None else Progression()
         self.assets = assets
-        self.camera = Camera()
-        self.use_panorama = assets.is_real("bg.forest.panorama") and not all(
+        self.camera = Camera(world_width=self.width)
+        self.visuals = ZoneVisuals(assets, definition.visual_zone)
+        self.use_panorama = definition.id == "forest" and assets.is_real("bg.forest.panorama") and not all(
             assets.is_real(f"bg.forest.{layer}")
             for layer in ("sky", "far", "mid", "foreground"))
-        edges = [0] + [x for gap in GAPS for x in gap] + [cfg.BLOCK1_WIDTH]
+        edges = [0] + [x for gap in self.balance.GAPS for x in gap] + [self.width]
         self.ground = [pygame.Rect(left, cfg.GROUND_Y, right - left, 64)
                        for left, right in zip(edges[::2], edges[1::2])]
-        self.ground += [pygame.Rect(x, 304, 32, 16) for x in (224, 2176, 3008, 3488)]
-        self.platforms = [pygame.Rect(*rect) for rect in PLATFORMS]
-        self.covers = [pygame.Rect(*rect) for rect in COVERS]
-        self.checkpoint_feet = (72, cfg.GROUND_Y)
+        self.ground += [pygame.Rect(x, 304, 32, 16) for x in definition.stumps]
+        self.platforms = [pygame.Rect(*rect) for rect in self.balance.PLATFORMS]
+        self.covers = [pygame.Rect(*rect) for rect in self.balance.COVERS]
+        self.checkpoint_feet = definition.spawn
         self.checkpoint_index = 0
         # Frame 48x64, activador local (8,8,32,56), anclaje (24,64).
-        self.checkpoint_trigger = pygame.Rect(LEVEL["checkpoint_x"] - 24 + 8, 320 - 64 + 8, 32, 56)
+        self.checkpoint_trigger = pygame.Rect(self.balance.CHECKPOINTS[0] - 16, 264, 32, 56)
         self.finished = False
         self.outro_skipped = False
         self.time = 0.0
         self.kills = 0
-        self.banner_title = STAGES[0][3]
+        self.banner_title = self.balance.STAGES[0][3]
         self.banner_age = 0.0
         self.seen_headings = {self.banner_title}
         self.hints = {}
@@ -109,15 +117,15 @@ class Level:
         self.tutorial_feedback_time = 0.0
         self.tutorial_feedback_queue = []
         self.checkpoint_burst_age = 10.0
-        self.message = INTRO
-        self.message_time = LEVEL["intro_seconds"]
+        self.message = self.balance.INTRO
+        self.message_time = self.balance.LEVEL["intro_seconds"]
         self.intro_skipped = False
         self.squad_cooldowns = {}
         self.active_squad = None
         self.restoration_age = -1.0
         self.bonus_rect = pygame.Rect(380, 245, 16, 20)
         self.bonus_collected = False
-        self.supplies_rect = pygame.Rect(10776, 296, 20, 24)
+        self.supplies_rect = pygame.Rect(*definition.supplies)
         self.supplies_collected = False
         self.grass_cache = {}
         self.lantern_glow = pygame.Surface((64, 64), pygame.SRCALPHA)
@@ -125,21 +133,26 @@ class Level:
             pygame.draw.circle(self.lantern_glow, (255, 177, 72, alpha), (32, 32), radius)
         self._make_encounters()
         self.pickups = [dict(id=key, material=material, quantity=quantity, feet=feet)
-                        for key, material, quantity, feet in MATERIAL_PICKUPS]
+                        for key, material, quantity, feet in self.balance.MATERIAL_PICKUPS]
         self.emitted_rewards = set()
         self.pickup_notices = set()
         self.material_tip_seen = False
         self.checkpoint_state = self._snapshot()
         rng = random.Random(48)
-        self.leaves = [[rng.uniform(0, cfg.BLOCK1_WIDTH), rng.uniform(30, 370),
+        self.leaves = [[rng.uniform(0, self.width), rng.uniform(30, 370),
                        rng.uniform(8, 20), rng.uniform(10, 22)] for _ in range(180)]
-        leaf = assets.image("bg.forest.particle")
-        self.leaf_images = [pygame.transform.rotate(leaf, angle) for angle in (-25, 0, 25)]
+        if definition.id == "forest":
+            leaf = assets.image("bg.forest.particle")
+            self.leaf_images = [pygame.transform.rotate(leaf, angle) for angle in (-25, 0, 25)]
+        else:
+            self.leaves, self.leaf_images = [], []
 
     def _make_encounters(self):
-        self.bamboos = [Bamboo(self.assets, feet) for feet in BAMBOO_FEET]
-        self.enemies = [BasicEnemy(self.assets, kind, feet, squad)
-                        for kind, feet, squad in ENCOUNTERS]
+        self.bamboos = [Bamboo(self.assets, feet) for feet in self.balance.BAMBOO_FEET]
+        self.enemies = [BasicEnemy(self.assets, kind, feet, squad, common=self.balance.COMMON,
+                                  soldier=self.balance.SOLDIER, archer=self.balance.ARCHER,
+                                  profile=getattr(self.balance, "DRAGON_KNIGHT", None) if kind == "dragon_knight" else None)
+                        for kind, feet, squad in self.balance.ENCOUNTERS]
         for enemy in self.enemies:
             if enemy.squad == "acero_solo":
                 enemy.ai = dict(enemy.ai, speed=80, windup=.60, recovery=.70)
@@ -147,8 +160,10 @@ class Level:
                 enemy.ai = dict(enemy.ai, speed=72, windup=.62, recovery=.72)
             if enemy.squad == "flechas_pareja" and enemy.home_x == 10432:
                 enemy.cooldown = .60
-        self.enemies.append(ForestCaptain(self.assets))
-        self.guardian = self.enemies[-1]  # compatibilidad con feedback y snapshots
+        self.guardian = None
+        if self.definition.boss_title:
+            self.enemies.append(ForestCaptain(self.assets))
+            self.guardian = self.enemies[-1]
         for kind, actors in (("bamboo", self.bamboos), ("enemy", self.enemies)):
             for index, actor in enumerate(actors):
                 actor.material_emitter = f"{kind}.{index}"
@@ -156,7 +171,7 @@ class Level:
     def skip_intro(self):
         if self.finished:
             self.outro_skipped = True
-        if self.message == INTRO:
+        if self.message == self.balance.INTRO:
             self.message_time = 0.0
             self.intro_skipped = True
 
@@ -167,14 +182,14 @@ class Level:
             return False
         attacking = sum(e is not enemy and e.alive
                         and e.state in ("prepare", "strike") for e in self.enemies)
-        if attacking >= COMMON["max_attackers"]:
+        if attacking >= self.balance.COMMON["max_attackers"]:
             return False
-        self.squad_cooldowns[enemy.squad] = COMMON["attack_stagger"]
+        self.squad_cooldowns[enemy.squad] = self.balance.COMMON["attack_stagger"]
         return True
 
     def release_attack(self, enemy):
         if enemy.squad is not None:
-            self.squad_cooldowns[enemy.squad] = COMMON["squad_cooldown"]
+            self.squad_cooldowns[enemy.squad] = self.balance.COMMON["squad_cooldown"]
 
     def _snapshot(self):
         def state(actor):
@@ -185,10 +200,14 @@ class Level:
                     bamboos=[state(b) for b in self.bamboos],
                     bonus=self.bonus_collected, supplies=self.supplies_collected,
                     tutorial=self.tutorial_done.copy(),
-                    squad_cooldowns=self.squad_cooldowns.copy())
+                    squad_cooldowns=self.squad_cooldowns.copy(),
+                    max_health=self.entry_max_health + int(self.bonus_collected))
+
+    def obstacle_solids(self):
+        return [b.rect for b in self.bamboos if b.alive]
 
     def all_solids(self):
-        return self.ground + self.platforms + self.covers + [b.rect for b in self.bamboos if b.alive]
+        return self.ground + self.platforms + self.covers + self.obstacle_solids()
 
     def projectile_solids(self):
         # Bambú recibe daño antes de la colisión; plataformas dejan pasar flechas y Chi.
@@ -199,9 +218,9 @@ class Level:
 
     def move_actor(self, actor, dx, dy):
         """Barrido por subpasos <= 4 px, con plataformas de un solo sentido."""
-        walls = self.ground + self.covers + [b.rect for b in self.bamboos if b.alive]
+        walls = self.ground + self.covers + self.obstacle_solids()
         # Límites laterales de esta entrega; el hueco del arroyo permanece abierto.
-        walls += [pygame.Rect(-32, -512, 32, 2048), pygame.Rect(cfg.BLOCK1_WIDTH, -512, 32, 2048)]
+        walls += [pygame.Rect(-32, -512, 32, 2048), pygame.Rect(self.width, -512, 32, 2048)]
         for axis, amount in ((0, dx), (1, dy)):
             if amount == 0:
                 continue
@@ -326,7 +345,7 @@ class Level:
     def update_materials(self, player):
         if player.health <= 0:
             return
-        for emitter, material, quantity in MATERIAL_REWARDS:
+        for emitter, material, quantity in self.balance.MATERIAL_REWARDS:
             actor = next((a for a in self.bamboos + self.enemies
                           if getattr(a, "material_emitter", None) == emitter), None)
             if actor is not None and not actor.alive and emitter not in self.emitted_rewards:
@@ -465,8 +484,7 @@ class Level:
         self.tutorial_feedback_time = 0.0
         self.tutorial_feedback_queue.clear()
         player.restore(self.checkpoint_feet)
-        if self.bonus_collected:
-            player.max_health = player.health = cfg.PLAYER_HEALTH + 1
+        player.max_health = player.health = self.checkpoint_state["max_health"]
         combat.reset()
         self.finished = False
         self.outro_skipped = False
@@ -485,7 +503,7 @@ class Level:
 
     def lesson(self, player):
         x = player.rect.centerx
-        tips = ("Conejo desde el inicio: salta y usa Shift para cruzar y esquivar.",
+        tips = ("El Conejo te acompaña: salta y usa Shift para cruzar y esquivar.",
                 "Espada, posición y dash: busca la recuperación del soldado.",
                 "J devuelve flechas: abre la primera línea y recupera Chi.",
                 "Capitán: esquiva el rojo, rodea el oro y devuelve el jade.")
@@ -495,23 +513,10 @@ class Level:
         return STAGES[-1][3], tips[-1]
 
     def draw_background(self, surface):
-        if self.use_panorama:
-            self._draw_layer(surface, "panorama", .30)
-            # Capas transparentes: conservar la ilustración y añadir profundidad.
-            for layer, factor in (("far", .12), ("mid", .55)):
-                if self.assets.is_real(f"bg.forest.{layer}"):
-                    self._draw_layer(surface, layer, factor)
-            return
-        for layer, factor in (("sky", 0), ("far", .15), ("mid", .45)):
-            self._draw_layer(surface, layer, factor)
+        self.visuals.draw_background(surface, self.camera.x, panorama=self.use_panorama)
 
     def _draw_layer(self, surface, layer, factor):
-        image = self.assets.image(f"bg.forest.{layer}")
-        width = image.get_width()
-        offset = round(self.camera.x * factor) % width
-        surface.blit(image, (-offset, 0))
-        if offset:
-            surface.blit(image, (width - offset, 0))
+        self.visuals.draw_layer(surface, layer, self.camera.x, factor)
 
     def draw_world(self, surface, debug=False):
         real_tiles = self.assets.is_real("tiles.forest")
@@ -598,7 +603,11 @@ class Level:
         for x, frame in ((1376, 0), (2784, 1), (3856, 2), (5920, 0),
                          (7120, 1), (8960, 2), (10848, 0), (12480, 3)):
             if self.camera.view.left - 96 < x < self.camera.view.right + 96:
-                surface.blit(self.assets.image("prop.forest_story", frame), self.camera.point((x, 272)))
+                image = self.assets.image("prop.forest_story", frame)
+                # Las celdas tienen margen transparente inferior: apoyar los píxeles
+                # visibles en el mismo suelo, sin cambiar la geometría.
+                top = cfg.GROUND_Y - image.get_bounding_rect().bottom
+                surface.blit(image, self.camera.point((x, top)))
 
     def _draw_exit(self, surface):
         x, y = self.camera.point((LEVEL["exit_x"], 247))
@@ -650,8 +659,7 @@ class Level:
             surface.blit(sparks, (x - 56, y - 89))
 
     def draw_foreground(self, surface):
-        if not self.use_panorama or self.assets.is_real("bg.forest.foreground"):
-            self._draw_layer(surface, "foreground", 1.15)
+        self.visuals.draw_foreground(surface, self.camera.x, panorama=self.use_panorama)
         for i, (x, y, _, _) in enumerate(self.leaves):
             sway = math.sin(self.time * 1.7 + i * 2.1)
             point = self.camera.point((x + sway * 9, y + math.cos(self.time + i) * 2))
