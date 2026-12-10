@@ -121,7 +121,7 @@ silencio explícito; SFX sintetizados existentes.
 
 | Comprobación | Resultado |
 |---|---|
-| Suite completa | **138 pruebas OK**, [registro](../artifacts/market/hard_mode/tests.log) |
+| Suite completa tras integrar main | **143 pruebas OK**, [registro](../artifacts/market/hard_mode/merge_tests.log) |
 | Campaña bosque → mercado | Ambas victorias, progreso trasladado y Conejo presente todo el tiempo |
 | Bosque | 131,24 s, 33 bajas, 14 devoluciones, dos fases del capitán y ambos faroles |
 | Mercado | **144,62 s**, 33 bajas, 15 devoluciones, vida mínima **1/5** y final 5 |
@@ -144,6 +144,9 @@ por encuentro sí permiten detectar dónde está la presión.
 Las ocho pruebas nuevas cubren la concurrencia, el desfase, la duración real de
 avisos, puntería fija, prohibición de iniciar disparos fuera de cámara, soporte
 de perchas, coberturas de escolta, provisiones, reinicios y aislamiento del bosque.
+Además se migraron cinco regresiones del prototipo remoto al mercado actual en
+`tests/test_market_mechanics.py`; su antiguo balance queda sustituido por
+`market_balance.py`. Se conserva el historial del prototipo en Git.
 
 Resultados y capturas actuales en [hard_mode](../artifacts/market/hard_mode/):
 [campaña completa](../artifacts/market/hard_mode/campaign_verification.json),

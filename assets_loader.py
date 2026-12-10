@@ -359,6 +359,20 @@ class AssetLoader:
                 for y in range(top + 12, h, 17):
                     pygame.draw.line(surface, (172, 186, 114), (x, y), (x + 4, y))
                     pygame.draw.polygon(surface, (70, 115, 65), [(x, y), (x - 7, y - 6), (x - 2, y - 5)])
+        elif key == "prop.cart":
+            if index == 0:
+                pygame.draw.line(surface, (40, 31, 28), (10, 17), (56, 17), 4)
+                pygame.draw.rect(surface, (107, 62, 38), (11, 19, 42, 17))
+                pygame.draw.rect(surface, (191, 130, 65), (13, 20, 38, 4))
+                pygame.draw.circle(surface, (43, 36, 34), (19, 40), 6)
+                pygame.draw.circle(surface, (43, 36, 34), (46, 40), 6)
+                pygame.draw.circle(surface, (185, 143, 82), (19, 40), 2)
+                pygame.draw.circle(surface, (185, 143, 82), (46, 40), 2)
+            else:
+                pygame.draw.line(surface, (75, 43, 33), (9, 36), (49, 26), 4)
+                pygame.draw.line(surface, (143, 91, 48), (15, 20), (49, 35), 4)
+                pygame.draw.circle(surface, (43, 36, 34), (16, 40), 5)
+                pygame.draw.circle(surface, (43, 36, 34), (47, 39), 5)
         elif key == "prop.wall":
             surface.fill((91, 97, 99))
             for y in range(0, h, 16):
