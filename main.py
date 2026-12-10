@@ -207,6 +207,8 @@ class Game:
                 self.held_keys.discard(event.key)
             elif event.type == pygame.MOUSEMOTION:
                 self.ui.hover((event.pos[0] - self.offset[0], event.pos[1] - self.offset[1]))
+                if self.menu:
+                    self.menu_selection = self.ui.selected
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                 if self.mouse_down:
                     continue

@@ -29,19 +29,15 @@ class UI:
 
     def __init__(self, assets):
         self.assets = assets
-        source = pygame.image.load(str(cfg.ROOT / "Batalla final.jpg")).convert()
-        scale = max(cfg.INTERNAL_WIDTH / source.get_width(),
-                    cfg.INTERNAL_HEIGHT / source.get_height())
-        size = (math.ceil(source.get_width() * scale),
-                math.ceil(source.get_height() * scale))
-        scaled = pygame.transform.smoothscale(source, size)
-        crop = pygame.Rect(0, 0, *cfg.INTERNAL_SIZE)
-        crop.center = scaled.get_rect().center
-        self.menu_background = scaled.subsurface(crop).copy()
-        self.menu_title_font = pygame.font.SysFont("segoeui", 32, bold=True)
-        self.menu_subtitle_font = pygame.font.SysFont("segoeui", 13)
-        self.menu_button_font = pygame.font.SysFont("segoeui", 14, bold=True)
-        self.menu_hint_font = pygame.font.SysFont("segoeui", 10)
+        source = pygame.image.load(
+            str(cfg.ASSETS_DIR / "ui" / "main_menu_background.png")
+        ).convert()
+        self.menu_background = source
+        self.menu_kicker_font = pygame.font.SysFont("georgia", 20, bold=True)
+        self.menu_title_font = pygame.font.SysFont("georgia", 62, bold=True)
+        self.menu_subtitle_font = pygame.font.SysFont("georgia", 27, bold=True)
+        self.menu_button_font = pygame.font.SysFont("georgia", 26, bold=True)
+        self.menu_hint_font = pygame.font.SysFont("arial", 14)
         self.size = None
         self.buttons, self.actions = [], []
         self.menu, self.selected = None, 0
@@ -94,68 +90,68 @@ class UI:
         return lines + [line]
 
     def draw_main_menu(self, surface, selection=0, age=0.0):
-        """Portada ilustrada con tipografía y controles de acabado moderno."""
+        """Portada nocturna de Yun con las acciones principales del juego."""
         target = surface
-        surface = pygame.Surface(cfg.INTERNAL_SIZE)
+        design_size = (cfg.INTERNAL_WIDTH * 2, cfg.INTERNAL_HEIGHT * 2)
+        surface = pygame.Surface(design_size)
         self.buttons = []
         surface.blit(self.menu_background, (0, 0))
 
-        panel = pygame.Surface((292, 310), pygame.SRCALPHA)
-        pygame.draw.rect(panel, (12, 26, 38, 145), panel.get_rect(), border_radius=20)
-        pygame.draw.rect(panel, (234, 194, 127, 175), panel.get_rect(), 1, border_radius=20)
-        pygame.draw.line(panel, (246, 202, 131, 200), (32, 1), (260, 1), 2)
-        surface.blit(panel, (174, 24))
-
         def menu_text(text, point, font, color):
             image = font.render(text, True, color)
-            shadow = font.render(text, True, (10, 18, 26))
+            shadow = font.render(text, True, (10, 10, 17))
             rect = image.get_rect(center=point)
-            surface.blit(shadow, rect.move(0, 2))
+            surface.blit(shadow, rect.move(1, 2))
             surface.blit(image, rect)
 
-        menu_text("EL PASO", (320, 60), self.menu_title_font, (255, 218, 153))
-        menu_text("DE LOS CUATRO SELLOS", (320, 91),
-                  self.menu_subtitle_font, (239, 238, 224))
+        menu_text("YUN", (1003, 108), self.menu_kicker_font, (250, 208, 150))
+        menu_text("EL PASO", (1003, 177), self.menu_title_font, (255, 228, 188))
+        menu_text("DE LOS CUATRO", (1003, 230),
+                  self.menu_subtitle_font, (240, 218, 189))
+        menu_text("TALISMANES", (1003, 284),
+                  self.menu_title_font, (173, 49, 57))
+        pygame.draw.line(surface, (232, 190, 133), (843, 324), (1163, 324), 2)
 
-        seal_center = (320, 128)
-        pygame.draw.circle(surface, (129, 42, 46), seal_center, 18)
-        pygame.draw.circle(surface, (241, 198, 129), seal_center, 18, 1)
-        pygame.draw.line(surface, (255, 229, 174), (320, 116), (320, 140), 2)
-        pygame.draw.line(surface, (255, 229, 174), (312, 124), (328, 124), 2)
-        pygame.draw.line(surface, (255, 229, 174), (314, 131), (326, 131), 2)
-        pygame.draw.line(surface, (255, 229, 174), (316, 137), (324, 137), 2)
-
-        actions = (("EMPEZAR EL JUEGO", "start"), ("SALIR DEL JUEGO", "quit"))
+        actions = (("NEW GAME", "start"), ("EXIT", "quit"))
         for index, (label, action) in enumerate(actions):
-            box = pygame.Rect(205, 166 + index * 48, 230, 38)
+            box = pygame.Rect(840, 390 + index * 92, 326, 64)
             selected = index == selection
-            fill = (46, 112, 99) if selected else (30, 47, 62)
-            pygame.draw.rect(surface, fill, box, border_radius=9)
-            pygame.draw.rect(surface, (248, 208, 139) if selected else (199, 183, 151),
-                             box, 2 if selected else 1, border_radius=9)
-            if selected:
-                pygame.draw.line(surface, (255, 224, 169),
-                                 (box.left + 18, box.top + 2),
-                                 (box.right - 18, box.top + 2), 2)
+            border = (246, 202, 139) if selected else (177, 142, 108)
+            pygame.draw.rect(surface, (5, 5, 10), box.move(0, 5), border_radius=4)
+            pygame.draw.rect(surface, (124, 34, 44) if selected else (25, 20, 25),
+                             box, border_radius=4)
+            pygame.draw.rect(surface, border, box, 2, border_radius=4)
+            for x in (box.left + 12, box.right - 12):
+                for y in (box.top + 12, box.bottom - 12):
+                    pygame.draw.rect(surface, border, (x - 4, y - 4, 8, 8), 1)
+            pygame.draw.line(surface, border, (box.left + 22, box.top + 7),
+                             (box.left + 53, box.top + 7), 1)
+            pygame.draw.line(surface, border, (box.right - 53, box.bottom - 7),
+                             (box.right - 22, box.bottom - 7), 1)
             menu_text(label, box.center, self.menu_button_font,
-                      (255, 231, 185) if selected else (237, 238, 231))
+                      (255, 236, 204) if selected else (226, 208, 183))
             self.buttons.append((box, action))
 
-        menu_text("↑  ↓", (268, 273), self.menu_hint_font, (255, 218, 153))
-        menu_text("SELECCIONAR  ·  ENTER PARA CONFIRMAR",
-                  (346, 273), self.menu_hint_font, (232, 235, 228))
+        menu_text("FLECHAS - ENTER PARA SELECCIONAR",
+                  (1003, 604), self.menu_hint_font, (218, 201, 174))
 
-        petals = pygame.Surface(cfg.INTERNAL_SIZE, pygame.SRCALPHA)
-        for i in range(9):
-            x = round((i * 91 + math.sin(age * .6 + i) * 15) % 640)
-            y = round((i * 53 + age * (9 + i % 4)) % 360)
-            if x < 166 or x > 474:
-                pygame.draw.ellipse(petals, (255, 220, 190, 155),
-                                    (x, y, 4, 2))
+        petals = pygame.Surface(design_size, pygame.SRCALPHA)
+        for i in range(8):
+            x = round((i * 167 + math.sin(age * .6 + i) * 16) % design_size[0])
+            y = round((i * 89 + age * (10 + i % 3)) % design_size[1])
+            if (x < 360 or x > 760) and not (820 <= x <= 1180 and 370 <= y <= 560):
+                pygame.draw.ellipse(petals, (238, 143, 159, 180), (x, y, 8, 4))
         surface.blit(petals, (0, 0))
 
         pygame.transform.smoothscale(surface, target.get_size(), target)
-        self.buttons = [(self.rect(tuple(box)), action) for box, action in self.buttons]
+        scale_x = target.get_width() / design_size[0]
+        scale_y = target.get_height() / design_size[1]
+        self.buttons = [
+            (pygame.Rect(round(box.x * scale_x), round(box.y * scale_y),
+                         round(box.width * scale_x), round(box.height * scale_y)),
+             action)
+            for box, action in self.buttons
+        ]
 
     def panel(self, surface, rect, alpha=235, style="wood"):
         """Madera biselada, doble filete, vetas y clavos de bronce."""
