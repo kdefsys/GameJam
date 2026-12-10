@@ -194,6 +194,38 @@ class DemoTests(unittest.TestCase):
         self.assertFalse(game.pending)
         self.assertFalse(game.paused)
 
+    def test_new_game_plays_story_and_space_skips_without_jumping(self):
+        game = Game(headless=True, menu=True)
+        game.perform_ui("start")
+        self.assertTrue(game.story_active)
+        self.assertEqual(len(game.story_scenes), 7)
+        self.assertEqual(game.story_index, 0)
+
+        game.step(game.STORY_SCENE_DURATION)
+        self.assertEqual(game.story_index, 1)
+        game.draw()
+
+        player_position = game.player.rect.copy()
+        game.handle_events([pygame.event.Event(pygame.KEYDOWN, key=pygame.K_SPACE)])
+        self.assertFalse(game.story_active)
+        self.assertGreater(game.game_reveal, 0)
+        self.assertNotIn(pygame.K_SPACE, game.held_keys)
+        self.assertFalse(game.pending)
+        game.step(game.GAME_REVEAL_DURATION)
+        self.assertEqual(game.player.rect, player_position)
+
+    def test_story_automatically_starts_game_after_last_scene(self):
+        game = Game(headless=True, menu=True)
+        game.perform_ui("start")
+        game.story_index = len(game.story_scenes) - 1
+        game.story_time = game.STORY_SCENE_DURATION - cfg.FIXED_DT
+
+        game.step()
+
+        self.assertFalse(game.story_active)
+        self.assertFalse(game.menu)
+        self.assertGreater(game.game_reveal, 0)
+
     def test_multi_target_hitstop_uses_max_and_shake_option_is_preserved(self):
         self.world.bamboos.clear()
         self.world.enemies = [BasicEnemy(self.assets, "lancer", (115, 320)) for _ in range(4)]

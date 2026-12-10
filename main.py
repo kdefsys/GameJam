@@ -18,6 +18,28 @@ from progression import Progression
 
 
 class Game:
+    STORY_SCENES = (
+        "Escena1.jpeg",
+        "Escena2.jpeg",
+        "Escena3.jpeg",
+        "Escena4.jpeg",
+        "Escena5.jpeg",
+        "Escena6.jpeg",
+        "Escena7.jpeg",
+    )
+    STORY_LABELS = (
+        "UN DÍA TRANQUILO",
+        "LA EMBOSCADA",
+        "SIN PODER AYUDAR",
+        "LIAN ES RAPTADA",
+        "EL JURAMENTO",
+        "UNA PROMESA ROTA",
+        "LA BÚSQUEDA COMIENZA",
+    )
+    STORY_SCENE_DURATION = 4.2
+    STORY_FADE_DURATION = .45
+    GAME_REVEAL_DURATION = .35
+
     def __init__(self, *, fullscreen=False, headless=False, menu=None, art_review=None, level="forest"):
         if headless:
             os.environ["SDL_VIDEODRIVER"] = "dummy"
@@ -53,6 +75,12 @@ class Game:
         self.menu = not headless if menu is None else menu
         self.menu_selection = 0
         self.menu_time = 0.0
+        self.story_scenes = ()
+        self.story_active = False
+        self.story_index = 0
+        self.story_time = 0.0
+        self.game_reveal = 0.0
+        self.story_font_size = None
         self.paused = False
         self.help_open = False
         self.inventory_open = False
@@ -132,6 +160,30 @@ class Game:
             self.player.cancel_charge()
         self.ui.set_menu(self.player, self.level, self.paused, self.help_open, self.fullscreen, self.inventory_open)
 
+    def start_story(self):
+        if not self.story_scenes:
+            folder = Path(__file__).resolve().parent / "animacion"
+            self.story_scenes = tuple(
+                pygame.image.load(str(folder / filename)).convert()
+                for filename in self.STORY_SCENES
+            )
+        self.story_active = True
+        self.story_index = 0
+        self.story_time = 0.0
+        self.game_reveal = 0.0
+        self.level.time = 0.0
+
+    def finish_story(self):
+        if not self.story_active:
+            return
+        self.story_active = False
+        self.story_time = 0.0
+        self.game_reveal = self.GAME_REVEAL_DURATION
+        self.paused = False
+        self.pending.clear()
+        self.held_keys.clear()
+        self.player.jump_buffer = self.player.sword_buffer = 0.0
+
     def perform_ui(self, action):
         if action and action.startswith("craft."):
             recipe = action.split(".")[1]
@@ -155,6 +207,7 @@ class Game:
             self.menu_selection = 0
             self.pending.clear()
             self.held_keys.clear()
+            self.start_story()
         elif action == "restart":
             self.restart()
         elif action == "resume":
@@ -224,6 +277,14 @@ class Game:
                         self.toggle_fullscreen()
                     else:
                         self.art_review.key(event.key)
+                elif self.story_active:
+                    if event.key == pygame.K_SPACE:
+                        self.finish_story()
+                        transitioned = True
+                    elif event.key == pygame.K_ESCAPE and self.paused:
+                        self.paused = False
+                    elif event.key == pygame.K_F11:
+                        self.toggle_fullscreen()
                 elif self.menu:
                     if event.key == pygame.K_F11:
                         self.toggle_fullscreen()
@@ -272,7 +333,7 @@ class Game:
                 self.held_keys.discard(event.key)
                 self.suppressed_keys.discard(event.key)
                 if (event.key == pygame.K_j and was_held and not self.menu
-                        and not (self.paused or self.help_open or self.inventory_open)):
+                        and not (self.story_active or self.paused or self.help_open or self.inventory_open)):
                     self.pending.add("sword_release")
             elif event.type == pygame.MOUSEMOTION:
                 self.ui.hover((event.pos[0] - self.offset[0], event.pos[1] - self.offset[1]))
@@ -295,6 +356,20 @@ class Game:
         if self.art_review:
             self.pending.clear()
             self.art_review.update(dt, self.held_keys)
+            return
+        if self.story_active:
+            self.pending.clear()
+            if not self.paused:
+                self.story_time += dt
+                if self.story_time >= self.STORY_SCENE_DURATION:
+                    self.story_time -= self.STORY_SCENE_DURATION
+                    self.story_index += 1
+                    if self.story_index >= len(self.story_scenes):
+                        self.finish_story()
+            return
+        if self.game_reveal > 0:
+            self.game_reveal = max(0.0, self.game_reveal - dt)
+            self.pending.clear()
             return
         if self.menu:
             self.menu_time += dt
@@ -326,6 +401,58 @@ class Game:
         self.level.update(dt, self.player, self.combat)
         self.combat.update(dt, self.level, self.player)
 
+    def draw_story(self):
+        self.update_viewport()
+        self.window.fill((0, 0, 0))
+        area = self.window.subsurface(self.viewport)
+        scene = self.story_scenes[self.story_index]
+        width, height = area.get_size()
+        progress = min(1.0, self.story_time / self.STORY_SCENE_DURATION)
+        eased = progress * progress * (3 - 2 * progress)
+        zoom = 1.015 + .065 * eased
+        cover = max(width / scene.get_width(), height / scene.get_height()) * zoom
+        scaled_size = (round(scene.get_width() * cover), round(scene.get_height() * cover))
+        frame = pygame.transform.smoothscale(scene, scaled_size)
+        horizontal_room = max(0, frame.get_width() - width)
+        vertical_room = max(0, frame.get_height() - height)
+        pan = eased if self.story_index % 2 == 0 else 1 - eased
+        offset_x = round(horizontal_room * pan)
+        offset_y = round(vertical_room * (.35 + .3 * eased))
+        area.blit(frame, (-offset_x, -offset_y))
+
+        bar_height = max(26, round(height * .075))
+        pygame.draw.rect(area, (5, 6, 8), (0, 0, width, bar_height))
+        pygame.draw.rect(area, (5, 6, 8), (0, height - bar_height, width, bar_height))
+        if self.story_font_size != width:
+            self.story_title_font = pygame.font.SysFont("georgia", max(11, round(width * .012)), bold=True)
+            self.story_hint_font = pygame.font.SysFont("arial", max(10, round(width * .011)))
+            self.story_font_size = width
+        gold = (231, 197, 138)
+        title = self.story_title_font.render(
+            self.STORY_LABELS[self.story_index], True, gold)
+        title.set_alpha(235)
+        area.blit(title, (round(width * .035), (bar_height - title.get_height()) // 2))
+        hint = self.story_hint_font.render("ESPACIO  ·  OMITIR", True, (225, 222, 214))
+        hint.set_alpha(210)
+        area.blit(hint, (width - hint.get_width() - round(width * .035),
+                         height - (bar_height + hint.get_height()) // 2))
+
+        total_progress = (self.story_index + progress) / len(self.story_scenes)
+        pygame.draw.line(area, (70, 61, 50), (0, height - 2), (width, height - 2), 2)
+        pygame.draw.line(area, gold, (0, height - 2),
+                         (round(width * total_progress), height - 2), 2)
+        fade = max(
+            1 - min(1, self.story_time / self.STORY_FADE_DURATION),
+            min(1, max(0, (self.story_time - (self.STORY_SCENE_DURATION - self.STORY_FADE_DURATION))
+                       / self.STORY_FADE_DURATION)),
+        )
+        if fade:
+            black = pygame.Surface(area.get_size())
+            black.fill((0, 0, 0))
+            black.set_alpha(round(255 * fade))
+            area.blit(black, (0, 0))
+        pygame.display.flip()
+
     def draw(self):
         if self.art_review:
             self.art_review.draw(self.canvas)
@@ -334,6 +461,9 @@ class Game:
             pygame.transform.scale(self.canvas, self.viewport.size,
                                    self.window.subsurface(self.viewport))
             pygame.display.flip()
+            return
+        if self.story_active:
+            self.draw_story()
             return
         self.level.camera.offset = self.combat.shake_offset
         self.level.draw_background(self.canvas)
@@ -352,6 +482,11 @@ class Game:
         else:
             self.ui.draw(area, self.player, self.level, self.paused, self.debug,
                          self.clock.get_fps(), self.combat.shake_enabled, self.help_open, self.fullscreen, self.inventory_open)
+        if self.game_reveal > 0:
+            black = pygame.Surface(area.get_size())
+            black.fill((0, 0, 0))
+            black.set_alpha(round(255 * self.game_reveal / self.GAME_REVEAL_DURATION))
+            area.blit(black, (0, 0))
         pygame.display.flip()
 
     def run(self, max_frames=None, screenshot=None):

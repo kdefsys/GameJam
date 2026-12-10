@@ -30,6 +30,10 @@ python -m venv .venv
 Si el entorno ya está preparado, basta con el último comando. No es necesario
 activar el entorno ni cambiar la política de ejecución de PowerShell.
 
+Al elegir **Nueva partida**, se muestra una cinemática con las siete imágenes de
+`animacion/Escena1.jpeg` a `Escena7.jpeg`, con movimiento de cámara y fundidos.
+Pulsa **Espacio** para omitirla; el juego comienza automáticamente al terminar.
+
 Pantalla completa: añadir `--fullscreen`, pulsar **F11** o elegirla en Pausa.
 El mundo conserva sus 640×360 y se amplía por escalas enteras, con bandas si
 corresponde. El HUD, textos y menús se dibujan después a resolución de ventana.
@@ -62,7 +66,7 @@ en el bosque y no se añadieron ataques para utilizarla.
 | Tecla | Acción |
 |---|---|
 | A / D | Moverse |
-| W / Espacio | Saltar; mantener para salto completo |
+| W / Espacio | Saltar; mantener para salto completo. En la cinemática, Espacio la omite |
 | Shift | Impulso del Conejo desde el inicio. Un uso aéreo por aterrizaje |
 | Enter | Omitir texto; desde la victoria del bosque, continuar al mercado |
 | J | Espada; pulsaciones cerca del final encadenan hasta tres golpes |
