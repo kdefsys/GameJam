@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from types import ModuleType
 import forest_balance
 import market_balance
+import fortress_balance
 
 
 @dataclass(frozen=True)
@@ -30,5 +31,13 @@ FOREST_DEFINITION = LevelDefinition(
 MARKET_DEFINITION = LevelDefinition(
     "market", 2, "Mercado ocupado", "market", market_balance, None,
     "RUMBO A LA FORTALEZA", "La cinta de Lian señala la Fortaleza del Tigre. El Conejo me ayudará a llegar hasta ella.",
-    "La pista lleva a la Fortaleza del Tigre. El rescate continúa allí.", supplies=(7504, 296, 20, 24))
-LEVELS = {definition.id: definition for definition in (FOREST_DEFINITION, MARKET_DEFINITION)}
+    "La pista lleva a la Fortaleza del Tigre. El rescate continúa allí.", "fortress",
+    supplies=(7504, 296, 20, 24))
+FORTRESS_DEFINITION = LevelDefinition(
+    "fortress", 3, "Fortaleza del Tigre", "fortress", fortress_balance,
+    "TIGRE ESPIRITUAL", "LIAN ESTÁ A SALVO",
+    "Los maestros han caído. Yun y Lian escapan juntos de la fortaleza.",
+    "La reja está abierta. ¡Escapa de la fortaleza con Lian!",
+    spawn=(72, 320), height=384, supplies=(4848, 296, 20, 24))
+LEVELS = {definition.id: definition for definition in
+          (FOREST_DEFINITION, MARKET_DEFINITION, FORTRESS_DEFINITION)}

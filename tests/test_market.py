@@ -44,7 +44,7 @@ class MarketTests(unittest.TestCase):
                 self.assertEqual(self.world.finished, clue and health > 0)
                 self.assertTrue(self.world.rabbit_owned and self.player.rabbit_owned)
         self.assertIsNone(self.world.guardian)
-        self.assertIsNone(self.world.definition.next_level)
+        self.assertEqual(self.world.definition.next_level, "fortress")
 
     def test_escort_guards_clue_and_skip_never_completes_an_objective(self):
         self.world.skip_intro()

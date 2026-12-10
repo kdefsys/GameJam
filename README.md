@@ -3,8 +3,8 @@
 Juego de game jam en Python/Pygame. Los soldados secuestraron a Lian, la novia de
 Yun. Yun conserva el **Talismán del Conejo desde el inicio** y utiliza su poder
 para seguir a los captores por el bosque y el Mercado ocupado. La cinta roja de
-Lian señala la Fortaleza del Tigre. Los dos primeros niveles son jugables; el
-rescate continúa en la fortaleza, anunciada para el siguiente nivel.
+Lian señala la Fortaleza del Tigre. La aventura continúa por tres niveles hasta
+el rescate de Lian y la huida de la fortaleza.
 Shift es el impulso del Conejo durante toda la aventura.
 
 El bosque mide **13280 px** y tiene **33 enemigos**: quince soldados en el tramo de
@@ -68,9 +68,10 @@ en el bosque y no se añadieron ataques para utilizarla.
 | A / D | Moverse |
 | W / Espacio | Saltar; mantener para salto completo. En la cinemática, Espacio la omite |
 | Shift | Impulso del Conejo desde el inicio. Un uso aéreo por aterrizaje |
-| Enter | Omitir texto; desde la victoria del bosque, continuar al mercado |
+| Enter | Omitir texto; desde una victoria, continuar al siguiente nivel |
 | J | Espada; pulsaciones cerca del final encadenan hasta tres golpes |
 | K mantenido | Disparo de Chi |
+| E | Interactuar con la llave y la reja en la Fortaleza del Tigre |
 | F1 | Mostrar/ocultar cuerpos, lienzos, anclajes y áreas de ataque |
 | F2 | Activar/desactivar sacudida de cámara; también funciona en pausa |
 | Esc | Pausa; cierra primero la guía si está abierta |
@@ -79,7 +80,7 @@ en el bosque y no se añadieron ataques para utilizarla.
 | F11 | Alternar pantalla completa y recuperar el tamaño de ventana anterior |
 | R | Reiniciar el checkpoint con vida y Chi completos |
 
-L, Q/E y 1–4 quedan reservadas. No hacen falta para completar esta demo.
+L, Q y 1–4 quedan reservadas. No hacen falta para completar esta demo.
 
 ## Menú y obstáculos del mercado
 
@@ -107,6 +108,16 @@ En el Mercado ocupado hay cinco carretillas y tres murallas de piedra:
 Seis caballeros dragón del prototipo remoto se integran en los grupos del mercado.
 Se conservan el recorrido local, el inventario y la pista de Lian que conduce a
 la Fortaleza del Tigre. Yun mantiene el Conejo durante toda la aventura.
+
+## Nivel 3: Fortaleza del Tigre
+
+El recorrido combina plataformas, trampas con señales visibles, enemigos ya
+conocidos y dos faroles de checkpoint. En la galería de sellos, activa con J
+la secuencia liebre, dragón y tigre para abrir el salón del trono. Al entrar,
+los maestros Mei, Shen y Bao se transforman en el Tigre Espiritual; sus ataques
+de zarpazo, aliento y salto tienen avisos y ventanas de recuperación. Tras
+vencerlo, acércate a la llave y pulsa E, abre la reja junto a Lian con E y llega
+a la salida para completar la campaña. Espacio permite omitir las cinemáticas.
 
 ## Encuentros y ritmo del bosque
 

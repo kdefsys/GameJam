@@ -9,6 +9,7 @@ import pygame
 import settings as cfg
 from assets_loader import AssetLoader, CATALOG
 from combat import Combat
+from fortress_level import FortressLevel
 from levels import Level
 from level_data import LEVELS
 from market_level import MarketLevel
@@ -61,8 +62,12 @@ class Game:
         self.assets = AssetLoader()
         self.progression = Progression()
         self.player = Player(self.assets, progression=self.progression)
-        self.level = (MarketLevel(self.assets, self.progression) if level == "market"
-                      else Level(self.assets, self.progression))
+        if level == "market":
+            self.level = MarketLevel(self.assets, self.progression)
+        elif level == "fortress":
+            self.level = FortressLevel(self.assets, self.progression)
+        else:
+            self.level = Level(self.assets, self.progression)
         self.player.teleport(definition.spawn)
         self.combat = Combat(self.assets)
         self.ui = UI(self.assets)
@@ -107,7 +112,13 @@ class Game:
         self.suppressed_keys.update(self.held_keys)
         self.player = Player(self.assets, LEVELS[following].spawn, self.progression)
         self.player.max_health = self.player.health = max_health
-        self.level = MarketLevel(self.assets, self.progression, max_health=max_health)
+        if following == "market":
+            self.level = MarketLevel(self.assets, self.progression, max_health=max_health)
+        elif following == "fortress":
+            self.level = FortressLevel(self.assets, self.progression, max_health=max_health)
+        else:
+            self.level = Level(self.assets, self.progression, LEVELS[following],
+                               max_health=max_health)
         self.combat.reset()
         self.combat.feedback_age = 0.0
         self.pending.clear()
@@ -285,6 +296,13 @@ class Game:
                         self.paused = False
                     elif event.key == pygame.K_F11:
                         self.toggle_fullscreen()
+                elif getattr(self.level, "cinematic", False):
+                    if event.key == pygame.K_SPACE:
+                        self.level.skip_cinematic()
+                        self.held_keys.clear()
+                        transitioned = True
+                    elif event.key == pygame.K_F11:
+                        self.toggle_fullscreen()
                 elif self.menu:
                     if event.key == pygame.K_F11:
                         self.toggle_fullscreen()
@@ -319,6 +337,13 @@ class Game:
                     self.sync_menu()
                 elif event.key == pygame.K_r:
                     self.restart()
+                elif (event.key == pygame.K_e
+                      and getattr(self.level, "supports_interact", False)):
+                    self.level.interact(self.player)
+                    self.pending.clear()
+                    if self.level.cinematic:
+                        self.held_keys.clear()
+                        transitioned = True
                 elif self.inventory_open or self.help_open or self.paused or self.player.health <= 0 or (self.level.finished and not self.level.outro_skipped):
                     self.sync_menu()
                     self.perform_ui(self.ui.navigate(event.key))
@@ -387,6 +412,11 @@ class Game:
             self.pending.clear()
             self.level.time += dt
             self.level.restoration_age += dt
+            self.combat.update_feedback(dt)
+            return
+        if getattr(self.level, "cinematic", False):
+            self.pending.clear()
+            self.level.update(dt, self.player, self.combat)
             self.combat.update_feedback(dt)
             return
         held = {"left": pygame.K_a in self.held_keys, "right": pygame.K_d in self.held_keys,

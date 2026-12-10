@@ -22,7 +22,7 @@ class Projectile:
 
     @property
     def rect(self):
-        size = (10, 6) if self.kind == "chi" else (12, 4)
+        size = (10, 6) if self.kind == "chi" else ((28, 18) if self.kind == "wave" else (12, 4))
         box = pygame.Rect(0, 0, *size)
         box.center = (round(self.position.x), round(self.position.y))
         return box
@@ -233,7 +233,8 @@ class Combat:
 
     def draw(self, surface, camera, debug=False):
         for projectile in self.projectiles:
-            key = "projectile.chi" if projectile.kind == "chi" else "projectile.arrow"
+            key = {"chi": "projectile.chi", "wave": "projectile.wave"}.get(
+                projectile.kind, "projectile.arrow")
             frame = self.assets.image(key, int(projectile.age * 20), facing=1 if projectile.velocity.x > 0 else -1)
             point = camera.point(projectile.position)
             if projectile.reflected:

@@ -1,5 +1,4 @@
 """Transición de campaña por teclado/ratón y continuidad de progreso."""
-import copy
 import logging
 import os
 import unittest
@@ -115,20 +114,24 @@ class TransitionTests(unittest.TestCase):
         g.step()
         self.assertGreater(g.player.rect.centerx,before)
 
-    def test_market_close_has_no_level_three_and_is_idempotent(self):
+    def test_market_outro_transitions_once_to_fortress(self):
         g=self.game
         self.victory_fixture()
         g.continue_level()
-        g.level.lian_clue_seen=True
-        g.player.teleport((g.level.balance.LEVEL["exit_x"],320))
-        g.level.update(cfg.FIXED_DT,g.player,g.combat)
-        world=g.level
-        events=copy.deepcopy(world.event_times)
+        market=g.level
+        market.lian_clue_seen=True
+        for enemy in market.enemies:
+            enemy.health=0
+        g.player.teleport((market.balance.LEVEL["exit_x"],320))
+        market.update(2,g.player,g.combat)
+        self.assertTrue(market.finished)
         g.perform_ui("skip_outro")
+        fortress=g.level
+        self.assertEqual(fortress.definition.id, "fortress")
+        self.assertEqual(fortress.definition.number, 3)
         g.perform_ui("skip_outro")
-        self.assertIs(g.level,world)
-        self.assertTrue(world.finished and world.outro_skipped)
-        self.assertEqual(events,world.event_times)
+        self.assertIs(g.level, fortress)
+        self.assertFalse(fortress.finished)
         g.draw()
 
 

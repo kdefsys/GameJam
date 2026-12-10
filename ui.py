@@ -238,7 +238,9 @@ class UI:
             mode, actions = "help", [("VOLVER  [Esc / H]", "back")]
         elif level.finished and not level.outro_skipped:
             mode = "victory"
-            label = "SEGUIR AL MERCADO  [Enter]" if level.definition.next_level else "CERRAR RELATO  [Enter]"
+            next_labels = {"market": "SEGUIR AL MERCADO  [Enter]",
+                           "fortress": "SEGUIR A LA FORTALEZA  [Enter]"}
+            label = next_labels.get(level.definition.next_level, "CERRAR RELATO  [Enter]")
             actions = [(label, "skip_outro"), ("CÓMO JUGAR", "help"),
                        ("REINICIAR  [R]", "restart"), ("SALIR", "quit")]
         elif player.health <= 0:
