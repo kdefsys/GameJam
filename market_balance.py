@@ -5,14 +5,14 @@ Parámetros exclusivos del mercado. No cambia las estadísticas de Yun ni el bos
 from copy import deepcopy
 import forest_balance as forest
 
-LEVEL = dict(width=15360, exit_x=15296, intro_seconds=4.0, exit_delay=0.0,
-             checkpoint_x=5632, captain_checkpoint_x=11072)
-INTRO = "Mercado ocupado: dificultad alta. Separa a las patrullas, devuelve flechas y usa el Conejo para rodear escudos."
+LEVEL = dict(width=14528, exit_x=14464, intro_seconds=4.0, exit_delay=0.0,
+             checkpoint_x=5632, captain_checkpoint_x=11840)
+INTRO = "Separa a las patrullas, devuelve flechas y rodea los escudos con el Conejo."
 STAGES = ((0, 4096, (0, 40), "LA CALLE TOMADA"),
           (4096, 8192, (40, 90), "FUEGO ENTRE TEJADOS"),
           (8192, 11264, (90, 140), "EL CERCO DEL MERCADO"),
           (11264, 13824, (140, 180), "LA ÚLTIMA ESCOLTA"),
-          (13824, 15360, (180, 195), "LA CINTA DE LIAN"))
+          (13824, LEVEL["width"], (180, 195), "LA CINTA DE LIAN"))
 COMMON, SOLDIER, ARCHER, CAPTAIN = (deepcopy(getattr(forest, name))
                                   for name in ("COMMON", "SOLDIER", "ARCHER", "CAPTAIN"))
 # Dos amenazas como máximo: una de espada y otra de arco, o dos arcos
@@ -53,21 +53,23 @@ GAPS = ()
 PLATFORMS = ((4848, 272, 256, 16), (6784, 256, 224, 16),
              (7504, 272, 224, 16), (8448, 256, 224, 16),
              (9504, 272, 224, 16), (10608, 256, 224, 16),
-             (13248, 256, 256, 16))
+             (13136, 288, 112, 16), (13248, 256, 256, 16))
 COVERS = tuple((x, 288, 32, 32) for x in
                (704, 2528, 4080, 5360, 6304, 7040, 7808, 8912, 9968, 12032, 12448))
-CHECKPOINTS = (5632, 11072, 14656)
+CHECKPOINTS = (LEVEL["checkpoint_x"], LEVEL["captain_checkpoint_x"], 14160)
 # Curación limitada a mitad del tramo más exigente; los faroles restauran todo.
 SUPPLIES_HEALTH = 2
 SUPPLIES_CHI = 24
 STALLS = tuple((x, 320, i % 3) for i, x in enumerate(range(320, 13440, 288)))
-ESCORT_CART_X = 13568
-CLUE_X = 14336
+ESCORT_GATE_X = 13576
+CLUE_X = 13856
 CLUE_TEXT = "La cinta roja de Lian, atada al carro de prisioneros. Va hacia la Fortaleza del Tigre."
 MATERIAL_PICKUPS = (
     ("market.fiber.entry", "bamboo_fiber", 2, (448, 320)),
     ("market.jade.west", "jade_dust", 2, (4080, 320)),
     ("market.ink.middle", "spirit_ink", 1, (7552, 320)),
+    ("market.fiber.escort", "bamboo_fiber", 1, (11632, 320)),
+    ("market.jade.escort", "jade_dust", 1, (11688, 320)),
 )
 MATERIAL_REWARDS = (("enemy.10", "bronze_fragment", 2),
                     ("enemy.28", "bronze_fragment", 2))

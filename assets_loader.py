@@ -8,7 +8,7 @@ from array import array
 import pygame
 import settings as cfg
 
-from settings import (ASSETS_DIR, TIGER_FRAME, TIGER_ANCHOR, TIGER_BODY,
+from settings import (ASSETS_DIR, TIGER_ATLAS, TIGER_ANIMATIONS, TIGER_FRAME, TIGER_ANCHOR, TIGER_BODY,
                       TIGER_HURTBOX, TIGER_CORE, FOREST_PANORAMA_SIZE)
 
 log = logging.getLogger(__name__)
@@ -23,7 +23,7 @@ def ui_font(size, *, title=False, root=ASSETS_DIR):
     path = str(preferred) if preferred.is_file() else (str(bundled[0]) if bundled else None)
     if path is None:
         families = cfg.UI_TITLE_FONT_FAMILIES if title else cfg.UI_FONT_FAMILIES
-        path = pygame.font.match_font(",".join(families)) or pygame.font.get_default_font()
+        path = pygame.font.match_font(",".join(families))
     return pygame.font.Font(path, size)
 
 
@@ -93,10 +93,7 @@ for _name, _body in (("mei", (28, 32, 24, 40)), ("shen", (29, 32, 22, 40)),
                      ("bao", (24, 24, 32, 48))):
     _register(f"boss.{_name}", f"sprites/bosses/{_name}.png", (80, 80), 12,
               rows=5, animations=_master_anims, anchor=(40, 72), body=_body)
-_register("boss.tiger", "sprites/bosses/spirit_tiger.png", TIGER_FRAME, 12, rows=8,
-          animations=(("idle", 0, 6), ("walk", 1, 8), ("claw", 2, 12),
-                      ("breath", 3, 12), ("leap", 4, 8), ("stagger", 5, 6),
-                      ("appear", 6, 12), ("death", 7, 12)),
+_register("boss.tiger", TIGER_ATLAS, TIGER_FRAME, 12, rows=8, animations=TIGER_ANIMATIONS,
           anchor=TIGER_ANCHOR, body=TIGER_BODY, hurtbox=TIGER_HURTBOX, core=TIGER_CORE)
 
 for _key, _path, _size, _count, _anchor, _body in (
@@ -142,26 +139,68 @@ _register("prop.market_stalls", "sprites/props/market_stalls.png", (96, 96), 3, 
 _register("prop.market_cover", "sprites/props/market_cover.png", (32, 32), anchor=(16, 32))
 _register("prop.prison_cart", "sprites/props/market_prison_cart.png", (128, 96), anchor=(64, 88))
 _register("prop.lian_ribbon", "sprites/props/lian_ribbon.png", (24, 32), anchor=(4, 14))
+for _name, _size, _count, _anchor in (
+    ("seal", (56, 72), 6, (28, 72)), ("gate", (64, 192), 5, (32, 192)),
+    ("throne", (192, 144), 1, (96, 144)), ("key", (32, 24), 2, (16, 12)),
+    ("cover", (32, 48), 1, (16, 48)), ("lian", (48, 64), 11, (24, 64)),
+    ("banner", (72, 104), 6, (36, 0)), ("hall", (320, 288), 4, (0, 0)),
+    ("exit", (64, 96), 2, (32, 96)), ("supplies", (40, 42), 1, (20, 42)),
+    ("barrier", (24, 176), 4, (12, 176)), ("jamb", (32, 288), 4, (16, 0)),
+    ("masonry", (16, 16), 5, (0, 0)), ("seal_plaque", (88, 18), 1, (44, 18)),
+    ("channel", (20, 20), 12, (10, 10)), ("dust", (52, 20), 4, (26, 20)),
+    ("trap_warning", (20, 18), 2, (10, 9)), ("trap_charge", (28, 4), 2, (14, 2)),
+    ("trap_aim", (120, 8), 1, (0, 4)),
+    ("soldier_reach", (80, 6), 2, (0, 3)),
+    ("combat_flash", (36, 36), 16, (18, 18)), ("reflection", (28, 20), 4, (14, 10)),
+    ("tiger_claw", (112, 48), 3, (0, 0)), ("tiger_breath", (224, 26), 3, (0, 0)),
+    ("tiger_leap", (128, 32), 3, (0, 0)), ("tiger_stance", (76, 24), 2, (38, 22)),
+):
+    _register(f"fortress.{_name}", f"sprites/fortress/{_name}.png", _size, _count, anchor=_anchor)
+_throne_poses = tuple((name, row, 4) for row, name in
+                       enumerate(("warn", "strike", "recover", "retreat", "channel")))
+for _name in ("mei", "shen", "bao"):
+    _register(f"fortress.master_{_name}", f"sprites/fortress/throne/{_name}.png",
+              (80, 80), 4, rows=5, animations=_throne_poses, anchor=(40, 72))
+_register("fortress.fusion_tiger", "sprites/fortress/throne/tiger_fusion.png",
+          TIGER_FRAME, 6, rows=4, animations=(("default", 0, 22),), anchor=TIGER_ANCHOR)
+for _name, _size, _count, _anchor in (
+    ("mark_mei", (176, 12), 1, (88, 9)),
+    ("mark_bao", (104, 20), 1, (52, 15)),
+    ("fusion_stream_0", (24, 20), 4, (12, 10)),
+    ("fusion_stream_1", (24, 20), 4, (12, 10)),
+    ("fusion_stream_2", (24, 20), 4, (12, 10)),
+    ("fusion_seal", (192, 48), 8, (96, 33)),
+    ("fusion_sparks", (16, 16), 5, (8, 8)),
+    ("fusion_wave", (384, 52), 8, (192, 34)),
+    ("fusion_dust", (96, 40), 8, (48, 34)),
+    ("fusion_glow", (256, 176), 1, (128, 144)),
+):
+    _register(f"fortress.{_name}", f"sprites/fortress/throne/{_name}.png",
+              _size, _count, anchor=_anchor)
 for _name, _size in (
     ("health_full", (12, 12)), ("health_empty", (12, 12)),
     ("chi_frame", (104, 10)), ("chi_fill", (100, 6)),
     ("talisman_rabbit", (24, 24)), ("talisman_ox", (24, 24)),
     ("talisman_rooster", (24, 24)), ("talisman_dragon", (24, 24)),
     ("selection_frame", (28, 28)), ("boss_bar_frame", (324, 12)),
-    ("boss_bar_fill", (320, 8)), ("keycap", (16, 16)),
+    ("boss_bar_fill", (320, 8)), ("keycap", (16, 16)), ("jade_pill", (20, 20)),
 ):
     _register(f"ui.{_name}", f"ui/{_name}.png", _size)
 _register("ui.digits", "ui/digits.png", (8, 8), 10)
 _register("ui.main_menu_background", "ui/main_menu_background.png", (1280, 720))
+_register("ui.yun_logo", "ui/yun_logo.png", (1279, 874))
+_register("ui.yun_icon", "ui/yun_icon.png", (256, 256))
 for _material in ("bamboo_fiber", "jade_dust", "bronze_fragment", "spirit_ink"):
     _register("material." + _material, "ui/materials/" + _material + ".png", (20, 20))
 
 AUDIO_CATALOG = {f"music.{name}": f"audio/music/{name}.ogg"
-                 for name in ("forest", "temple", "fortress", "boss")}
+                 for name in ("forest", "temple")}
+AUDIO_CATALOG.update({f"music.{name}": f"audio/music/{name}.wav"
+                      for name in ("fortress", "boss", "opening")})
 AUDIO_CATALOG.update({f"sfx.{name}": f"audio/sfx/{name}.wav" for name in (
     "sword", "chi", "dash", "hit", "pickup", "break", "bow_draw", "melee_warning", "rabbit", "ox", "rooster",
     "dragon", "trap", "tiger_roar", "checkpoint", "reflect", "hurt", "block",
-    "empty", "restore")})
+    "empty", "restore", "throne_charge", "throne_land")})
 
 
 class AssetLoader:
@@ -272,6 +311,7 @@ class AssetLoader:
             "dash": (280, 100, .12), "empty": (100, 80, .08),
             "pickup": (660, 1320, .3), "break": (170, 60, .12),
             "bow_draw": (520, 1100, .30), "melee_warning": (250, 450, .16),
+            "trap": (225, 122, .19), "tiger_roar": (120, 45, .52),
         }
         if name not in notes:
             return None
@@ -286,18 +326,25 @@ class AssetLoader:
             phase += math.tau * (start + (end - start) * t) / rate
             envelope = min(1, t * 30) * (1 - t) ** 2
             wave = math.sin(phase) + .25 * math.sin(phase * 2)
-            if name in ("sword", "hit", "hurt", "break", "dash"):
+            if name in ("sword", "hit", "hurt", "break", "dash", "tiger_roar"):
                 wave = wave * .35 + rng.uniform(-.6, .6)
             value = round(6200 * envelope * wave)
             samples.extend([value] * channels)
         return pygame.mixer.Sound(buffer=samples.tobytes())
 
     def play(self, name):
+        if not pygame.mixer.get_init():
+            return
         sound = self.sound(f"sfx.{name}")
         if sound:
-            sound.play()
+            return sound.play()
 
-    def music(self, name):
+    @staticmethod
+    def music_volume(gain):
+        if pygame.mixer.get_init():
+            pygame.mixer.music.set_volume(gain)
+
+    def music(self, name, *, loops=-1, fade_ms=0):
         if name == "market":
             # Silencio elegido: nunca arrastrar por accidente la pista del bosque.
             if pygame.mixer.get_init():
@@ -309,9 +356,13 @@ class AssetLoader:
         if pygame.mixer.get_init() and path.is_file():
             try:
                 pygame.mixer.music.load(str(path))
-                pygame.mixer.music.play(-1)
+                gain = {"fortress": .65, "boss": .65, "opening": .82}.get(name, 1.0)
+                pygame.mixer.music.set_volume(gain)
+                pygame.mixer.music.play(loops=loops, fade_ms=fade_ms)
             except pygame.error:
                 log.warning("Música ilegible: %s", path)
+        elif pygame.mixer.get_init():
+            pygame.mixer.music.stop()
 
     def _placeholder(self, key, spec, state, index):
         surface = pygame.Surface(spec.frame, pygame.SRCALPHA)

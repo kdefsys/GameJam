@@ -134,6 +134,22 @@ class TransitionTests(unittest.TestCase):
         self.assertFalse(fortress.finished)
         g.draw()
 
+    def test_final_victory_returns_to_title_and_can_start_again(self):
+        g = self.game
+        g.start_level("fortress")
+        g.level.finished = True
+        g.progression.add("jade_dust", 2)
+        enter = pygame.event.Event(pygame.KEYDOWN, key=pygame.K_RETURN)
+        release = pygame.event.Event(pygame.KEYUP, key=pygame.K_RETURN)
+        g.handle_events([enter, enter, release])
+        self.assertTrue(g.menu)
+        self.assertFalse(g.story_active)
+        g.handle_events([enter, release])
+        self.assertFalse(g.menu)
+        self.assertTrue(g.story_active)
+        self.assertEqual(g.level.definition.id, "forest")
+        self.assertFalse(any(g.progression.slots))
+
 
 if __name__ == "__main__":
     unittest.main()

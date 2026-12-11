@@ -23,12 +23,10 @@ class Cart:
         self.assets.play("break")
         return True
 
-    def draw(self, surface, camera, debug=False):
+    def draw(self, surface, camera):
         index = 0 if self.alive else 1
         surface.blit(self.assets.image("prop.cart", index),
                  camera.point((self.rect.left, self.rect.top)))
-        if debug and self.alive:
-            pygame.draw.rect(surface, (245, 205, 103), camera.rect(self.rect), 1)
 
 
 class StoneWall:
@@ -52,9 +50,7 @@ class StoneWall:
             self.assets.play("break")
         return True
 
-    def draw(self, surface, camera, debug=False):
+    def draw(self, surface, camera):
         index = 0 if self.health == 2 else 1 if self.alive else 2
         surface.blit(self.assets.image("prop.wall", index),
                  camera.point((self.rect.left, self.rect.top)))
-        if debug and self.alive:
-            pygame.draw.rect(surface, (245, 205, 103), camera.rect(self.rect), 1)

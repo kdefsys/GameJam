@@ -1,10 +1,8 @@
 {
-  "tool": "built-in image_gen",
   "prepared_pngs": 36,
   "finished_pngs": 35,
   "forest_sky_activated": false,
   "review_report": "docs/art-production-report.md",
-  "prompts": "artifacts/yun-art-production/requests.json",
   "outputs": [
     {
       "id": "dash",
@@ -96,7 +94,7 @@
         0,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": false,
       "status": "terminado; revisado visualmente"
     },
@@ -222,7 +220,7 @@
         0,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": false,
       "status": "terminado; revisado visualmente"
     },
@@ -316,7 +314,7 @@
         0,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": false,
       "status": "terminado; revisado visualmente"
     },
@@ -348,7 +346,7 @@
         0,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": false,
       "status": "terminado; revisado visualmente"
     },
@@ -380,7 +378,7 @@
         0,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": false,
       "status": "terminado; revisado visualmente"
     },
@@ -412,7 +410,7 @@
         0,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": false,
       "status": "terminado; revisado visualmente"
     },
@@ -444,7 +442,7 @@
         0,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": false,
       "status": "terminado; revisado visualmente"
     },
@@ -476,7 +474,7 @@
         255,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": false,
       "status": "terminado; revisado visualmente"
     },
@@ -508,7 +506,7 @@
         0,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": false,
       "status": "terminado; revisado visualmente"
     },
@@ -540,7 +538,7 @@
         0,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": false,
       "status": "terminado; revisado visualmente"
     },
@@ -572,7 +570,7 @@
         0,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": false,
       "status": "terminado; revisado visualmente"
     },
@@ -604,7 +602,7 @@
         0,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": false,
       "status": "terminado; revisado visualmente"
     },
@@ -636,7 +634,7 @@
         0,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": false,
       "status": "terminado; revisado visualmente"
     },
@@ -661,7 +659,7 @@
         255,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": false,
       "status": "terminado; revisado visualmente"
     },
@@ -693,7 +691,7 @@
         0,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": false,
       "status": "terminado; revisado visualmente"
     },
@@ -787,7 +785,7 @@
         0,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": false,
       "status": "terminado; revisado visualmente"
     },
@@ -812,7 +810,7 @@
         255,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": false,
       "status": "terminado; revisado visualmente"
     },
@@ -938,7 +936,7 @@
         0,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": false,
       "status": "terminado; revisado visualmente"
     },
@@ -1032,7 +1030,7 @@
         0,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": false,
       "status": "terminado; revisado visualmente"
     },
@@ -1064,7 +1062,7 @@
         0,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": false,
       "status": "terminado; revisado visualmente"
     },
@@ -1096,7 +1094,7 @@
         0,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": false,
       "status": "terminado; revisado visualmente"
     },
@@ -1128,7 +1126,7 @@
         255,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": false,
       "status": "terminado; revisado visualmente"
     },
@@ -1318,7 +1316,7 @@
         0,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": false,
       "status": "terminado; revisado visualmente"
     },
@@ -1343,7 +1341,7 @@
         255,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": false,
       "status": "candidato sin activar"
     },
@@ -1368,7 +1366,7 @@
         255,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": false,
       "status": "terminado; revisado visualmente"
     },
@@ -1393,7 +1391,7 @@
         255,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": false,
       "status": "terminado; revisado visualmente"
     },
@@ -1418,7 +1416,7 @@
         0,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": true,
       "status": "terminado; revisado visualmente"
     },
@@ -1443,7 +1441,7 @@
         0,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": true,
       "status": "terminado; revisado visualmente"
     },
@@ -1468,7 +1466,7 @@
         0,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": true,
       "status": "terminado; revisado visualmente"
     },
@@ -1500,7 +1498,7 @@
         0,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": false,
       "status": "terminado; revisado visualmente"
     },
@@ -1525,7 +1523,7 @@
         255,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": false,
       "status": "terminado; revisado visualmente"
     },
@@ -1550,7 +1548,7 @@
         255,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": false,
       "status": "terminado; revisado visualmente"
     },
@@ -1575,7 +1573,7 @@
         0,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": true,
       "status": "terminado; revisado visualmente"
     },
@@ -1600,7 +1598,7 @@
         0,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": true,
       "status": "terminado; revisado visualmente"
     },
@@ -1625,7 +1623,7 @@
         0,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": true,
       "status": "terminado; revisado visualmente"
     },
@@ -1657,7 +1655,7 @@
         0,
         255
       ],
-      "method": "crop + uniform nearest-neighbor; generated pixels only",
+      "method": "crop + uniform nearest-neighbor",
       "mirrored_repeat": false,
       "status": "terminado; revisado visualmente"
     }

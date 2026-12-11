@@ -1,5 +1,22 @@
 # Nivel 2: Mercado ocupado — dificultad alta
 
+## Revisión del tramo final · 11 de diciembre de 2026
+
+- El farol de salida guarda la pista aunque Yun lo cruce saltando. Los otros faroles también se activan al pasar en el aire.
+- La barrera abre al vencer al último guardia. El objetivo indica cuántos quedan y la flecha de guía señala al más cercano, con un aviso especial para el arquero elevado.
+- Un peldaño da acceso al arquero de la plataforma alta. El segundo farol está más cerca de la escolta. Tras ella, un solo carro lleva la cinta y la calle hasta la salida es más corta.
+- Antes del segundo farol hay fibra de bambú y polvo de jade para preparar una píldora de jade desde el inventario. Se guarda con el resto de la progresión y recupera 1 punto de vida al pulsar L.
+
+| Punto del recorrido | X |
+|---|---:|
+| Farol antes de la escolta | 11840 |
+| Barrera de la escolta | 13576 |
+| Cinta de Lian | 13856 |
+| Farol tras reconocer la pista | 14160 |
+| Salida | 14464 |
+
+## Revisión de dificultad anterior
+
 Actualizado el 10 de diciembre de 2026. Python 3.12.10 / Pygame 2.6.1.
 
 ## Análisis y decisión de diseño
@@ -57,9 +74,8 @@ caballero de 0,66 s. El arquero avisa durante 0,64 s y fija puntería los últim
 **Yun tiene el Talismán del Conejo durante toda la aventura. Los soldados
 secuestran a Lian, su novia. El talismán ayuda a Yun a llegar hasta ella.**
 
-Esta aclaración sustituye la trama de robo y recuperación del talismán que
-contenían el prompt y la guía narrativa anteriores. Esos archivos originales se
-conservan como referencia histórica; README y este informe describen el juego actual.
+La guía narrativa anterior conserva la versión en la que Yun recuperaba el
+talismán en el mercado. El README y este informe describen la trama actual.
 
 El bosque termina al vencer al capitán y seguir al transporte hacia el mercado.
 En el Mercado ocupado Yun combate a la escolta y reconoce la cinta roja de Lian,
@@ -110,10 +126,8 @@ La corrección narrativa reutiliza el arte existente. El carro de la escolta usa
 `prop.forest_story[3]`; el de prisioneros usa `prop.prison_cart`, con la cinta
 `prop.lian_ribbon` atada a su lateral. El icono del Conejo se muestra en el HUD.
 
-La producción anterior del mercado usó image_gen integrado. Los
-[prompts](../assets/market/production-prompts.json),
-[contratos y rutas finales](../assets/market/manifest.json) y
-[originales](../assets/market/originals/) se conservaron.
+Los [contratos y rutas finales](../assets/market/manifest.json) documentan los
+recursos adaptados a partir de los [originales](../assets/market/originals/).
 `tools/prepare_market_art.py` prepara derivados separados. Música del mercado:
 silencio explícito; SFX sintetizados existentes.
 

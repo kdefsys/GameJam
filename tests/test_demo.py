@@ -16,6 +16,7 @@ from combat import Combat, Projectile
 from enemies import BasicEnemy, ForestGuardian
 from levels import Level
 from main import Game
+from opening import SHOTS
 from player import Player
 
 
@@ -198,11 +199,11 @@ class DemoTests(unittest.TestCase):
         game = Game(headless=True, menu=True)
         game.perform_ui("start")
         self.assertTrue(game.story_active)
-        self.assertEqual(len(game.story_scenes), 7)
-        self.assertEqual(game.story_index, 0)
+        self.assertEqual(len(game.opening.plates), 7)
+        self.assertEqual(game.opening.index, 0)
 
-        game.step(game.STORY_SCENE_DURATION)
-        self.assertEqual(game.story_index, 1)
+        game.step(SHOTS[0].seconds)
+        self.assertEqual(game.opening.index, 1)
         game.draw()
 
         player_position = game.player.rect.copy()
@@ -217,8 +218,8 @@ class DemoTests(unittest.TestCase):
     def test_story_automatically_starts_game_after_last_scene(self):
         game = Game(headless=True, menu=True)
         game.perform_ui("start")
-        game.story_index = len(game.story_scenes) - 1
-        game.story_time = game.STORY_SCENE_DURATION - cfg.FIXED_DT
+        game.opening.index = len(SHOTS) - 1
+        game.opening.time = SHOTS[-1].seconds - cfg.FIXED_DT
 
         game.step()
 
@@ -234,11 +235,16 @@ class DemoTests(unittest.TestCase):
         self.combat.update(cfg.FIXED_DT, self.world, self.player)
         self.assertEqual(self.combat.hitstop, cfg.FINISHER_HITSTOP)
         game = Game(headless=True)
-        game.handle_events([pygame.event.Event(pygame.KEYDOWN, key=pygame.K_F2)])
+        game.handle_events([pygame.event.Event(pygame.KEYDOWN, key=pygame.K_ESCAPE)])
+        shake = next(box for box, action in game.ui.buttons if action == "toggle_shake")
+        point = shake.centerx + game.offset[0], shake.centery + game.offset[1]
+        game.handle_events([pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=point)])
         self.assertFalse(game.combat.shake_enabled)
         game.combat.freeze(.06, 3)
         self.assertEqual(game.combat.shake_offset, (0, 0))
         game.restart()
+        self.assertFalse(game.combat.shake_enabled)
+        game.start_level("market")
         self.assertFalse(game.combat.shake_enabled)
 
     def test_exit_and_immediate_needs_override_optional_tips(self):

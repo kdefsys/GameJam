@@ -10,7 +10,7 @@ OUT = ROOT / 'artifacts/yun-art-production'
 
 
 def main():
-    specs = json.loads((OUT / 'requests.json').read_text(encoding='utf-8-sig'))
+    specs = json.loads((ROOT / 'assets/art-specs.json').read_text(encoding='utf-8'))
     results = []
     for spec in specs:
         path = ROOT / 'assets' / spec['path']
@@ -66,6 +66,7 @@ def main():
                   alignment='passed', distinct_frames='passed',
                   health_silhouette='identical', checkpoint_fixture='identical',
                   forest_sky='candidate only; not activated', concepts='unchanged', results=results)
+    OUT.mkdir(parents=True, exist_ok=True)
     (OUT / 'verification.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
     print(json.dumps({k: v for k, v in report.items() if k != 'results'}))
 

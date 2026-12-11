@@ -13,6 +13,11 @@ RECIPES = {
     "return": ("Filo de retorno", "bronze_fragment", "spirit_ink"),
 }
 COSTS = ((2, 1), (3, 2), (4, 3))
+PILL_NAME = "Píldora de jade"
+PILL_INGREDIENTS = ("bamboo_fiber", "jade_dust")
+PILL_COSTS = (1, 1)
+PILL_LIMIT = 3
+PILL_HEAL = 1
 EFFECTS = {"rabbit": (4.0, 3.5, 3.0, 2.5),
            "channel": (6.0, 5.5, 5.0, 4.5), "return": (3, 4, 5, 6)}
 ROMAN = ("0", "I", "II", "III")

@@ -19,10 +19,18 @@ class MarketLevel(Level):
         super()._make_encounters()
         self.carts = [Cart(self.assets, (x, cfg.GROUND_Y)) for x in self.balance.CART_FEET]
         self.stone_walls = [StoneWall(self.assets, x) for x in self.balance.STONE_WALL_X]
+        self.escort = [enemy for enemy in self.enemies if enemy.squad == "market.escort"]
+        self.escort_gate = pygame.Rect(self.balance.ESCORT_GATE_X, 192, 16, 128)
+
+    @property
+    def guards_remaining(self):
+        return sum(enemy.alive for enemy in self.escort)
 
     def obstacle_solids(self):
-        return (super().obstacle_solids()
-                + [o.rect for o in self.carts + self.stone_walls if o.alive])
+        solids = super().obstacle_solids() + [o.rect for o in self.carts + self.stone_walls if o.alive]
+        if self.guards_remaining:
+            solids.append(self.escort_gate)
+        return solids
 
     def projectile_solids(self):
         return super().projectile_solids() + self.obstacle_solids()
@@ -73,11 +81,11 @@ class MarketLevel(Level):
 
     @property
     def objective(self):
-        if any(e.alive and e.squad == "market.escort" for e in self.enemies):
-            return "Sigue al transporte de prisioneros"
-        if not self.lian_clue_seen:
-            return "Busca la cinta en el carro de prisioneros"
-        return "Sigue el camino a la Fortaleza del Tigre"
+        if self.lian_clue_seen:
+            return "Sigue el camino a la Fortaleza del Tigre"
+        if self.guards_remaining:
+            return "Vence a la escolta del transporte"
+        return "Busca la cinta roja en el carro"
 
     def _snapshot(self):
         state = super()._snapshot()
@@ -130,8 +138,7 @@ class MarketLevel(Level):
             self.assets.play("pickup")
             combat.burst(self.supplies_rect.center, "restore", 12)
             self.message, self.message_time = f"Provisiones: +{heal} vida y +{chi} Chi.", 2.5
-        escort_alive = any(e.alive and e.squad == "market.escort" for e in self.enemies)
-        if (not escort_alive and not self.lian_clue_seen
+        if (not self.guards_remaining and not self.lian_clue_seen
                 and self.clue_trigger.colliderect(player.rect)):
             self.lian_clue_seen = True
             self.event_times["clue"] = self.time
@@ -139,12 +146,13 @@ class MarketLevel(Level):
             self.assets.play("pickup")
             combat.burst((self.balance.CLUE_X, 270), "restore", 12)
         for index, x in enumerate(self.balance.CHECKPOINTS, 1):
-            trigger = pygame.Rect(x - 16, 264, 32, 56)
-            if not (self.checkpoint_index < index and player.on_ground
-                    and trigger.colliderect(player.rect)):
-                continue
-            # El último farol conserva la pista. Los otros preparan cada tramo.
-            if index == len(self.balance.CHECKPOINTS) and not self.lian_clue_seen:
+            trigger = pygame.Rect(x - 16, 224, 32, 96)
+            if index == len(self.balance.CHECKPOINTS):
+                # Cruzar la zona de salida guarda la pista incluso durante un salto.
+                reached = self.lian_clue_seen and player.rect.right > trigger.left
+            else:
+                reached = trigger.colliderect(player.rect)
+            if self.checkpoint_index >= index or not reached:
                 continue
             self.checkpoint_index, self.checkpoint_trigger = index, trigger
             self.checkpoint_feet = (x, cfg.GROUND_Y)
@@ -174,11 +182,21 @@ class MarketLevel(Level):
             self.seen_headings.add(title)
             self.banner_title, self.banner_age = title, 0.0
         point = (player.rect.centerx, player.rect.top - 36)
-        if any(e.alive and e.squad == "market.escort" for e in self.enemies):
-            near = player.rect.centerx > self.balance.ESCORT_CART_X - 360
-            key, text = ("J", "Vence a la escolta para seguir a Lian") if near else ("A/D", "Sigue el rastro del transporte")
+        remaining = self.guards_remaining
+        if remaining:
+            if player.rect.centerx < self.balance.STAGES[-2][0]:
+                key, text = "A/D", "Sigue el rastro del transporte →"
+            else:
+                nearest = min((enemy for enemy in self.escort if enemy.alive),
+                              key=lambda enemy: abs(enemy.rect.centerx - player.rect.centerx))
+                direction = "←" if nearest.rect.centerx < player.rect.centerx else "→"
+                if nearest.kind == "archer" and nearest.rect.bottom < cfg.GROUND_Y:
+                    key, text = "W", f"Arquero en el tejado {direction}"
+                else:
+                    key, text = "J", f"Guardia más cercano {direction}"
         elif not self.lian_clue_seen:
-            key, text = "A/D", "La cinta roja está atada al siguiente carro"
+            direction = "←" if self.clue_trigger.right < player.rect.centerx else "→"
+            key, text = "A/D", f"Busca la cinta roja en el carro {direction}"
         else:
             key, text = "A/D", "Hacia la Fortaleza del Tigre →"
         self.hints = {"objective": TutorialHint(key, text, point, 1.0)}
@@ -206,7 +224,7 @@ class MarketLevel(Level):
         self.tutorial_feedback = ""
         self.camera.follow(player, 0, immediate=True)
 
-    def draw_world(self, surface, debug=False):
+    def draw_world(self, surface):
         # Puestos decorativos; las plataformas transitables llevan un borde visible.
         for x, y, variant in self.balance.STALLS:
             if self.camera.view.inflate(192, 0).collidepoint(x, y):
@@ -229,12 +247,16 @@ class MarketLevel(Level):
         for number, x in enumerate((80, *self.balance.CHECKPOINTS)):
             self._draw_checkpoint(surface, (x, 320), number <= self.checkpoint_index,
                                   number == self.checkpoint_index and number > 0)
-        cart = self.assets.image("prop.forest_story", 3)
-        surface.blit(cart, self.camera.point((self.balance.ESCORT_CART_X - 48, 320 - cart.get_bounding_rect().bottom)))
-        surface.blit(self.assets.image("prop.prison_cart"), self.camera.point((self.balance.CLUE_X - 64, 232)))
-        # El nudo se coloca físicamente sobre el lateral del carro.
-        ax, ay = CATALOG["prop.lian_ribbon"].anchor
-        surface.blit(self.assets.image("prop.lian_ribbon"), self.camera.point((self.balance.CLUE_X + 30 - ax, 259 - ay)))
+        self._draw_escort_gate(surface)
+        if self.camera.view.colliderect(self.clue_trigger):
+            x = self.balance.CLUE_X
+            surface.blit(self.assets.image("prop.prison_cart"), self.camera.point((x - 64, 232)))
+            ax, ay = CATALOG["prop.lian_ribbon"].anchor
+            surface.blit(self.assets.image("prop.lian_ribbon"), self.camera.point((x + 30 - ax, 259 - ay)))
+            if not self.guards_remaining and not self.lian_clue_seen:
+                cx, cy = self.camera.point((x + 30, 241 - int(self.time * 9) % 5))
+                pygame.draw.polygon(surface, (251, 208, 130),
+                                    ((cx - 5, cy - 4), (cx + 5, cy - 4), (cx, cy + 3)))
         if not self.supplies_collected:
             box = self.camera.rect(self.supplies_rect)
             pygame.draw.rect(surface, (128, 98, 63), box)
@@ -247,14 +269,10 @@ class MarketLevel(Level):
         self._draw_sign(surface, self.balance.LEVEL["exit_x"], True)
         for enemy in self.enemies:
             if self.camera.view.inflate(160, 100).colliderect(enemy.rect):
-                enemy.draw(surface, self.camera, debug)
+                enemy.draw(surface, self.camera)
         for obstacle in self.carts + self.stone_walls:
             if self.camera.view.inflate(128, 128).colliderect(obstacle.rect):
-                obstacle.draw(surface, self.camera, debug)
-        if debug:
-            for rect in self.ground + self.platforms + self.covers:
-                pygame.draw.rect(surface, (106, 222, 158), self.camera.rect(rect), 1)
-            pygame.draw.rect(surface, cfg.COLORS["gold"], self.camera.rect(self.clue_trigger), 1)
+                obstacle.draw(surface, self.camera)
 
     def _draw_sign(self, surface, x, exit_sign):
         px, py = self.camera.point((x, 320))
@@ -263,6 +281,23 @@ class MarketLevel(Level):
         color = cfg.COLORS["jade"] if exit_sign and self.lian_clue_seen else cfg.COLORS["gold"]
         pygame.draw.line(surface, color, (px - 18, py - 63), (px + 18, py - 63), 3)
         pygame.draw.polygon(surface, color, ((px+19, py-63), (px+9, py-70), (px+9, py-56)))
+
+    def _draw_escort_gate(self, surface):
+        if not self.camera.view.colliderect(self.escort_gate):
+            return
+        x, y = self.camera.point(self.escort_gate.topleft)
+        for side in (-8, 16):
+            pygame.draw.rect(surface, (79, 56, 41), (x + side, y - 8, 8, 136))
+            pygame.draw.line(surface, (141, 107, 72), (x + side + 1, y - 6),
+                             (x + side + 1, y + 127))
+        pygame.draw.rect(surface, (91, 61, 43), (x - 10, y - 12, 36, 12))
+        if self.guards_remaining:
+            for slat in (0, 6, 12):
+                pygame.draw.rect(surface, (115, 72, 50), (x + slat, y, 4, 128))
+            for height in (17, 64, 110):
+                pygame.draw.rect(surface, (163, 108, 65), (x, y + height, 16, 5))
+                pygame.draw.line(surface, (244, 195, 109), (x + 2, y + height + 1),
+                                 (x + 13, y + height + 1))
 
     def draw_foreground(self, surface):
         pass  # Capa opcional omitida para no tapar ataques, cinta ni plataformas.

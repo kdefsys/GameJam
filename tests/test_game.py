@@ -247,14 +247,9 @@ class GameplayTests(unittest.TestCase):
             self.player.teleport((max(72, left + 30), 320))
             self.assertEqual(self.level.lesson(self.player)[0], title)
 
-    def test_f1_pause_restart_and_integer_presentation(self):
+    def test_pause_restart_and_integer_presentation(self):
         from main import Game
         game = Game(headless=True)
-        game.handle_events([pygame.event.Event(pygame.KEYDOWN, key=pygame.K_F1)])
-        self.assertTrue(game.debug)
-        game.handle_events([pygame.event.Event(pygame.KEYUP, key=pygame.K_F1),
-                            pygame.event.Event(pygame.KEYDOWN, key=pygame.K_F1)])
-        self.assertFalse(game.debug)
         game.handle_events([pygame.event.Event(pygame.KEYDOWN, key=pygame.K_ESCAPE)])
         age = game.player.age
         game.step()

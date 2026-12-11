@@ -12,11 +12,33 @@ from main import Game
 from enemies import BasicEnemy
 from combat import Projectile
 from progression import Progression
-from progression_balance import MATERIALS, RECIPES, COSTS, EFFECTS
+from progression_balance import MATERIALS, RECIPES, COSTS, EFFECTS, PILL_LIMIT
 from forest_balance import MATERIAL_PICKUPS, MATERIAL_REWARDS, ENCOUNTERS, BAMBOO_FEET, CHECKPOINTS
 
 
 class ModelTests(unittest.TestCase):
+    def test_pill_cost_stock_cap_and_legacy_snapshot(self):
+        p = Progression()
+        old = p.snapshot()
+        del old["pill_count"]
+        p.add("bamboo_fiber", 9)
+        before = p.snapshot()
+        self.assertFalse(p.craft("pill"))
+        self.assertEqual(p.snapshot(), before)
+        p.add("jade_dust", 9)
+        for _ in range(PILL_LIMIT):
+            self.assertTrue(p.craft("pill"))
+        full = p.snapshot()
+        self.assertEqual(p.count("bamboo_fiber"), 9 - PILL_LIMIT)
+        self.assertEqual(p.count("jade_dust"), 9 - PILL_LIMIT)
+        self.assertFalse(p.craft("pill"))
+        self.assertEqual(p.snapshot(), full)
+        self.assertTrue(p.consume_pill())
+        p.restore(full)
+        self.assertEqual(p.pill_count, PILL_LIMIT)
+        p.restore(old)
+        self.assertEqual(p.pill_count, 0)
+
     def test_stack_partial_unknown_rejection_and_stable_holes(self):
         p = Progression()
         for material in MATERIALS:
@@ -93,6 +115,33 @@ class InventoryIntegrationTests(unittest.TestCase):
     def supply(self):
         self.game.progression.add("bamboo_fiber", 4)
         self.game.progression.add("jade_dust", 2)
+
+    def test_combine_pills_in_inventory_and_use_on_live_gameplay(self):
+        g = self.game
+        self.supply()
+        self.key(pygame.K_i)
+        for _ in RECIPES:
+            self.key(pygame.K_DOWN)
+        self.key(pygame.K_RETURN)
+        self.key(pygame.K_RETURN)
+        self.assertEqual(g.progression.pill_count, 2)
+        g.player.health -= 2
+        self.key(pygame.K_l)
+        g.step()
+        self.assertEqual(g.progression.pill_count, 2)
+        self.key(pygame.K_i)
+        self.key(pygame.K_l)
+        g.step()
+        self.assertEqual(g.player.health, g.player.max_health - 1)
+        self.assertEqual(g.progression.pill_count, 1)
+        self.assertTrue(g.combat.particles)
+
+        for health in (g.player.max_health, 0):
+            g.player.health = health
+            self.key(pygame.K_l)
+            g.step()
+            self.assertEqual(g.player.health, health)
+            self.assertEqual(g.progression.pill_count, 1)
 
     def test_open_craft_draw_pause_and_no_input_leak(self):
         g = self.game

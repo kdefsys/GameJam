@@ -247,7 +247,7 @@ class Player:
             return "jump", 3
         return ("run", int(self.age * 12) % 8) if abs(self.velocity.x) > 1 else ("idle", int(self.age * 8) % 6)
 
-    def draw(self, surface, camera, debug=False):
+    def draw(self, surface, camera):
         state, index = self.animation()
         key = f"yun.{state}"
         if state == "dash" and not self.assets.is_real(key):
@@ -266,9 +266,3 @@ class Player:
                 fx = self.assets.image("fx.sword", min(5, int(progress * 6)), facing=self.facing)
                 origin_x = self.rect.right - 4 if self.facing > 0 else self.rect.left - 60
                 surface.blit(fx, camera.point((origin_x, self.rect.bottom - 44)))
-        if debug:
-            pygame.draw.rect(surface, (118, 193, 255), (x, y, 64, 64), 1)
-            pygame.draw.rect(surface, (88, 255, 155), camera.rect(self.rect), 1)
-            pygame.draw.circle(surface, (255, 236, 137), camera.point(self.rect.midbottom), 2)
-            if self.attack_rect:
-                pygame.draw.rect(surface, (255, 106, 100), camera.rect(self.attack_rect), 1)

@@ -40,7 +40,7 @@ def cover_crop(image, size):
 def main():
     pygame.init()
     pygame.display.set_mode((1, 1))
-    manifest = {"source": "built-in image_gen; prompts: assets/market/production-prompts.json",
+    manifest = {"source": "assets/market/originals/",
                 "adaptation": "recorte y escala nearest con proporciones conservadas; originales intactos",
                 "assets": {}}
 

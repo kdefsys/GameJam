@@ -1,8 +1,8 @@
 # Producción de arte de Yun: Los Cuatro Talismanes
 
-Se generaron **36 PNG por separado con ImageGen integrado**: **35 terminados** y **un cielo del bosque entregado como candidato sin activar**. Se revisaron sobre fondo neutro, sobre el panorama del juego y, para los fondos, con sus capas apiladas.
+Se revisaron 36 PNG sobre fondo neutro y sobre el panorama del juego. Las capas de fondo también se revisaron apiladas. El conjunto incluye 35 recursos terminados y un cielo del bosque candidato que sigue fuera del juego.
 
-La galería está en [artifacts/yun-art-production/gallery.html](../artifacts/yun-art-production/gallery.html). Incluye hojas completas, animaciones en bucle, comparación de Yun con sus originales y dos repeticiones de cada conjunto de capas. Los [prompts y las fuentes seleccionadas](../artifacts/yun-art-production/requests.json), el [informe técnico](../artifacts/yun-art-production/verification.json) y el [manifiesto de entrega](../assets/generated_art_manifest.json) permiten inspeccionar cada recurso.
+La galería incluye hojas completas, animaciones en bucle, una comparación de Yun con sus originales y dos repeticiones de cada conjunto de capas. [Galería](../artifacts/yun-art-production/gallery.html) · [Informe técnico](../artifacts/yun-art-production/verification.json) · [Manifiesto de arte](../assets/generated_art_manifest.json)
 
 ## Estado y correcciones
 
@@ -28,7 +28,7 @@ Se comprobó el apoyo de Yun en y=56, del farol en y=64 y de la onda en y=32, de
 
 Todos los frames de cada hoja animada son distintos. Se revisaron las fases del impulso, la expansión y fragmentación del impacto, el bucle de la llama y la disipación de la estela. Los diez dígitos 0–9 se verificaron visualmente a tamaño ampliado.
 
-Las seis capas desplazables de templo y fortaleza cierran horizontalmente: la primera y la última columna RGBA coinciden exactamente. El cierre se obtuvo recortando y reflejando píxeles generados; la galería muestra la simetría resultante y las uniones. No se añadieron dibujos geométricos como sustituto del arte.
+Las seis capas desplazables de templo y fortaleza cierran horizontalmente con la primera y última columna RGBA idénticas. La galería muestra las uniones obtenidas mediante recorte y reflexión.
 
 ## Integración y validación
 
@@ -83,7 +83,7 @@ Todas las rutas de esta tabla son relativas a assets/.
 
 ## Preparación y archivos de revisión
 
-Los originales de ImageGen seleccionados se copiaron a artifacts/yun-art-production/raw/. Los cinco PNG provisionales reemplazados tienen respaldo en artifacts/yun-art-production/originals/. La preparación usa recortes y escalado uniforme nearest-neighbor, además del montaje de bordes, celdas y la ventana de llama a partir de los píxeles generados.
+Los archivos fuente están en `artifacts/yun-art-production/raw/` y los PNG anteriores en `artifacts/yun-art-production/originals/`. La preparación usa recortes y escalado uniforme nearest-neighbor para montar bordes, celdas y la ventana de la llama.
 
 Para verificar con el Python del sistema y Pillow (sin regenerar):
 

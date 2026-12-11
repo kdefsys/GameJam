@@ -70,8 +70,10 @@ TRAP_SETTINGS = {
     "launcher": dict(warning=0.6, interval=0.18, rest=1.4, speed=260),
     "platform": dict(delay=0.7, respawn=3.0),
 }
-BOSS_SETTINGS = dict(health=2000, transform_at=1000, transform_time=6.5,
-                     chest_multiplier=1.5, wave_speed=180, wave_interval=0.55)
+TIGER_ATLAS = "sprites/bosses/spirit_tiger_redraw.png"
+TIGER_ANIMATIONS = (("idle", 0, 6), ("walk", 1, 8), ("claw", 2, 12),
+                    ("breath", 3, 12), ("leap", 4, 8), ("stagger", 5, 6),
+                    ("appear", 6, 12), ("death", 7, 12))
 TIGER_FRAME = (256, 192)
 TIGER_ANCHOR = (128, 176)
 TIGER_BODY = (84, 40, 88, 136)

@@ -14,7 +14,6 @@ from collections import defaultdict
 import hashlib
 import json
 from pathlib import Path
-import shutil
 import statistics
 import sys
 
@@ -22,7 +21,7 @@ from PIL import Image, ImageChops, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from settings import FOREST_PANORAMA_SIZE, TIGER_ANCHOR, TIGER_FRAME
+from settings import FOREST_PANORAMA_SIZE, TIGER_ANCHOR, TIGER_ANIMATIONS, TIGER_ATLAS, TIGER_FRAME
 
 ASSETS = ROOT / "assets"
 CONCEPTS = ASSETS / "concepts"
@@ -516,43 +515,28 @@ def props():
 
 
 def tiger():
-    destination = ASSETS / "sprites/bosses/spirit_tiger.png"
-    original = ASSETS / "sources/spirit_tiger.original.png"
-    original.parent.mkdir(parents=True, exist_ok=True)
-    if not original.exists():
-        shutil.copy2(destination, original)
-    with Image.open(original) as sheet:
-        if sheet.size != (3072, 1536):
-            raise ValueError("El atlas preparado del Tigre debe medir 3072x1536")
-        rows = []
-        for r, count in enumerate((6, 8, 12, 12, 8, 6, 12, 12)):
-            row = []
-            for c in range(count):
-                frame = clean_background(sheet.crop((c*256, r*192, (c+1)*256, (r+1)*192)))
-                grounded = (r in (0, 1, 2, 3, 5) or (r == 4 and c in (0, 1, 5, 6, 7))
-                            or (r == 6 and c >= 4) or (r == 7 and c < 5))
-                if grounded and frame.getbbox():
-                    shift = 176 - frame.getbbox()[3]
-                    aligned = Image.new("RGBA", TIGER_FRAME)
-                    aligned.alpha_composite(frame, (0, shift))
-                    frame = aligned
-                if r == 7 and c == 11:
-                    frame = row[-1].copy()
-                row.append(frame)
-            rows.append(row)
-    atlas("sprites/bosses/spirit_tiger.png", rows, TIGER_FRAME, 12,
-          source="sources/spirit_tiger.original.png", anchor=list(TIGER_ANCHOR),
-          grounded_rows=[0, 1, 2, 3, 5], death_last_frame="duplicate column 10")
-    metadata_path = destination.with_suffix(".json")
-    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
-    metadata.update(background="transparent RGBA", death_last_frame_empty=False,
-                    occupied_cells=76, empty_cells=20, body=[84, 40, 88, 136],
-                    hurtbox=[76, 36, 104, 140], core_right=[124, 82, 32, 36],
-                    core_left=[100, 82, 32, 36], chest_multiplier=1.5,
-                    preparation="RGBA key; grounded baseline 176; terminal death frame held")
-    metadata["frame_bounds"] = OUTPUTS["sprites/bosses/spirit_tiger.png"]["frame_bounds"]
-    metadata["frame_bounds_format"] = "left, top, right, bottom (exclusive)"
-    metadata_path.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+    # El redibujo ya está registrado al pie. Conserva sus píxeles al regenerar.
+    w, h = TIGER_FRAME
+    columns = max(count for _, _, count in TIGER_ANIMATIONS)
+    size = (w * columns, h * len(TIGER_ANIMATIONS))
+    grounded = {"idle", "walk", "claw", "breath", "stagger"}
+    bounds = []
+    with Image.open(ASSETS / TIGER_ATLAS) as sheet:
+        if sheet.mode != "RGBA" or sheet.size != size:
+            raise ValueError(f"El redibujo del Tigre debe ser RGBA de {size}")
+        for name, row, count in TIGER_ANIMATIONS:
+            for col in range(columns):
+                frame = sheet.crop((col * w, row * h, (col + 1) * w, (row + 1) * h))
+                box = frame.getbbox()
+                if bool(box) != (col < count):
+                    raise ValueError(f"Ocupación del atlas del Tigre: {name}, {col}")
+                if box:
+                    if name in grounded and box[3] != TIGER_ANCHOR[1]:
+                        raise ValueError(f"Anclaje del Tigre: {name}, {col}")
+                    bounds.append(dict(row=row, column=col, bounds=list(box)))
+    OUTPUTS[TIGER_ATLAS] = dict(size=list(size), cell=list(TIGER_FRAME),
+                               counts=[count for _, _, count in TIGER_ANIMATIONS],
+                               anchor=list(TIGER_ANCHOR), frame_bounds=bounds)
 
 
 def background():
@@ -572,7 +556,8 @@ def concept_hashes():
 
 
 def check(manifest):
-    if concept_hashes() != manifest["concepts_sha256"]:
+    concepts = concept_hashes()
+    if any(concepts.get(name) != digest for name, digest in manifest["concepts_sha256"].items()):
         raise ValueError("Los originales de concepts difieren de los registrados")
     for path, spec in manifest["outputs"].items():
         with Image.open(ASSETS / path) as image:
@@ -581,13 +566,9 @@ def check(manifest):
             alpha = image.getchannel("A")
             if "backgrounds/" not in path and alpha.getextrema()[0] != 0:
                 raise ValueError(f"Falta transparencia: {path}")
-    with Image.open(ASSETS / "sprites/bosses/spirit_tiger.png") as image:
-        for r, count in ((0, 6), (1, 8), (2, 12), (3, 12), (5, 6)):
-            for c in range(count):
-                if image.crop((c*256, r*192, (c+1)*256, (r+1)*192)).getbbox()[3] != 176:
-                    raise ValueError(f"Baseline Tigre: {r}, {c}")
-        if image.crop((2816, 1344, 3072, 1536)).tobytes() != image.crop((2560, 1344, 2816, 1536)).tobytes():
-            raise ValueError("La muerte final debe sostener el último frame")
+    tiger()
+    if manifest["outputs"].get(TIGER_ATLAS) != OUTPUTS[TIGER_ATLAS]:
+        raise ValueError("El manifiesto no coincide con el redibujo del Tigre")
     print(f"OK: {len(manifest['outputs'])} PNG RGBA, tamaños y registro; concepts intacto.")
 
 

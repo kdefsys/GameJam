@@ -55,14 +55,14 @@ class MarketTests(unittest.TestCase):
         self.assertFalse(self.world.lian_clue_seen)
         self.assertEqual(self.world.message_time, 0)
 
-    def test_cart_has_no_talisman_pickup_and_does_not_change_resources(self):
+    def test_clearing_gate_has_no_talisman_pickup_and_does_not_change_resources(self):
         for material in ("spirit_ink", "bronze_fragment", "bamboo_fiber", "jade_dust"):
             self.game.progression.add(material, 9)
         self.game.progression.levels["rabbit"] = 2
         before = self.game.progression.snapshot()
         self.player.chi, self.player.dash_cooldown, self.player.air_dash_used = 40, 2, True
         self.clear_escort()
-        self.touch(market.ESCORT_CART_X)
+        self.touch(market.ESCORT_GATE_X)
         self.assertTrue(self.world.rabbit_owned and self.player.rabbit_owned)
         self.assertNotIn("rabbit", self.world.event_times)
         self.assertEqual(self.player.chi, 40)
@@ -73,7 +73,7 @@ class MarketTests(unittest.TestCase):
         particles = len(self.combat.particles)
         self.world.skip_intro()
         for _ in range(3):
-            self.touch(market.ESCORT_CART_X)
+            self.touch(market.ESCORT_GATE_X)
             self.game.draw()
         self.assertEqual(events, self.world.event_times)
         self.assertEqual(particles, len(self.combat.particles))
@@ -91,6 +91,37 @@ class MarketTests(unittest.TestCase):
         self.touch(market.CLUE_X)
         self.assertEqual(events, self.world.event_times)
         self.assertEqual(self.world.message_time, 0)
+
+    def test_gate_blocks_the_final_street_until_the_last_guard_falls(self):
+        gate = self.world.escort_gate
+        self.player.teleport((gate.left - 40, 320))
+        self.world.move_actor(self.player, 100, 0)
+        self.assertEqual(self.player.rect.right, gate.left)
+        for guard in self.world.escort[:-1]:
+            guard.health = 0
+        self.assertIn(gate, self.world.projectile_solids())
+        self.world.escort[-1].health = 0
+        self.world.move_actor(self.player, 100, 0)
+        self.assertGreater(self.player.rect.left, gate.right)
+        self.assertFalse(self.world.lian_clue_seen)
+
+    def test_jumping_over_final_lantern_saves_clue_before_landing(self):
+        self.touch(market.CHECKPOINTS[1])
+        self.clear_escort()
+        self.touch(market.CLUE_X)
+        self.touch(market.CHECKPOINTS[-1] - 69)
+        for key in (pygame.K_d, pygame.K_w):
+            self.game.handle_events([pygame.event.Event(pygame.KEYDOWN, key=key)])
+        for _ in range(100):
+            self.game.step()
+            if self.world.checkpoint_index == 3:
+                break
+        self.assertEqual(self.world.checkpoint_index, 3)
+        self.assertFalse(self.player.on_ground)
+        self.game.restart()
+        self.assertTrue(self.world.lian_clue_seen)
+        self.assertEqual(self.world.guards_remaining, 0)
+        self.assertEqual(self.player.rect.midbottom, (market.CHECKPOINTS[-1], cfg.GROUND_Y))
 
     def test_clue_before_checkpoint_rolls_back_world_and_inventory_but_keeps_conejo(self):
         self.touch(market.CHECKPOINTS[0])

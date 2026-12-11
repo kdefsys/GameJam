@@ -104,14 +104,11 @@ def main():
         assert game.level.use_panorama
         for _ in range(120):
             game.step()
-        game.handle_events([pygame.event.Event(pygame.KEYDOWN, key=pygame.K_F1)])
-        assert game.debug
         game.draw()
-        pygame.image.save(game.canvas, str(OUT / "integration_debug.png"))
+        pygame.image.save(game.canvas, str(OUT / "integration_gameplay.png"))
         galleries(game)
 
         game.restart()
-        game.debug = False
         result = run_route(game, output=OUT)
         (OUT / "demo_verification.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
         game.draw()
@@ -119,7 +116,7 @@ def main():
         print(json.dumps({"processed_pngs_loaded": len(manifest["outputs"]),
                           "forest_assets_verified": len(forest_manifest["outputs"]),
                           "simulation_steps": result["steps"], "kills": game.level.kills,
-                          "health": game.player.health, "F1": game.debug,
+                          "health": game.player.health,
                           "panorama": game.level.use_panorama, "scale": game.scale,
                           "victory": game.level.finished, "artifacts": str(OUT),
                           "reflections": result["reflections"],

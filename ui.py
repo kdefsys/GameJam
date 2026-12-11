@@ -4,7 +4,11 @@ import pygame
 import settings as cfg
 from assets_loader import ui_font
 from forest_balance import INTRO
-from progression_balance import MATERIALS, RECIPES, COSTS, EFFECTS, ROMAN
+from level_data import LEVELS
+from progression_balance import (
+    MATERIALS, RECIPES, COSTS, EFFECTS, ROMAN,
+    PILL_NAME, PILL_INGREDIENTS, PILL_COSTS, PILL_LIMIT, PILL_HEAL,
+)
 
 
 def render_outlined_text(font, text, color=cfg.COLORS["text"]):
@@ -26,20 +30,27 @@ class UI:
     GOLD = (185, 149, 83)
     JADE = (113, 216, 166)
     PAPER = (230, 213, 171)
+    MAIN_ACTIONS = (("NUEVA PARTIDA", "start"), ("SELECCIONAR NIVEL", "select_level"),
+                    ("SALIR", "quit"))
 
     def __init__(self, assets):
         self.assets = assets
         self.menu_background = assets.image("ui.main_menu_background")
-        self.menu_kicker_font = pygame.font.SysFont("georgia", 20, bold=True)
-        self.menu_title_font = pygame.font.SysFont("georgia", 62, bold=True)
-        self.menu_subtitle_font = pygame.font.SysFont("georgia", 27, bold=True)
+        self.menu_logo = None
+        if assets.is_real("ui.yun_logo"):
+            logo = assets.image("ui.yun_logo")
+            logo_size = logo.get_rect().fit(pygame.Rect(0, 0, 420, 285)).size
+            self.menu_logo = pygame.transform.smoothscale(logo, logo_size)
         self.menu_button_font = pygame.font.SysFont("georgia", 26, bold=True)
         self.menu_hint_font = pygame.font.SysFont("arial", 14)
         self.size = None
         self.buttons, self.actions = [], []
         self.menu, self.selected = None, 0
-        self.frames, self.icons = {}, {}
+        self.level_choice = next(iter(LEVELS))
+        self.frames, self.icons, self.notice_cards = {}, {}, {}
         self.inventory_feedback = ""
+        self.message_key = None
+        self.message_started = 0.0
         self.configure(cfg.INTERNAL_SIZE)
 
     def configure(self, size):
@@ -54,6 +65,7 @@ class UI:
         self.tiny = ui_font(self.px(10), root=self.assets.root)
         self.frames.clear()
         self.icons.clear()
+        self.notice_cards.clear()
         self.layout_buttons()
 
     def px(self, value):
@@ -91,7 +103,6 @@ class UI:
         target = surface
         design_size = (cfg.INTERNAL_WIDTH * 2, cfg.INTERNAL_HEIGHT * 2)
         surface = pygame.Surface(design_size)
-        self.buttons = []
         surface.blit(self.menu_background, (0, 0))
 
         def menu_text(text, point, font, color):
@@ -101,17 +112,15 @@ class UI:
             surface.blit(shadow, rect.move(1, 2))
             surface.blit(image, rect)
 
-        menu_text("YUN", (1003, 108), self.menu_kicker_font, (250, 208, 150))
-        menu_text("EL PASO", (1003, 177), self.menu_title_font, (255, 228, 188))
-        menu_text("DE LOS CUATRO", (1003, 230),
-                  self.menu_subtitle_font, (240, 218, 189))
-        menu_text("TALISMANES", (1003, 284),
-                  self.menu_title_font, (173, 49, 57))
+        if self.menu_logo is not None:
+            surface.blit(self.menu_logo, self.menu_logo.get_rect(center=(1003, 174)))
+        else:
+            menu_text("YUN", (1003, 174), self.menu_button_font, (250, 208, 150))
+            menu_text("LOS CUATRO TALISMANES", (1003, 213), self.menu_button_font, (240, 218, 189))
         pygame.draw.line(surface, (232, 190, 133), (843, 324), (1163, 324), 2)
 
-        actions = (("NUEVA PARTIDA", "start"), ("SALIR", "quit"))
-        for index, (label, action) in enumerate(actions):
-            box = pygame.Rect(840, 390 + index * 92, 326, 64)
+        for index, (label, _) in enumerate(self.MAIN_ACTIONS):
+            box = pygame.Rect(*(v * 2 for v in self.start_box("main", index)))
             selected = index == selection
             border = (246, 202, 139) if selected else (177, 142, 108)
             pygame.draw.rect(surface, (5, 5, 10), box.move(0, 5), border_radius=4)
@@ -127,28 +136,60 @@ class UI:
                              (box.right - 22, box.bottom - 7), 1)
             menu_text(label, box.center, self.menu_button_font,
                       (255, 236, 204) if selected else (226, 208, 183))
-            self.buttons.append((box, action))
 
         menu_text("FLECHAS - ENTER PARA SELECCIONAR",
-                  (1003, 604), self.menu_hint_font, (218, 201, 174))
+                  (1003, 630), self.menu_hint_font, (218, 201, 174))
 
         petals = pygame.Surface(design_size, pygame.SRCALPHA)
         for i in range(8):
             x = round((i * 167 + math.sin(age * .6 + i) * 16) % design_size[0])
             y = round((i * 89 + age * (10 + i % 3)) % design_size[1])
-            if (x < 360 or x > 760) and not (820 <= x <= 1180 and 370 <= y <= 560):
+            if (x < 360 or x > 760) and not (820 <= x <= 1180 and 350 <= y <= 610):
                 pygame.draw.ellipse(petals, (238, 143, 159, 180), (x, y, 8, 4))
         surface.blit(petals, (0, 0))
 
         pygame.transform.smoothscale(surface, target.get_size(), target)
-        scale_x = target.get_width() / design_size[0]
-        scale_y = target.get_height() / design_size[1]
-        self.buttons = [
-            (pygame.Rect(round(box.x * scale_x), round(box.y * scale_y),
-                         round(box.width * scale_x), round(box.height * scale_y)),
-             action)
-            for box, action in self.buttons
-        ]
+
+    @staticmethod
+    def start_box(mode, index):
+        if mode == "main":
+            return pygame.Rect(420, 183 + index * 42, 163, 32)
+        if index < len(LEVELS):
+            height = min(54, 172 // len(LEVELS))
+            return pygame.Rect(260, 92 + index * height, 348, height - 5)
+        return pygame.Rect(260 + (index - len(LEVELS)) * 177, 266, 171, 30)
+
+    def set_start_menu(self, selector, focus):
+        self.menu = "levels" if selector else "main"
+        self.actions = ([(level.title, f"choose.{level.id}") for level in LEVELS.values()]
+                        + [("COMENZAR", "start_level"), ("VOLVER", "main_menu")]
+                        if selector else self.MAIN_ACTIONS)
+        self.selected = focus
+        self.layout_buttons()
+
+    def draw_level_selector(self, surface):
+        if "level_menu" not in self.frames:
+            self.frames["level_menu"] = pygame.transform.smoothscale(self.menu_background, self.size)
+        surface.blit(self.frames["level_menu"], (0, 0))
+        self.panel(surface, (246, 41, 376, 286), 249)
+        self.text(surface, "Seleccionar nivel", (434, 67), self.PAPER, self.title, True)
+        for index, ((_, action), (label, _)) in enumerate(zip(self.buttons, self.actions)):
+            bounds = self.start_box("levels", index)
+            level = LEVELS.get(action.removeprefix("choose."))
+            chosen = level is not None and level.id == self.level_choice
+            self.panel(surface, bounds, 255, "jade" if chosen else "wood")
+            if index == self.selected:
+                pygame.draw.rect(surface, self.PAPER, self.rect(bounds), self.px(1), self.px(3))
+            if level:
+                self.text(surface, f"{level.number}. {label}", (bounds.x + 12, bounds.y + 6),
+                          self.JADE if chosen else self.PAPER, self.normal)
+                self.text(surface, level.description, (bounds.x + 12, bounds.y + 27), font=self.small)
+                if chosen:
+                    self.text(surface, "ELEGIDO", (bounds.right - 56, bounds.y + 10), self.JADE, self.tiny)
+            else:
+                self.text(surface, label, bounds.center, self.PAPER, center=True)
+        self.text(surface, "↑ ↓  Navegar   ·   Enter  Confirmar   ·   Esc  Volver",
+                  (434, 311), self.PAPER, self.tiny, True)
 
     def panel(self, surface, rect, alpha=235, style="wood"):
         """Madera biselada, doble filete, vetas y clavos de bronce."""
@@ -224,35 +265,35 @@ class UI:
                 self.icons[token] = pygame.transform.scale(cropped, self.point(cropped.get_size()))
             surface.blit(self.icons[token], self.point((point[0]+2, point[1]+2)))
 
-    def keycap(self, surface, key, point, width=None):
-        width = width or max(20, self.small.size(key)[0]/self.unit+10)
-        self.icon(surface, "ui.keycap", point, (width, 20))
-        self.text(surface, key, (point[0]+width/2, point[1]+9), self.PAPER, center=True)
-        return width
-
-    def set_menu(self, player, level, paused, help_open=False, fullscreen=False, inventory_open=False):
+    def set_menu(self, player, level, paused, help_open=False, fullscreen=False, inventory_open=False,
+                 *, shake_enabled=True):
         if inventory_open:
             mode = "inventory"
-            actions = [("COMBINAR", "craft." + recipe) for recipe in RECIPES] + [("VOLVER  [I / Esc]", "back")]
+            actions = [("COMBINAR", "craft." + recipe) for recipe in RECIPES]
+            actions.extend((("PREPARAR", "craft.pill"), ("VOLVER  [I / Esc]", "back")))
         elif help_open:
             mode, actions = "help", [("VOLVER  [Esc / H]", "back")]
         elif level.finished and not level.outro_skipped:
             mode = "victory"
             next_labels = {"market": "SEGUIR AL MERCADO  [Enter]",
                            "fortress": "SEGUIR A LA FORTALEZA  [Enter]"}
-            label = next_labels.get(level.definition.next_level, "CERRAR RELATO  [Enter]")
+            label = next_labels.get(level.definition.next_level, "VOLVER AL MENÚ  [Enter]")
             actions = [(label, "skip_outro"), ("CÓMO JUGAR", "help"),
-                       ("REINICIAR  [R]", "restart"), ("SALIR", "quit")]
+                       ("REINICIAR  [R]", "restart")]
+            if level.definition.next_level:
+                actions.append(("VOLVER AL MENÚ", "title_screen"))
         elif player.health <= 0:
             mode = "defeat"
-            actions = [("REINTENTAR CHECKPOINT  [R]", "restart"), ("CÓMO JUGAR", "help"), ("SALIR", "quit")]
+            actions = [("REINTENTAR CHECKPOINT  [R]", "restart"), ("CÓMO JUGAR", "help"),
+                       ("VOLVER AL MENÚ", "title_screen")]
         elif paused:
             mode = "pause"
             actions = [("CONTINUAR  [Esc]", "resume"), ("CÓMO JUGAR  [H]", "help"),
                        ("INVENTARIO Y MEJORAS  [I]", "inventory"),
                        ("REINICIAR  [R]", "restart"),
                        (("MODO VENTANA" if fullscreen else "PANTALLA COMPLETA")+"  [F11]", "fullscreen"),
-                       ("SALIR", "quit")]
+                       (f"SACUDIDA DE CÁMARA: {'SÍ' if shake_enabled else 'NO'}", "toggle_shake"),
+                       ("VOLVER AL MENÚ", "title_screen")]
         else:
             mode, actions = None, []
         if mode != self.menu:
@@ -261,8 +302,10 @@ class UI:
         self.layout_buttons()
 
     def layout_buttons(self):
-        if self.menu == "inventory":
-            boxes = [(30, 119 + i*58, 580, 54) for i in range(3)] + [(204, 316, 232, 26)]
+        if self.menu in ("main", "levels"):
+            boxes = [self.start_box(self.menu, index) for index in range(len(self.actions))]
+        elif self.menu == "inventory":
+            boxes = [self.inventory_row(i) for i in range(len(RECIPES) + 1)] + [(204, 316, 232, 26)]
         elif self.menu == "help":
             boxes = [(204, 316, 232, 26)]
         else:
@@ -270,6 +313,10 @@ class UI:
             spacing = 27 if self.menu == "pause" else 29
             boxes = [(193, start+index*spacing, 254, 25) for index in range(len(self.actions))]
         self.buttons = [(self.rect(box), action) for box, (_, action) in zip(boxes, self.actions)]
+
+    @staticmethod
+    def inventory_row(index):
+        return (30, 114 + index * 46, 580, 43)
 
     def navigate(self, key):
         if not self.actions:
@@ -301,10 +348,11 @@ class UI:
             if chosen:
                 self.icon(surface, "ui.talisman_rabbit", (logical[0]+5, logical[1]+4), (17, 17))
 
-    def draw(self, surface, player, level, paused=False, debug=False, fps=0,
-             shake_enabled=True, help_open=False, fullscreen=False, inventory_open=False):
+    def draw(self, surface, player, level, paused=False, *, help_open=False, fullscreen=False,
+             inventory_open=False, shake_enabled=True):
         self.configure(surface.get_size())
-        self.set_menu(player, level, paused, help_open, fullscreen, inventory_open)
+        self.set_menu(player, level, paused, help_open, fullscreen, inventory_open,
+                      shake_enabled=shake_enabled)
         for i in range(player.max_health):
             self.icon(surface, "ui.health_full" if i < player.health else "ui.health_empty", (12+i*15, 12))
         self.meter(surface, "chi", (12, 30), player.chi/cfg.CHI_MAX)
@@ -314,38 +362,64 @@ class UI:
             self.text(surface, "SIN CHI · USA ESPADA", (12, 43), cfg.COLORS["red"], self.tiny)
         self.panel(surface, (403, 10, 227, 43), 220)
         self.text(surface, level.definition.title, (414, 16), self.PAPER, self.normal)
-        self.number(surface, f"{level.kills}/{len(level.enemies)}", (586, 19))
-        self.text(surface, "PISTA DE LIAN ENCONTRADA" if getattr(level, "lian_clue_seen", False) else "SOLDADOS DERROTADOS", (414, 36), font=self.tiny)
-        if not player.sword_charging:
-            if level.message_time > 0 and not level.finished:
+        if level.definition.id == "fortress":
+            if level.lian_rescued:
+                objective = "SAL DE LA FORTALEZA CON LIAN"
+            elif level.key_collected:
+                objective = "ABRE LA REJA DE LIAN"
+            elif level.key_available:
+                objective = "RECOGE LA LLAVE IMPERIAL"
+            elif level.puzzle_gate_open:
+                objective = "DERROTA AL TIGRE ESPIRITUAL"
+            else:
+                sequence = " → ".join(level.balance.SEAL_NAMES[name] for name in level.balance.SEAL_SEQUENCE)
+                objective = f"{level.seal_index}/{len(level.balance.SEAL_SEQUENCE)} · {sequence}"
+            self.text(surface, objective, (414, 36), self.JADE, self.tiny)
+        elif level.definition.id == "market":
+            if level.lian_clue_seen:
+                objective = "RUMBO A LA FORTALEZA"
+            elif not level.guards_remaining:
+                objective = "BUSCA LA CINTA ROJA"
+            elif player.rect.centerx >= level.balance.STAGES[-2][0]:
+                objective = f"ESCOLTA RESTANTE · {level.guards_remaining}"
+            else:
+                objective = "SIGUE AL TRANSPORTE"
+            self.text(surface, objective, (414, 36), self.JADE, self.tiny)
+        else:
+            self.number(surface, f"{level.kills}/{len(level.enemies)}", (586, 19))
+            self.text(surface, "SOLDADOS DERROTADOS", (414, 36), font=self.tiny)
+        show_message = level.message_time > 0 and not level.finished
+        if not show_message:
+            self.message_key = None
+        if not self.menu and not level.finished:
+            if player.sword_charging:
+                self.draw_charge_bar(surface, player)
+            elif show_message:
                 self.draw_message(surface, level)
+            elif level.tutorial_feedback_time > 0:
+                alpha = round(255 * min(1, level.tutorial_feedback_time / .24))
+                self.draw_notice(surface, level.tutorial_feedback, (320, 64), alpha)
             else:
                 self.draw_banner(surface, level)
         guardian = level.guardian
-        if guardian is not None and guardian.alive and guardian.alerted and level.camera.view.colliderect(guardian.rect):
+        if (guardian is not None and guardian.alive and guardian.alerted
+                and (level.definition.id == "fortress" or level.camera.view.colliderect(guardian.rect))):
             self.panel(surface, (150, 314, 340, 36))
-            self.text(surface, f"{level.definition.boss_title} · {guardian.phase}/2", (320, 325), self.PAPER, self.small, True)
+            phases = getattr(guardian, "phase_count", 2)
+            self.text(surface, f"{level.definition.boss_title} · {guardian.phase}/{phases}", (320, 325), self.PAPER, self.small, True)
             self.meter(surface, "boss_bar", (158, 336), guardian.health/guardian.max_health)
-        if player.health > 0 and not level.finished and not self.menu:
+        if not self.menu and not level.finished and not player.sword_charging:
             self.draw_hints(surface, level)
-            if player.sword_charging:
-                self.draw_charge_bar(surface, player)
-            if level.tutorial_feedback_time > 0:
-                self.text(surface, level.tutorial_feedback, (320, 309), self.JADE, self.small, True)
-        if debug:
-            self.panel(surface, (12, 128, 355, 75))
-            self.text(surface, f"F1 DEPURACIÓN · {fps:.0f} FPS · {player.rect.centerx}, {player.rect.bottom}", (22, 137), self.PAPER)
-            self.text(surface, "Verde: cuerpo / suelo · Azul: lienzo / plataforma", (22, 154))
-            self.text(surface, "Rojo: ataque · Naranja: proyectil / enemigo", (22, 170))
-            self.text(surface, "F2 Sacudida: "+("SÍ" if shake_enabled else "NO"), (22, 187), self.JADE)
-        if level.finished and level.outro_skipped and not paused and not help_open:
-            for i, line in enumerate(self.wrap(level.definition.exit_message + " [R] Checkpoint · [Esc] Menú", 460)):
-                self.text(surface, line, (320, 135+i*16), self.PAPER, center=True)
+        if level.finished and level.outro_skipped and not self.menu:
+            self.draw_notice(surface, level.definition.exit_message, (320, 64),
+                             controls="R · Volver al farol     Esc · Menú")
         if self.menu:
-            self.overlay(surface, player, level, paused, shake_enabled)
+            self.overlay(surface, player, level)
 
     def draw_slots(self, surface, progression, origin=(12, 98), detailed=False):
         for index, slot in enumerate(progression.slots):
+            if slot is None and not detailed:
+                continue
             x, y = origin[0] + index * (145 if detailed else 28), origin[1]
             self.panel(surface, (x, y, 26, 26), 245)
             if slot:
@@ -375,23 +449,40 @@ class UI:
             source = pygame.Rect(0, target[1]-height, target[0], height)
             surface.blit(original, (position[0], position[1]+source.y), source)
         self.icon(surface, "ui.selection_frame", (14, 60), (32, 32))
-        self.text(surface, "Conejo " + ROMAN[player.progression.levels["rabbit"]], (48, 61), self.PAPER, self.tiny)
+        rabbit_level = player.progression.levels["rabbit"]
+        rabbit_name = f"Conejo {ROMAN[rabbit_level]}" if rabbit_level else "Conejo"
+        self.text(surface, rabbit_name, (48, 61), self.PAPER, self.tiny)
         status = f"{player.dash_cooldown:.1f}s" if player.dash_cooldown > 0 else (
             "SHIFT" if player.dash_ready else "AL ATERRIZAR")
         self.text(surface, status, (48, 76), self.JADE if player.dash_ready else self.PAPER, self.tiny)
         if player.dash_cooldown > 0 and player.air_dash_used and not player.on_ground:
             self.text(surface, "↓", (112, 78), self.PAPER, self.tiny)
         self.draw_slots(surface, player.progression)
+        if player.progression.pill_count:
+            self.panel(surface, (126, 98, 61, 26), 245)
+            self.icon(surface, "ui.jade_pill", (128, 100), (20, 20))
+            self.text(surface, f"{player.progression.pill_count} · L", (149, 106), self.PAPER, self.tiny)
+
+    def draw_recipe_cost(self, surface, progression, y, materials, costs):
+        enough = True
+        for row, (material, cost) in enumerate(zip(materials, costs)):
+            available = progression.count(material)
+            enough &= available >= cost
+            self.icon(surface, "material." + material, (270, y + 4 + row * 18), (16, 16))
+            self.text(surface, f"{MATERIALS[material][0]} {available}/{cost}", (291, y + 5 + row * 18),
+                      self.PAPER if available >= cost else cfg.COLORS["red"], self.tiny)
+        return enough
 
     def draw_inventory_panel(self, surface, progression):
         self.panel(surface, (16, 12, 608, 338), 255)
         self.text(surface, "INVENTARIO Y MEJORAS", (320, 32), self.PAPER, self.banner_font, True)
-        self.text(surface, "Los faroles guardan tus materiales y mejoras", (320, 55), self.JADE, self.small, True)
+        self.text(surface, "Los faroles guardan tus materiales, mejoras y píldoras", (320, 55), self.JADE, self.small, True)
         self.draw_slots(surface, progression, (30, 77), detailed=True)
         for index, (recipe, (name, primary, secondary)) in enumerate(RECIPES.items()):
-            y = 119 + index*58
+            box = self.inventory_row(index)
+            y = box[1]
             chosen = self.selected == index
-            self.panel(surface, (30, y, 580, 54), 255, "jade" if chosen else "wood")
+            self.panel(surface, box, 255, "jade" if chosen else "wood")
             level = progression.levels[recipe]
             self.text(surface, name + " · " + ROMAN[level], (40, y+5), self.JADE, self.small)
             current = EFFECTS[recipe][level]
@@ -399,75 +490,108 @@ class UI:
             effect = f"{current:g} → {EFFECTS[recipe][min(3, level+1)]:g} {unit}"
             self.text(surface, effect, (40, y+22), font=self.tiny)
             if level == 3:
-                self.text(surface, "MÁXIMO", (545, y+26), self.JADE, self.small, True)
+                self.text(surface, "MÁXIMO", (552, y+21), self.JADE, self.small, True)
             else:
-                costs = COSTS[level]
-                for row, (material, cost) in enumerate(zip((primary, secondary), costs)):
-                    available = progression.count(material)
-                    self.icon(surface, "material."+material, (270, y+4+row*23), (17, 17))
-                    self.text(surface, f"{MATERIALS[material][0]} {available}/{cost}", (290, y+6+row*23),
-                              self.PAPER if available >= cost else cfg.COLORS["red"], self.tiny)
-                enough = all(progression.count(m) >= q for m, q in zip((primary, secondary), costs))
-                self.text(surface, "COMBINAR" if enough else "FALTAN", (552, y+27),
+                enough = self.draw_recipe_cost(surface, progression, y, (primary, secondary), COSTS[level])
+                self.text(surface, "COMBINAR" if enough else "FALTAN", (552, y+21),
                           self.JADE if enough else self.PAPER, self.small, True)
+        pill_index = len(RECIPES)
+        box = self.inventory_row(pill_index)
+        y = box[1]
+        self.panel(surface, box, 255, "jade" if self.selected == pill_index else "wood")
+        self.icon(surface, "ui.jade_pill", (38, y + 9), (23, 23))
+        self.text(surface, PILL_NAME, (66, y + 5), self.JADE, self.small)
+        self.text(surface, f"+{PILL_HEAL} vida · L · {progression.pill_count}/{PILL_LIMIT}",
+                  (66, y + 22), font=self.tiny)
+        enough = self.draw_recipe_cost(surface, progression, y, PILL_INGREDIENTS, PILL_COSTS)
+        status = "LLENA" if progression.pill_count >= PILL_LIMIT else ("PREPARAR" if enough else "FALTAN")
+        self.text(surface, status, (552, y + 21), self.JADE if enough else self.PAPER, self.small, True)
         self.text(surface, self.inventory_feedback or "↑ / ↓ Seleccionar · Enter o clic: combinar · I / Esc: volver",
                   (320, 304), self.JADE, self.tiny, True)
-        self.panel(surface, (204, 316, 232, 26), 255, "jade" if self.selected == 3 else "wood")
+        self.panel(surface, (204, 316, 232, 26), 255, "jade" if self.selected == pill_index + 1 else "wood")
         self.text(surface, "VOLVER  [I / Esc]", (320, 329), center=True)
 
     def draw_message(self, surface, level):
-        # Franja alta fuera de la silueta del personaje; no captura controles.
-        lines = self.wrap(level.message, 452)
-        height = 16+len(lines)*15+14
-        self.panel(surface, (142, 76, 488, height), 220, "paper")
-        for index, line in enumerate(lines):
-            self.text(surface, line, (386, 91+index*15), self.PAPER, center=True)
-        self.text(surface, "[Enter] Omitir · [H / F3] Guía · Puedes moverte", (386, 91+len(lines)*15),
-                  self.JADE, self.tiny, True)
+        controls = ""
+        if getattr(level, "cinematic", False):
+            controls = "Espacio · Omitir"
+        elif level.message == level.balance.INTRO:
+            controls = "Enter · Cerrar     H · Guía"
+
+        source = (level, level.message, controls)
+        if source != self.message_key or level.time < self.message_started:
+            self.message_key = source
+            self.message_started = level.time
+
+        opacity = min(1.0, (level.time - self.message_started) / .16,
+                      level.message_time / .24)
+        self.draw_notice(surface, level.message, (320, 64), round(255 * opacity),
+                         controls=controls)
+
+    def draw_notice(self, surface, message, position, alpha=255, *, controls="", key=""):
+        token = (message, controls, key)
+        if token not in self.notice_cards:
+            if len(self.notice_cards) >= 64:
+                self.notice_cards.clear()
+            self.notice_cards[token] = self.make_notice_card(message, controls, key)
+        image = self.notice_cards[token]
+        bounds = image.get_rect(midtop=self.point(position))
+        bounds.clamp_ip(surface.get_rect().inflate(-self.px(16), 0))
+        image.set_alpha(alpha)
+        surface.blit(image, bounds)
+
+    def make_notice_card(self, message, controls, key):
+        font = self.tiny
+        prefix = font.render(key + "  ·  ", True, self.JADE) if key else None
+        prefix_width = prefix.get_width() if prefix else 0
+        lines = self.wrap(message, 282 - prefix_width / self.unit, font)
+        rows = [font.render(line, True, self.PAPER) for line in lines]
+        if controls:
+            rows.append(font.render(controls, True, (156, 189, 172)))
+        padding_x, padding_y = self.point((12, 5))
+        line_height = font.get_linesize()
+        width = prefix_width + max(row.get_width() for row in rows) + padding_x * 2
+        height = line_height * len(rows) + padding_y * 2
+        image = pygame.Surface((width, height), pygame.SRCALPHA)
+        radius = self.px(4)
+        pygame.draw.rect(image, (15, 22, 24, 226), image.get_rect(), border_radius=radius)
+        pygame.draw.rect(image, (125, 107, 76, 205), image.get_rect(),
+                         width=self.px(.5), border_radius=radius)
+        if prefix:
+            image.blit(prefix, prefix.get_rect(midleft=(padding_x, padding_y + line_height // 2)))
+        for index, row in enumerate(rows):
+            y = padding_y + index * line_height + line_height // 2
+            bounds = (row.get_rect(midleft=(padding_x + prefix_width, y)) if prefix
+                      else row.get_rect(center=(width // 2, y)))
+            image.blit(row, bounds)
+        return image
 
     def draw_charge_bar(self, surface, player):
         progress = min(1.0, player.sword_charge/player.sword_charge_duration)
-        self.panel(surface, (210, 52, 220, 42), 245, "jade")
-        self.text(surface, "CARGA DE MURALLA", (320, 60), self.PAPER, self.tiny, True)
-        pygame.draw.rect(surface, (35, 40, 37), self.rect((220, 75, 200, 8)))
+        action = "Suelta para romper la muralla" if progress >= 1 else "Mantén para cargar la espada"
+        self.draw_notice(surface, action, (320, 64), key="J")
+        pygame.draw.rect(surface, (22, 31, 31), self.rect((260, 89, 120, 4)))
         if progress:
-            pygame.draw.rect(surface, self.JADE, self.rect((220, 75, 200*progress, 8)))
-        self.text(surface, "SUELTA J" if progress >= 1 else "MANTÉN J",
-                  (320, 89), self.JADE if progress >= 1 else self.PAPER,
-                  self.tiny, True)
+            pygame.draw.rect(surface, self.JADE, self.rect((260, 89, 120 * progress, 4)))
 
     def draw_banner(self, surface, level):
         age = level.banner_age
         if not 0 <= age < 2.5:
             return
         alpha = round(255*min(1, age/.35, (2.5-age)/.5))
-        banner = pygame.Surface(self.point((344, 38)), pygame.SRCALPHA)
-        self.panel(banner, (0, 0, 344, 38), 235, "jade")
-        self.text(banner, level.banner_title, (172, 19), self.PAPER, self.banner_font, True)
-        banner.set_alpha(alpha)
-        surface.blit(banner, self.point((148, 76)))
+        self.draw_notice(surface, level.banner_title, (320, 64), alpha)
 
     def draw_hints(self, surface, level):
         for index, hint in enumerate(level.hints.values()):
             if hint.alpha <= 0:
                 continue
-            key_width = max(24, self.small.size(hint.key)[0]/self.unit+10)
-            label_width = self.small.size(hint.action)[0]/self.unit
-            width = min(624, key_width+label_width+20)
-            chip = pygame.Surface(self.point((width, 30)), pygame.SRCALPHA)
-            self.panel(chip, (0, 0, width, 27), 245)
-            self.keycap(chip, hint.key, (5, 3), key_width)
-            self.text(chip, hint.action, (key_width+11, 5), self.PAPER)
-            pygame.draw.polygon(chip, self.JADE,
-                                [self.point(p) for p in ((width/2-3, 27), (width/2+3, 27), (width/2, 30))])
-            pulse = .94+.06*math.sin(level.time*3)
-            chip.set_alpha(round(255*min(1, hint.alpha)*pulse))
             x, y = level.camera.point(hint.point)
             if -48 < x < cfg.INTERNAL_WIDTH+48:
-                top = max(130, min(276, y-32+math.sin(level.time*2.8)*2))-index*31
-                surface.blit(chip, self.point((max(8, min(632-width, x-width/2)), top)))
+                top = max(130, min(276, y - 30)) - index * 36
+                self.draw_notice(surface, hint.action, (x, top),
+                                 round(255 * min(1, hint.alpha)), key=hint.key)
 
-    def overlay(self, surface, player, level, paused, shake_enabled=True):
+    def overlay(self, surface, player, level):
         veil = pygame.Surface(surface.get_size(), pygame.SRCALPHA)
         veil.fill((8, 18, 19, 188))
         surface.blit(veil, (0, 0))
@@ -484,10 +608,12 @@ class UI:
                 self.text(surface, line, (320, 85+i*15), center=True)
             if level.definition.id == "forest":
                 self.icon(surface, "ui.forest_outro", (192, 104))
-            else:
+            elif level.definition.next_level:
                 self.icon(surface, "ui.talisman_rabbit", (264, 129), (32, 32))
                 self.icon(surface, "prop.lian_ribbon", (331, 126))
                 self.text(surface, "La búsqueda de Lian continúa", (320, 170), self.JADE, self.tiny, True)
+            else:
+                self.icon(surface, "fortress.lian", (301, 111), (38, 50), index=4)
         elif self.menu == "defeat":
             self.panel(surface, (130, 73, 380, 209), 253, "loss")
             self.icon(surface, "ui.health_empty", (302, 82), (36, 36))
@@ -496,9 +622,6 @@ class UI:
         else:
             self.panel(surface, (135, 79, 370, 262), 253)
             self.text(surface, "PAUSA · " + level.definition.title.upper(), (320, 108), self.PAPER, self.banner_font, True)
-            self.text(surface, "El camino puede esperar.", (320, 137), self.JADE, center=True)
-            self.text(surface, "F1 Debug · F2 Sacudida: "+("SÍ" if shake_enabled else "NO"),
-                      (320, 323), font=self.tiny, center=True)
         self.draw_buttons(surface)
 
     def draw_guide(self, surface, level):
@@ -516,8 +639,14 @@ class UI:
             ("K", "Proyectil de Chi", "Consume Chi. Usa la espada para recuperarlo.", "projectile.chi", "chi"),
             ("J", "Devolver flechas", "Golpea justo al llegar la flecha: la devuelves y ganas Chi.", "projectile.arrow", "reflect"),
             ("R", "Checkpoint / reinicio", "El farol guarda el progreso. R restaura vida y Chi en el checkpoint.", "prop.checkpoint", None),
-            ("I", "Inventario y mejoras", "Combina materiales. Los faroles guardan materiales y mejoras. H: guía.", "ui.health_full", None),
+            ("I / L", "Inventario y píldoras", "Prepara píldoras con I. Usa L para tomar una y recuperar vida.", "ui.jade_pill", None),
         ]
+        if level.definition.id == "fortress":
+            cards[5] = ("J", "Devolver flechas y ondas",
+                        "Golpea al llegar el proyectil. Esquiva la garra y el aliento.",
+                        "projectile.wave", "reflect")
+            self.text(surface, "E junto a sellos, llave y reja · Conejo → Dragón → Tigre",
+                      (320, 308), self.JADE, self.tiny, True)
         for index, (key, title, description, sprite, lesson) in enumerate(cards):
             x, y = 29+(index%2)*294, 78+(index//2)*57
             self.panel(surface, (x, y, 287, 54), 255, "wood")

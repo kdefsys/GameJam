@@ -1,0 +1,410 @@
+[
+  {
+    "id": "dash",
+    "path": "sprites/player/yun/dash.png",
+    "size": [
+      256,
+      64
+    ],
+    "frame": [
+      64,
+      64
+    ],
+    "count": 4,
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/dash.png"
+  },
+  {
+    "id": "checkpoint",
+    "path": "sprites/props/checkpoint.png",
+    "size": [
+      288,
+      64
+    ],
+    "frame": [
+      48,
+      64
+    ],
+    "count": 6,
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/checkpoint.png"
+  },
+  {
+    "id": "hit_spark",
+    "path": "sprites/effects/hit_spark.png",
+    "size": [
+      96,
+      24
+    ],
+    "frame": [
+      24,
+      24
+    ],
+    "count": 4,
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/hit_spark.png"
+  },
+  {
+    "id": "leaf",
+    "path": "backgrounds/forest/leaf.png",
+    "size": [
+      8,
+      8
+    ],
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/leaf.png"
+  },
+  {
+    "id": "health_full",
+    "path": "ui/health_full.png",
+    "size": [
+      12,
+      12
+    ],
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/health_full.png"
+  },
+  {
+    "id": "health_empty",
+    "path": "ui/health_empty.png",
+    "size": [
+      12,
+      12
+    ],
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/health_empty.png"
+  },
+  {
+    "id": "chi_frame",
+    "path": "ui/chi_frame.png",
+    "size": [
+      104,
+      10
+    ],
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/chi_frame.png"
+  },
+  {
+    "id": "chi_fill",
+    "path": "ui/chi_fill.png",
+    "size": [
+      100,
+      6
+    ],
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/chi_fill.png"
+  },
+  {
+    "id": "keycap",
+    "path": "ui/keycap.png",
+    "size": [
+      16,
+      16
+    ],
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/keycap.png"
+  },
+  {
+    "id": "bamboo_fiber",
+    "path": "ui/materials/bamboo_fiber.png",
+    "size": [
+      20,
+      20
+    ],
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/bamboo_fiber.png"
+  },
+  {
+    "id": "jade_dust",
+    "path": "ui/materials/jade_dust.png",
+    "size": [
+      20,
+      20
+    ],
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/jade_dust.png"
+  },
+  {
+    "id": "bronze_fragment",
+    "path": "ui/materials/bronze_fragment.png",
+    "size": [
+      20,
+      20
+    ],
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/bronze_fragment.png"
+  },
+  {
+    "id": "spirit_ink",
+    "path": "ui/materials/spirit_ink.png",
+    "size": [
+      20,
+      20
+    ],
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/spirit_ink.png"
+  },
+  {
+    "id": "forest_tiles",
+    "path": "sprites/tiles/forest_tiles.png",
+    "size": [
+      256,
+      256
+    ],
+    "atlas": true,
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/forest_tiles.png"
+  },
+  {
+    "id": "forest_cover",
+    "path": "sprites/props/forest_cover.png",
+    "size": [
+      32,
+      48
+    ],
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/forest_cover.png"
+  },
+  {
+    "id": "forest_story",
+    "path": "sprites/props/forest_story.png",
+    "size": [
+      384,
+      48
+    ],
+    "frame": [
+      96,
+      48
+    ],
+    "count": 4,
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/forest_story.png"
+  },
+  {
+    "id": "forest_outro",
+    "path": "ui/forest_outro.png",
+    "size": [
+      256,
+      64
+    ],
+    "opaque": true,
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/forest_outro.png"
+  },
+  {
+    "id": "rabbit_trail",
+    "path": "sprites/effects/rabbit_trail.png",
+    "size": [
+      576,
+      64
+    ],
+    "frame": [
+      96,
+      64
+    ],
+    "count": 6,
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/rabbit_trail.png"
+  },
+  {
+    "id": "ground_wave",
+    "path": "sprites/projectiles/ground_wave.png",
+    "size": [
+      128,
+      32
+    ],
+    "frame": [
+      32,
+      32
+    ],
+    "count": 4,
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/ground_wave.png"
+  },
+  {
+    "id": "selection_frame",
+    "path": "ui/selection_frame.png",
+    "size": [
+      28,
+      28
+    ],
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/selection_frame.png"
+  },
+  {
+    "id": "boss_bar_frame",
+    "path": "ui/boss_bar_frame.png",
+    "size": [
+      324,
+      12
+    ],
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/boss_bar_frame.png"
+  },
+  {
+    "id": "boss_bar_fill",
+    "path": "ui/boss_bar_fill.png",
+    "size": [
+      320,
+      8
+    ],
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/boss_bar_fill.png"
+  },
+  {
+    "id": "digits",
+    "path": "ui/digits.png",
+    "size": [
+      80,
+      8
+    ],
+    "frame": [
+      8,
+      8
+    ],
+    "count": 10,
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/digits.png"
+  },
+  {
+    "id": "forest_sky",
+    "path": "candidates/backgrounds/forest/sky.png",
+    "size": [
+      640,
+      360
+    ],
+    "opaque": true,
+    "review_status": "candidato sin activar",
+    "source": "artifacts/yun-art-production/raw/forest_sky.png"
+  },
+  {
+    "id": "temple_tiles",
+    "path": "sprites/tiles/temple_tiles.png",
+    "size": [
+      256,
+      256
+    ],
+    "atlas": true,
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/temple_tiles.png"
+  },
+  {
+    "id": "temple_sky",
+    "path": "backgrounds/temple/sky.png",
+    "size": [
+      640,
+      360
+    ],
+    "opaque": true,
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/temple_sky.png"
+  },
+  {
+    "id": "temple_far",
+    "path": "backgrounds/temple/far.png",
+    "size": [
+      1280,
+      360
+    ],
+    "layer": true,
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/temple_far.png"
+  },
+  {
+    "id": "temple_mid",
+    "path": "backgrounds/temple/mid.png",
+    "size": [
+      1280,
+      360
+    ],
+    "layer": true,
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/temple_mid.png"
+  },
+  {
+    "id": "temple_foreground",
+    "path": "backgrounds/temple/foreground.png",
+    "size": [
+      1280,
+      360
+    ],
+    "layer": true,
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/temple_foreground.png"
+  },
+  {
+    "id": "petal",
+    "path": "backgrounds/temple/petal.png",
+    "size": [
+      8,
+      8
+    ],
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/petal.png"
+  },
+  {
+    "id": "fortress_tiles",
+    "path": "sprites/tiles/fortress_tiles.png",
+    "size": [
+      256,
+      256
+    ],
+    "atlas": true,
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/fortress_tiles.png"
+  },
+  {
+    "id": "fortress_sky",
+    "path": "backgrounds/fortress/sky.png",
+    "size": [
+      640,
+      360
+    ],
+    "opaque": true,
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/fortress_sky.png"
+  },
+  {
+    "id": "fortress_far",
+    "path": "backgrounds/fortress/far.png",
+    "size": [
+      1280,
+      360
+    ],
+    "layer": true,
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/fortress_far.png"
+  },
+  {
+    "id": "fortress_mid",
+    "path": "backgrounds/fortress/mid.png",
+    "size": [
+      1280,
+      360
+    ],
+    "layer": true,
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/fortress_mid.png"
+  },
+  {
+    "id": "fortress_foreground",
+    "path": "backgrounds/fortress/foreground.png",
+    "size": [
+      1280,
+      360
+    ],
+    "layer": true,
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/fortress_foreground.png"
+  },
+  {
+    "id": "ember",
+    "path": "backgrounds/fortress/ember.png",
+    "size": [
+      4,
+      4
+    ],
+    "review_status": "terminado; revisado visualmente",
+    "source": "artifacts/yun-art-production/raw/ember.png"
+  }
+]

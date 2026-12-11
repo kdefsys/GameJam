@@ -63,6 +63,7 @@ class Combat:
         self.shake_power = 0
         self.shake_enabled = True
         self.reflections = 0
+        self.damage_received = 0
         self.feedback_age = 0.0
         self.rng = random.Random(723)
 
@@ -73,6 +74,7 @@ class Combat:
         self.trails.clear()
         self.hitstop = self.shake_time = 0.0
         self.reflections = 0
+        self.damage_received = 0
 
     def freeze(self, duration, shake=0):
         # Máximo, no suma: varios objetivos nunca acumulan una pausa larga.
@@ -126,7 +128,9 @@ class Combat:
             self.freeze(.04, 2)
 
     def damage_player(self, player, damage, source_x):
+        previous_health = player.health
         if player.receive_hit(damage, source_x):
+            self.damage_received += previous_health - player.health
             self.hit_effect(player.rect.center, "hurt")
             return True
         self.sparks.append(Spark(player.rect.center, kind="immune"))
@@ -231,22 +235,30 @@ class Combat:
                      trail.position[1] - cfg.RABBIT_VFX_BODY_OFFSET - 32)
             surface.blit(frame, camera.point(point))
 
-    def draw(self, surface, camera, debug=False):
+    def draw(self, surface, camera, *, fortress_art=False):
         for projectile in self.projectiles:
             key = {"chi": "projectile.chi", "wave": "projectile.wave"}.get(
                 projectile.kind, "projectile.arrow")
-            frame = self.assets.image(key, int(projectile.age * 20), facing=1 if projectile.velocity.x > 0 else -1)
+            index = int(projectile.age * 20)
+            facing = 1 if projectile.velocity.x > 0 else -1
+            frame = self.assets.image(key, index, facing=facing)
             point = camera.point(projectile.position)
             if projectile.reflected:
-                pygame.draw.line(surface, (20, 40, 40), (point[0] - 10, point[1]), (point[0] + 10, point[1]), 7)
-                pygame.draw.line(surface, cfg.COLORS["jade"], (point[0] - 10, point[1]), (point[0] + 10, point[1]), 4)
+                if fortress_art:
+                    sheen = self.assets.image("fortress.reflection", index, facing=facing)
+                    surface.blit(sheen, sheen.get_rect(center=point))
+                else:
+                    pygame.draw.line(surface, (20, 40, 40), (point[0] - 10, point[1]), (point[0] + 10, point[1]), 7)
+                    pygame.draw.line(surface, cfg.COLORS["jade"], (point[0] - 10, point[1]), (point[0] + 10, point[1]), 4)
             surface.blit(frame, frame.get_rect(center=point))
-            if debug:
-                pygame.draw.rect(surface, (255, 168, 71), camera.rect(projectile.rect), 1)
         for spark in self.sparks:
             point = camera.point(spark.position)
             if spark.kind == "hit":
                 image = self.assets.image("fx.hit", min(3, int(spark.age * 20)))
+                surface.blit(image, image.get_rect(center=point))
+            elif fortress_art:
+                group = ("reflect", "block", "hurt", "immune").index(spark.kind)
+                image = self.assets.image("fortress.combat_flash", group * 4 + min(3, int(spark.age * 20)))
                 surface.blit(image, image.get_rect(center=point))
             else:
                 color = {"reflect": cfg.COLORS["jade"], "block": (160, 190, 220),

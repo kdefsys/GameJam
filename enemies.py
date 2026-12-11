@@ -242,12 +242,12 @@ class BasicEnemy:
             state, index = "idle", int(self.age * 8) % 6
         return state, index
 
-    def draw(self, surface, camera, debug=False):
+    def draw(self, surface, camera, *, fortress_art=False):
         if not self.alive and self.timer > .7:
             return
         state, index = self.animation()
         image = self.assets.image(f"enemy.{self.kind}", index, state, self.facing)
-        if self.hurt_time > .09:
+        if self.alive and self.hurt_time > .09:
             image = image.copy()
             image.fill((200, 200, 160), special_flags=pygame.BLEND_RGB_ADD)
         surface.blit(image, camera.point((self.rect.centerx - 32, self.rect.bottom - 56)))
@@ -257,27 +257,38 @@ class BasicEnemy:
             y = self.rect.bottom - (20 if self.state == "strike" else 3)
             origin = (self.rect.centerx, y)
             end = (self.rect.centerx + self.facing * (self.rect.width // 2 - 2 + self.ai["reach"]), y)
-            pygame.draw.line(surface, cfg.COLORS["ink"], camera.point(origin), camera.point(end), 4)
-            pygame.draw.line(surface, cfg.COLORS["red"] if self.state == "prepare" else cfg.COLORS["gold"],
-                             camera.point(origin), camera.point(end), 1 if self.state == "prepare" else 2)
+            if fortress_art:
+                width = abs(origin[0] - end[0]) + 1
+                strip = self.assets.image("fortress.soldier_reach", int(self.state == "strike"),
+                                          facing=self.facing)
+                crop = (0 if self.facing > 0 else strip.get_width() - width, 0, width, strip.get_height())
+                surface.blit(strip, camera.point((min(origin[0], end[0]), y - 3)), crop)
+            else:
+                pygame.draw.line(surface, cfg.COLORS["ink"], camera.point(origin), camera.point(end), 4)
+                pygame.draw.line(surface, cfg.COLORS["red"] if self.state == "prepare" else cfg.COLORS["gold"],
+                                 camera.point(origin), camera.point(end), 1 if self.state == "prepare" else 2)
         if self.alive and self.health < self.max_health and not getattr(self, "is_guardian", False):
             bar = pygame.Rect(*camera.point((self.rect.centerx - 13, self.rect.top - 8)), 26, 3)
             pygame.draw.rect(surface, (36, 41, 49), bar)
             pygame.draw.rect(surface, (235, 146, 113), (bar.x, bar.y, round(26 * self.health / self.max_health), 3))
         if self.state == "prepare":
             x, y = camera.point((self.rect.centerx, self.rect.top - 15))
-            pygame.draw.polygon(surface, (251, 207, 115), [(x, y - 4), (x + 4, y), (x, y + 4), (x - 4, y)])
-            pygame.draw.line(surface, (255, 235, 162), (x, y - 2), (x, y + 1))
+            if fortress_art:
+                marker = self.assets.image("fortress.trap_warning", int(self.timer * 12) % 2)
+                surface.blit(marker, marker.get_rect(center=(x, y)))
+            else:
+                pygame.draw.polygon(surface, (251, 207, 115), [(x, y - 4), (x + 4, y), (x, y + 4), (x - 4, y)])
+                pygame.draw.line(surface, (255, 235, 162), (x, y - 2), (x, y + 1))
             if self.kind == "archer":
                 origin = pygame.Vector2(self.rect.centerx + self.facing * 15,
                                         self.rect.bottom - self.common["aim_height"])
-                pygame.draw.line(surface, cfg.COLORS["gold"], camera.point(origin),
-                                 camera.point(origin + self.aim * 110), 1)
-        if debug and self.alive:
-            pygame.draw.rect(surface, (109, 184, 255), camera.rect(pygame.Rect(self.rect.centerx - 32, self.rect.bottom - 56, 64, 64)), 1)
-            pygame.draw.rect(surface, (255, 211, 111), camera.rect(self.rect), 1)
-            if self.attack_rect:
-                pygame.draw.rect(surface, (255, 97, 97), camera.rect(self.attack_rect), 1)
+                if fortress_art:
+                    strip = self.assets.image("fortress.trap_aim").subsurface((0, 0, 110, 8))
+                    ray = pygame.transform.rotate(strip, -pygame.Vector2(1, 0).angle_to(self.aim))
+                    surface.blit(ray, ray.get_rect(center=camera.point(origin + self.aim * 55)))
+                else:
+                    pygame.draw.line(surface, cfg.COLORS["gold"], camera.point(origin),
+                                     camera.point(origin + self.aim * 110), 1)
 
 
 class ForestCaptain(BasicEnemy):
@@ -418,8 +429,8 @@ class ForestCaptain(BasicEnemy):
             return "idle", 0
         return super().animation()
 
-    def draw(self, surface, camera, debug=False):
-        super().draw(surface, camera, debug)
+    def draw(self, surface, camera):
+        super().draw(surface, camera)
         if not self.alive:
             return
         if self.state in ("prepare", "ranged_prepare"):

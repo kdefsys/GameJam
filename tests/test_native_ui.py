@@ -14,7 +14,9 @@ import pygame
 import settings as cfg
 from combat import Projectile
 from forest_balance import GAPS
+from level_data import LEVELS
 from main import Game
+from opening import OPENING_DURATION, SHOTS
 
 
 class NativeUITests(unittest.TestCase):
@@ -30,10 +32,113 @@ class NativeUITests(unittest.TestCase):
     def resize(self, width, height):
         self.game.handle_events([pygame.event.Event(pygame.VIDEORESIZE, w=width, h=height)])
 
+    def test_selector_keyboard_starts_each_level_with_fresh_state(self):
+        g = self.game
+        for index, (level_id, definition) in enumerate(LEVELS.items()):
+            with self.subTest(level=level_id):
+                g.menu = True
+                g.menu_selection = 0
+                g.ui.level_choice = next(iter(LEVELS))
+                g.progression.add("jade_dust", 4)
+                g.player.health, g.player.chi = 1, 17
+                g.combat.projectiles.append(Projectile(pygame.Vector2(), pygame.Vector2(), "enemy", 1))
+                previous = g.level
+                self.key(pygame.K_DOWN)
+                self.key(pygame.K_RETURN)
+                for _ in range(index):
+                    self.key(pygame.K_DOWN)
+                self.key(pygame.K_RETURN)
+                self.assertEqual(g.ui.level_choice, level_id)
+                self.assertTrue(g.menu and g.level_selector)
+                self.key(pygame.K_RETURN)
+                self.assertIsNot(g.level, previous)
+                self.assertIs(g.level.definition, definition)
+                self.assertEqual(g.player.rect.midbottom, definition.spawn)
+                self.assertEqual((g.player.health, g.player.max_health, g.player.chi),
+                                 (cfg.PLAYER_HEALTH, cfg.PLAYER_HEALTH, cfg.CHI_MAX))
+                self.assertFalse(any(g.progression.levels.values()))
+                self.assertFalse(any(g.progression.slots))
+                self.assertFalse(g.combat.projectiles or g.story_active or g.pending)
+
+    def test_selector_clicks_recompute_after_resize_and_do_not_repeat(self):
+        g = self.game
+        g.menu = True
+        g.sync_menu()
+        self.resize(1400, 900)
+
+        def mouse(action, do_release=True):
+            box = next(box for box, value in g.ui.buttons if value == action)
+            pos = (box.centerx + g.offset[0], box.centery + g.offset[1])
+            event = pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=pos)
+            g.handle_events([event, event])
+            if do_release:
+                g.handle_events([pygame.event.Event(pygame.MOUSEBUTTONUP, button=1, pos=pos)])
+
+        mouse("select_level", do_release=False)
+        mouse("choose.fortress")
+        self.assertEqual(g.ui.level_choice, "forest")
+        mouse("choose.fortress")
+        self.assertEqual(g.ui.level_choice, "fortress")
+        self.key(pygame.K_F11)
+        self.assertTrue(g.fullscreen)
+        self.assertEqual(g.ui.actions[g.ui.selected][1], "start_level")
+        mouse("choose.market")
+        self.assertEqual(g.ui.level_choice, "market")
+        self.key(pygame.K_F11)
+        self.assertEqual(g.window.get_size(), (1400, 900))
+        mouse("main_menu")
+        self.assertFalse(g.level_selector)
+        mouse("start")
+        self.assertEqual(g.level.definition.id, "forest")
+        self.assertTrue(g.story_active)
+
+    def test_new_game_prologue_uses_fixed_timing_and_enters_the_forest(self):
+        g = self.game
+        g.menu = True
+        g.sync_menu()
+        self.key(pygame.K_RETURN)
+        self.assertTrue(g.story_active)
+        self.assertEqual(g.opening.index, 0)
+        for _ in range(round(SHOTS[0].seconds / cfg.FIXED_DT)):
+            g.step()
+        self.assertEqual(g.opening.index, 1)
+        self.key(pygame.K_ESCAPE)
+        position = (g.opening.index, g.opening.time)
+        g.step(.5)
+        self.assertEqual((g.opening.index, g.opening.time), position)
+        self.key(pygame.K_ESCAPE)
+        for _ in range(round((OPENING_DURATION - SHOTS[0].seconds) / cfg.FIXED_DT) - 1):
+            g.step()
+        self.assertTrue(g.story_active)
+        self.assertEqual(g.opening.index, len(SHOTS) - 1)
+        self.assertEqual(g.level.time, 0)
+        g.step()
+        self.assertFalse(g.story_active)
+        self.assertGreater(g.game_reveal, 0)
+
+    def test_prologue_resizes_and_skip_keeps_held_actions_out_of_gameplay(self):
+        g = self.game
+        g.start_level("forest", story=True)
+        g.step(SHOTS[0].seconds + .3)
+        for size in ((640, 360), (1400, 900), (2560, 1440)):
+            self.resize(*size)
+            g.draw()
+            self.assertEqual(g.opening.text_width, g.viewport.width)
+        g.handle_events([pygame.event.Event(pygame.KEYDOWN, key=pygame.K_j)])
+        self.key(pygame.K_ESCAPE)
+        self.key(pygame.K_SPACE)
+        self.assertFalse(g.story_active or g.paused)
+        self.assertIn(pygame.K_j, g.suppressed_keys)
+        while g.game_reveal:
+            g.step()
+        g.step()
+        self.assertEqual((g.player.jumps, g.player.combo), (0, -1))
+        self.assertGreater(g.level.time, 0)
+
     def test_ui_draws_only_after_world_is_scaled(self):
         self.resize(1280, 720)
         ink = (246, 31, 178)
-        with patch.object(self.game.ui, 'draw', side_effect=lambda area, *a: area.fill(ink)) as draw:
+        with patch.object(self.game.ui, 'draw', side_effect=lambda area, *args, **kwargs: area.fill(ink)) as draw:
             self.game.draw()
         area = draw.call_args.args[0]
         self.assertIs(area.get_parent(), self.game.window)

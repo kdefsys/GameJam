@@ -1,4 +1,4 @@
-# Yun: Los Cuatro Talismanes — Bosque y Mercado ocupado
+# Yun: Los Cuatro Talismanes
 
 Juego de game jam en Python/Pygame. Los soldados secuestraron a Lian, la novia de
 Yun. Yun conserva el **Talismán del Conejo desde el inicio** y utiliza su poder
@@ -30,8 +30,8 @@ python -m venv .venv
 Si el entorno ya está preparado, basta con el último comando. No es necesario
 activar el entorno ni cambiar la política de ejecución de PowerShell.
 
-Al elegir **Nueva partida**, se muestra una cinemática con las siete imágenes de
-`animacion/Escena1.jpeg` a `Escena7.jpeg`, con movimiento de cámara y fundidos.
+Al elegir **Nueva partida**, se muestra una cinemática de siete planos con
+movimiento de cámara y fundidos.
 Pulsa **Espacio** para omitirla; el juego comienza automáticamente al terminar.
 
 Pantalla completa: añadir `--fullscreen`, pulsar **F11** o elegirla en Pausa.
@@ -40,6 +40,19 @@ corresponde. El HUD, textos y menús se dibujan después a resolución de ventan
 `--screenshot ruta.png` guarda el frame compuesto final, incluidas la UI y las bandas.
 La UI busca fuentes en `assets/fonts/` (`body.ttf` y `title.ttf` opcionales), después
 fuentes con serif del sistema y finalmente la fuente incluida con Pygame.
+
+## Exportar a un ejecutable de Windows
+
+Desde la carpeta del proyecto, instala las dependencias de compilación y ejecuta PyInstaller.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
+.\.venv\Scripts\python.exe -m PyInstaller --noconfirm Yun.spec
+```
+
+Abre o comparte `dist/Yun.exe`. El ejecutable incluye Python, Pygame y los
+recursos del juego en un solo archivo. Se abre en la portada, sin consola.
+`Yun.spec` toma los recursos del catálogo y los planos de la cinemática.
 
 ## Arte integrado y revisión de zonas
 
@@ -71,16 +84,17 @@ en el bosque y no se añadieron ataques para utilizarla.
 | Enter | Omitir texto; desde una victoria, continuar al siguiente nivel |
 | J | Espada; pulsaciones cerca del final encadenan hasta tres golpes |
 | K mantenido | Disparo de Chi |
+| I | Abrir el inventario y combinar materiales |
+| L | Tomar una píldora de jade y recuperar 1 punto de vida |
 | E | Interactuar con la llave y la reja en la Fortaleza del Tigre |
-| F1 | Mostrar/ocultar cuerpos, lienzos, anclajes y áreas de ataque |
-| F2 | Activar/desactivar sacudida de cámara; también funciona en pausa |
 | Esc | Pausa; cierra primero la guía si está abierta |
 | H / F3 | Abrir/cerrar Cómo jugar, también desde Pausa; detiene la simulación |
 | Arriba / Abajo + Enter | Seleccionar/activar botones de los menús; también con ratón |
 | F11 | Alternar pantalla completa y recuperar el tamaño de ventana anterior |
 | R | Reiniciar el checkpoint con vida y Chi completos |
 
-L, Q y 1–4 quedan reservadas. No hacen falta para completar esta demo.
+En Pausa puedes alternar la sacudida de cámara o volver a la portada. Volver
+a la portada abandona la partida en curso.
 
 ## Menú y obstáculos del mercado
 
@@ -89,12 +103,18 @@ arqueros a dos alturas y una escolta final de seis enemigos. Pueden coincidir
 dos ataques anunciados, separados al menos 0,30 s dentro de cada escuadra;
 solo uno puede ser de espada. El reto está en separar tropas, devolver flechas,
 elegir altura y rodear escudos con el Conejo. Vida y daño de Yun se conservan.
-Los tres faroles están en X5632, X11072 y X14656; el último requiere la cinta.
-El piloto sin mejoras lo completa en **144,62 s**, bajando a **1 de vida**.
+Los tres faroles están en X5632, X11840 y X14160. El último guarda la pista
+de Lian al cruzarlo, incluso en pleno salto.
 Diseño, balance y validación en [el informe del mercado](docs/market-level-report.md).
 
 La portada incorpora la ilustración nueva del repositorio. Usa flechas o W/S y
-Enter/Espacio para elegir **Nueva partida** o **Salir**; también admite ratón y F11.
+Enter/Espacio para confirmar. **Nueva partida** inicia la historia en el bosque.
+El prólogo dura unos 26 segundos. Esc lo pone en pausa y Espacio lleva al
+bosque jugable. Los siete planos combinan cámara, capas animadas, subtítulos
+y una pista de audio propia. El plano final está en `animacion/Sendero.png`.
+**Seleccionar nivel** permite empezar en el bosque, el mercado o la fortaleza con vida y Chi completos.
+El menú admite ratón y F11. En consola, `main.py --level fortress` abre directamente la Fortaleza del Tigre.
+El [informe de la fortaleza](docs/fortress-level-report.md) reúne el recorrido, los patrones del Tigre y las pruebas.
 
 En el Mercado ocupado hay cinco carretillas y tres murallas de piedra:
 
@@ -244,9 +264,9 @@ los PNG entregados. No se necesitan para ejecutar ni verificar esta integración
 `assets/concepts/`: el manifiesto `assets/processed_manifest.json` registra sus
 SHA-256, recortes, escalas y salidas. Las revisiones de diseño y model sheets son
 referencias; se usan las secuencias animadas y la versión simple de los talismanes.
-El atlas preparado original del Tigre se conserva una vez en
-`assets/sources/spirit_tiger.original.png`; las ejecuciones posteriores parten de
-esa copia, evitando degradar el resultado o desplazarlo repetidamente.
+El combate usa `assets/sprites/bosses/spirit_tiger_redraw.png`. El pipeline
+comprueba sus ocho secuencias, celdas de 256 × 192 y anclaje (128, 176) cada vez
+que regenera el manifiesto, y conserva el PNG preparado.
 
 Yun utiliza una unidad corporal común medida por el sombrero, que no cambia al
 flexionar las rodillas. Cada fuente se calibra una vez a esa unidad y comparte un
@@ -275,8 +295,8 @@ se registran a y=176 y el último frame de muerte sostiene al anterior. El Tigre
 los maestros permanecen fuera de esta demo; el capitán usa `enemy.shield_guard`.
 
 La verificación genera galerías en `artifacts/assets_*.png`, una vista de las
-cajas del Tigre en ambas direcciones (`tiger_hitboxes.png`) y capturas del recorrido
-con F1. El recorrido automático usa las mismas acciones y reglas del juego.
+cajas del Tigre en ambas direcciones (`tiger_hitboxes.png`) y capturas del recorrido.
+El recorrido automático usa las mismas acciones y reglas del juego.
 
 Fondos por zona: `sky.png` de 640x360; `far.png`, `mid.png` y `foreground.png`
 de 1280x360. Las capas desplazables deben repetir horizontalmente sin costuras.
@@ -468,7 +488,11 @@ Solo hay un impulso aéreo por aterrizaje; aterrizar no borra una recarga pendie
 Una mejora se aplica al siguiente uso y no acorta una recarga que ya comenzó.
 La devolución de flechas sigue recuperando 8 Chi.
 
-Los faroles guardan juntos materiales, mejoras, objetos restantes y recompensas
+Combina **1 fibra de bambú y 1 polvo de jade** en el inventario para preparar
+una píldora de jade. Puedes llevar hasta tres. Pulsa **L** mientras juegas
+para recuperar 1 punto de vida. Con vida llena, conservas la píldora.
+
+Los faroles guardan juntos materiales, mejoras, píldoras, objetos restantes y recompensas
 únicas de enemigos y bambúes. R o reintentar tras morir restaura ese estado exacto,
 con vida/Chi restaurados y Conejo listo. Antes del primer farol se vuelve al estado
 de entrada del nivel: el mercado conserva los materiales y mejoras heredados del
@@ -478,18 +502,18 @@ El guardado dura la sesión; cerrar el programa no crea una partida en disco.
 ## Nivel 2: Mercado ocupado
 
 Vence al capitán del bosque, alcanza la salida y confirma **Seguir al mercado**.
-La transición conserva materiales, orden de pilas, recetas y vida máxima; restaura
-vida/Chi y prepara el dash. También hay acceso de desarrollo directo:
+La transición conserva materiales, orden de pilas, recetas, píldoras y vida máxima.
+Restaura vida y Chi y prepara el dash. También hay acceso directo desde consola.
 
 ```powershell
 .\.venv\Scripts\python.exe main.py --level market
 ```
 
-El mercado mide 15360 px, con 27 tropas existentes en nueve escuadras, puestos
-cerrados, coberturas, tres plataformas y dos faroles. El piloto completo dura
-125,49 s con estadísticas base, sin fabricar mejoras. Las zonas avanzan por posición.
+El mercado mide 14528 px, con 33 tropas en nueve escuadras, coberturas,
+ocho plataformas y tres faroles. Hay materiales para preparar una píldora
+antes del farol de la escolta y un peldaño para alcanzar al arquero elevado.
 
-Sigue al transporte de prisioneros y vence a su escolta. Acércate a la cinta roja
+Sigue al transporte de prisioneros y vence a su escolta para abrir la barrera. Acércate a la cinta roja
 atada al carro para reconocer el rastro de Lian y cruza hacia la fortaleza.
 Los mensajes son omitibles; el talismán permanece con Yun y su estela está completa
 desde el bosque. La salida requiere la pista y a Yun con vida. El cierre anuncia
@@ -506,8 +530,7 @@ El mercado utiliza silencio musical explícito y los SFX sintetizados existentes
 .\.venv\Scripts\python.exe tools/verify_market.py --from-forest
 ```
 
-[Informe del nivel 2](docs/market-level-report.md),
-[contratos y archivos de arte](assets/market/manifest.json) y
-[prompts de producción con image_gen integrado](assets/market/production-prompts.json).
+[Informe del nivel 2](docs/market-level-report.md) y
+[contratos y archivos de arte](assets/market/manifest.json).
 Originales en `assets/market/originals/`; `tools/prepare_market_art.py` prepara
 derivados separados. Las capturas y resultados actuales están en `artifacts/market/owned_talisman/`.

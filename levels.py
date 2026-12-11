@@ -71,14 +71,12 @@ class Bamboo:
             self.assets.play("break")
         return True
 
-    def draw(self, surface, camera, debug=False):
+    def draw(self, surface, camera):
         if not self.alive and self.break_age > .25:
             return
         index = 0 if self.alive else min(3, 2 + int(self.break_age * 12))
         image = self.assets.image("prop.bamboo", index)
         surface.blit(image, camera.point((self.feet[0] - 16, self.feet[1] - 96)))
-        if debug and self.alive:
-            pygame.draw.rect(surface, (245, 205, 103), camera.rect(self.rect), 1)
 
 
 class Level:
@@ -518,7 +516,7 @@ class Level:
     def _draw_layer(self, surface, layer, factor):
         self.visuals.draw_layer(surface, layer, self.camera.x, factor)
 
-    def draw_world(self, surface, debug=False):
+    def draw_world(self, surface):
         real_tiles = self.assets.is_real("tiles.forest")
         for solid in self.ground + self.platforms:
             if not self.camera.view.colliderect(solid):
@@ -578,18 +576,10 @@ class Level:
                              self.camera.point(rect.topleft))
         for bamboo in self.bamboos:
             if self.camera.view.colliderect(bamboo.rect):
-                bamboo.draw(surface, self.camera, debug)
+                bamboo.draw(surface, self.camera)
         for enemy in self.enemies:
             if self.camera.view.inflate(160, 100).colliderect(enemy.rect):
-                enemy.draw(surface, self.camera, debug)
-        if debug:
-            pygame.draw.rect(surface, (209, 141, 248), self.camera.rect(self.checkpoint_trigger), 1)
-            for solid in self.ground:
-                pygame.draw.rect(surface, (106, 222, 158), self.camera.rect(solid), 1)
-            for platform in self.platforms:
-                pygame.draw.rect(surface, (103, 196, 241), self.camera.rect(platform), 1)
-            for cover in self.covers:
-                pygame.draw.rect(surface, cfg.COLORS["gold"], self.camera.rect(cover), 1)
+                enemy.draw(surface, self.camera)
 
     def _draw_scenery(self, surface):
         # Huellas y ruedas convergen hacia la salida; no alteran las colisiones.

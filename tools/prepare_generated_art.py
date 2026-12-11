@@ -1,6 +1,6 @@
-"""Crop/nearest-neighbor preparation and review of individually generated art.
+"""Crop, scale, and review the artwork.
 
-Does not draw replacement artwork. Source PNGs and prompts are kept in artifacts.
+Source PNGs are kept in the art production folder.
 Run with system Python (Pillow): python tools/prepare_generated_art.py
 """
 from __future__ import annotations
@@ -21,7 +21,7 @@ NEAREST = Image.Resampling.NEAREST
 def crop_visible(image, threshold=160):
     box = image.getchannel('A').point(lambda a: 255 if a >= threshold else 0).getbbox()
     if box is None:
-        raise ValueError('Empty generated image')
+        raise ValueError('Empty source image')
     return image.crop(box), list(box)
 
 
@@ -85,7 +85,7 @@ def prepare_sheet(image, spec):
             y = 32 - small.height // 2
         sheet.paste(small, (i * fw + x, y))
     if name == 'checkpoint':
-        # Assemble the generated flame crops into ONE unchanged generated fixture.
+        # Animate the flame while keeping the lantern body fixed.
         base = sheet.crop((0, 0, fw, fh))
         window = (21, 25, 28, 37)
         for i in range(1, count):
@@ -110,7 +110,7 @@ def prepare_bar(image, size, is_frame):
         result.paste(left, (0, 0))
         result.paste(right, (w - 2, 0))
     else:
-        # Find the actual strip instead of retaining stray generated glow pixels.
+        # Find the strip and trim stray glow pixels.
         alpha = crop.getchannel('A')
         rows = [y for y in range(crop.height) if sum(v > 160 for v in alpha.crop((0, y, crop.width, y + 1)).tobytes()) > crop.width * .85]
         if rows:
@@ -123,7 +123,7 @@ def prepare_bar(image, size, is_frame):
 
 def prepare(spec):
     name = spec['id']
-    source = Path(spec['source'])
+    source = ROOT / spec['source']
     raw = OUT / 'raw' / (name + '.png')
     raw.parent.mkdir(parents=True, exist_ok=True)
     if source.resolve() != raw.resolve():
@@ -149,7 +149,7 @@ def prepare(spec):
     elif spec.get('opaque') or spec.get('layer'):
         final = fit(image, size, cover=True)
         if spec.get('layer'):
-            # Mirror closure uses generated pixels only; both wrap edges identical.
+            # Mirror the crop so both wrap edges are identical.
             half = final.crop((0, 0, size[0] // 2, size[1]))
             final.paste(ImageOps.mirror(half), (size[0] // 2, 0))
         if spec.get('opaque') or spec.get('atlas'):
@@ -170,7 +170,7 @@ def prepare(spec):
             alpha = alpha.point(lambda a: 255 if a >= 160 else 0)
         final.putalpha(alpha)
     if spec.get('layer'):
-        # Discard nearly invisible RGB debris from generated alpha extraction.
+        # Discard nearly invisible pixels left over from alpha extraction.
         final.putalpha(final.getchannel('A').point(lambda a: 0 if a < 16 else (255 if a >= 240 else a)))
     visible = final.getchannel('A').point(lambda a: 255 if a else 0)
     final = Image.composite(final, Image.new('RGBA', final.size), visible)
@@ -190,7 +190,7 @@ def prepare(spec):
                 frame_bounds=frame_bounds,
                 sha256=hashlib.sha256(target.read_bytes()).hexdigest(),
                 alpha_extrema=list(final.getchannel('A').getextrema()),
-                method='crop + uniform nearest-neighbor; generated pixels only',
+                method='crop + uniform nearest-neighbor',
                 mirrored_repeat=bool(spec.get('layer')), status=spec.get('review_status', 'prepared; awaiting visual review'))
 
 
@@ -280,7 +280,7 @@ def layer_previews():
 
 
 def main():
-    specs = json.loads((OUT / 'requests.json').read_text(encoding='utf-8-sig'))
+    specs = json.loads((ROOT / 'assets/art-specs.json').read_text(encoding='utf-8'))
     records = [prepare(spec) for spec in specs]
     # Both health states use the same silhouette; trim to their shared alpha.
     paths = [ROOT / 'assets/ui' / (name + '.png') for name in ('health_full', 'health_empty')]
@@ -308,7 +308,7 @@ def main():
                     metadata['frame_bounds'] = record['frame_bounds']
                 if record['id'] == 'rabbit_trail':
                     metadata.pop('source_row', None)
-                    metadata.update(source=record['source'], transform='six generated horizontal jade-wind frames; nearest-neighbor')
+                    metadata.update(source=record['source'], transform='six horizontal jade-wind frames; nearest-neighbor')
         path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
     print(json.dumps({'prepared': len(records), 'gallery': str(OUT / 'gallery.html')}))
 
